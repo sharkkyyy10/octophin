@@ -2,7 +2,7 @@
 
 Octopus arms, dolphin sleep, a public lineage. It learns from the people who lend it a minute.
 
-**Site:** https://octophin.shantpaulchanditala.workers.dev (deployment pending) · **Code, weights and every exam score:** this repository and its [releases](https://github.com/sharkkyyy10/octophin/releases)
+**Live:** https://octophin.shantpaulchanditala.workers.dev · **Code, weights and every exam score:** this repository and its [releases](https://github.com/sharkkyyy10/octophin/releases)
 
 ![The Octophin dashboard: live stats, growth chart and lineage](docs/screenshot.png)
 

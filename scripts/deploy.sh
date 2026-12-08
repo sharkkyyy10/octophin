@@ -50,7 +50,7 @@ log "manifest: $COUNT files from ${ASSET_DIR#"$ROOT"/}"
 grep -q "<title>$DISPLAY_NAME" "$ASSET_DIR/index.html" || die "index.html <title> must start with '$DISPLAY_NAME'"
 
 if [[ "$DRY_RUN" == 1 ]]; then
-  node "$HELPER" metadata "dry-run" "$COMPAT" "$WORK/metadata.json" ${D1_NAME:+00000000-0000-0000-0000-000000000000}
+  CF_ASSET_DIR="$ASSET_DIR" node "$HELPER" metadata "dry-run" "$COMPAT" "$WORK/metadata.json" ${D1_NAME:+00000000-0000-0000-0000-000000000000}
   if [[ -n "$D1_NAME" ]]; then
     n="$(node "$HELPER" schema "$SCHEMA_FILE" "$WORK/sql")"
     log "schema: $n statements"
@@ -122,7 +122,7 @@ else
       form+=(-F "$hash=<$WORK/b64/$hash.b64;type=$mime")
     done
     log "uploading bucket $i/$BUCKETS ($(( ${#form[@]} / 2 )) files)"
-    cf "$WORK/upload.json" "200|201" -H "Authorization: Bearer $UPLOAD_JWT" -X POST "${form[@]}" \
+    cf "$WORK/upload.json" "200|201|202" -H "Authorization: Bearer $UPLOAD_JWT" -X POST "${form[@]}" \
       "$ACC/workers/assets/upload?base64=true"
     node "$HELPER" check "$WORK/upload.json" "asset upload"
     if jwt="$(node "$HELPER" get "$WORK/upload.json" result.jwt)"; then COMPLETION_JWT="$jwt"; fi
@@ -131,7 +131,7 @@ else
 fi
 
 log "deploying worker '$PROJECT_NAME'"
-node "$HELPER" metadata "$COMPLETION_JWT" "$COMPAT" "$WORK/metadata.json" ${D1_UUID:+"$D1_UUID"}
+CF_ASSET_DIR="$ASSET_DIR" node "$HELPER" metadata "$COMPLETION_JWT" "$COMPAT" "$WORK/metadata.json" ${D1_UUID:+"$D1_UUID"}
 cf "$WORK/script.json" "200|201" "${AUTH[@]}" -X PUT \
   -F "metadata=@$WORK/metadata.json;type=application/json" \
   -F "worker.js=@$WORKER_FILE;filename=worker.js;type=application/javascript+module" \
@@ -154,12 +154,15 @@ fi
 log "smoke testing $URL"
 ok=0
 for _ in $(seq 1 15); do
-  if curl -fsS "$URL/" -o "$WORK/home.html" && grep -q "<title>$DISPLAY_NAME" "$WORK/home.html"; then ok=1; break; fi
+  if curl -fsS "$URL/" -o "$WORK/home.html" && grep "<title>$DISPLAY_NAME" "$WORK/home.html" >/dev/null; then ok=1; break; fi
   sleep 3
 done
 [[ "$ok" == 1 ]] || die "home page did not come up at $URL"
-curl -fsS "$URL/healthz" | grep -qx "ok" || die "/healthz failed"
-curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep -q "<title>$DISPLAY_NAME" \
+# grep without -q: with pipefail, grep -q exiting early can fail a passing check (curl gets SIGPIPE)
+curl -fsS "$URL/healthz" | grep -x "ok" >/dev/null || die "/healthz failed"
+curl -fsSI "$URL/" | grep -i "^content-security-policy:.*frame-ancestors 'none'" >/dev/null \
+  || die "home page is missing the frame-ancestors header (site/public/_headers)"
+curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep "<title>$DISPLAY_NAME" >/dev/null \
   || die "SPA route fallback failed"
 for p in $SMOKE_PATHS; do
   size="$(curl -fsS -o /dev/null -w '%{size_download}' "$URL$p")" || die "smoke path $p failed"
@@ -167,7 +170,7 @@ for p in $SMOKE_PATHS; do
   log "ok $p ($size bytes)"
 done
 if [[ -n "$D1_NAME" ]]; then
-  curl -fsS "$URL/api/health" | grep -q '"db":"ok"' || die "/api/health did not report db ok"
+  curl -fsS "$URL/api/health" | grep '"db":"ok"' >/dev/null || die "/api/health did not report db ok"
   log "ok /api/health (database reachable)"
 fi
 

@@ -66,7 +66,8 @@ switch (cmd) {
   case "manifest": {
     const [assetDir, workDir] = args;
     if (!assetDir || !workDir) fail("usage: manifest <assetDir> <workDir>");
-    const files = walk(assetDir);
+    // _headers and _redirects are rules, not files: they travel in the deploy metadata instead.
+    const files = walk(assetDir).filter((f) => !['_headers', '_redirects'].includes(relative(assetDir, f)));
     if (files.length === 0) fail(`no files in ${assetDir}`);
     if (!files.some((f) => relative(assetDir, f) === "index.html")) fail(`${assetDir}/index.html missing`);
     mkdirSync(join(workDir, "b64"), { recursive: true });
@@ -124,14 +125,17 @@ switch (cmd) {
     if (!jwt || !compat || !out) fail("usage: metadata <jwt> <compatDate> <out.json> [d1Uuid]");
     const bindings = [{ type: "assets", name: "ASSETS" }];
     if (d1) bindings.push({ type: "d1", name: "DB", id: d1 });
+    const config = { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application" };
+    // Static-asset header and redirect rules (CF_ASSET_DIR/_headers, _redirects) go in the config.
+    for (const rules of ["_headers", "_redirects"]) {
+      const file = process.env.CF_ASSET_DIR ? join(process.env.CF_ASSET_DIR, rules) : null;
+      if (file && statSync(file, { throwIfNoEntry: false })?.isFile()) config[rules] = readFileSync(file, "utf8");
+    }
     const meta = {
       main_module: "worker.js",
       compatibility_date: compat,
       bindings,
-      assets: {
-        jwt,
-        config: { html_handling: "auto-trailing-slash", not_found_handling: "single-page-application" },
-      },
+      assets: { jwt, config },
     };
     writeFileSync(out, JSON.stringify(meta));
     break;
