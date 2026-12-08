@@ -132,3 +132,16 @@ test('augmentation voting: agreeing fits answer, a lone fit does not', async () 
   assert.deepEqual(v.fn([[2, 1], [1, 0]]), [[2, 3], [3, 0]]);
   assert.ok(Number(v.name.split(':')[1]) >= 2);
 });
+
+test('learners that combine: crop the largest object, then learn its recolouring', async () => {
+  const { learnCompose } = await import('../world/arc-learn.js');
+  const g1 = [[0, 0, 0, 0, 0], [0, 3, 3, 0, 1], [0, 3, 3, 0, 0], [0, 0, 0, 0, 0]];
+  const g2 = [[2, 0, 0, 0], [0, 0, 3, 3], [0, 0, 3, 3], [0, 0, 3, 3]];
+  const g3 = [[0, 0, 0, 4], [3, 3, 3, 0], [3, 3, 3, 0], [0, 0, 0, 0]];
+  const recol = (rows, cols) => Array.from({ length: rows }, () => Array(cols).fill(7));
+  const l = learnCompose({ train: [{ input: g1, output: recol(2, 2) }, { input: g2, output: recol(3, 2) }], test: [{ input: g3 }] });
+  assert.ok(l, 'no composition found');
+  assert.match(l.name, /^compose:crop:largest/);
+  assert.deepEqual(l.fn(g3), recol(2, 3));
+  assert.equal(learnCompose({ train: [{ input: [[1]], output: [[2]] }], test: [{ input: [[1]] }] }), null, 'same-shape tasks are not composed');
+});

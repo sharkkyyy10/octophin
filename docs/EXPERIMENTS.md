@@ -82,10 +82,25 @@ What the four re-runs show: on ARC-AGI-2, single-rule learners over a fixed tool
 near 1 of 120, whatever their training-set gains. Passing this gate honestly needs a different
 kind of solver (rules that combine, or a model trained during each task), which is research.
 
+## 2026-12-08: fifth re-run of Phase 5 (two research directions)
+
+1. Learners that combine (`learnCompose`): a first stage changes the shape (crop by any pick
+   rule, the box around or inside a colour, block or tile scaling, one part of a split grid),
+   and a local rule or decision tree learns the content, fitted only where the first stage gives
+   exactly the output's shape.
+2. A model trained on each task at solve time (`world/arc-model.js`): a two-layer network over a
+   one-hot 5 x 5 window, trained from scratch on the task's own pairs under random rotations and
+   reflections, with a colour-agnostic variant that also relabels colours. It answers only after
+   leave-one-pair-out validation (training on all but one pair, it must predict that pair
+   exactly), which stopped it memorising pure noise; prediction averages the 8 orientations.
+
+Training tasks with a program: 333 -> 350 of 1,000. Evaluation: prior 1 of 120, uniform 0;
+gate fail (margin 1, flat). Evaluation reads in all: seven.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
   store's mixing weight fall as the policy's own success rate rises.
-- Phase 5: single-rule learners do not transfer to ARC-AGI-2's evaluation tasks, which combine
-  several rules each. Next: let learners compose (a learner after a learner) and let the arms
-  propose compositions from the training solutions, keeping the 60-check budget.
+- Phase 5: both research directions are in place and measured. The per-task network is the one
+  with headroom: a larger window, more steps per task and a convolutional design would let it
+  express more rules, at a compute cost that grows with every evaluation task.

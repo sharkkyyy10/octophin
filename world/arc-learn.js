@@ -2,6 +2,7 @@
 // one task's training pairs, infers a rule, and returns a function for the test input, or null
 // when no rule of its kind explains every training pair. They never see any other task.
 // Pure JavaScript.
+import { learnModel } from './arc-model.js';
 
 const H = (g) => g.length;
 const W = (g) => g[0].length;
@@ -461,7 +462,7 @@ const D4 = [
 export function learnVote(task) {
   const fitted = [];
   for (const [name, learner] of Object.entries(LEARNERS)) {
-    if (name === 'vote') continue;
+    if (name === 'vote' || name === 'compose' || name === 'model') continue; // too costly to refit 8 times
     for (const [fwd, back] of D4) {
       const t = { train: task.train.map((p) => ({ input: fwd(p.input), output: fwd(p.output) })), test: task.test.map((q) => ({ input: fwd(q.input) })) };
       const l = learner(t);
@@ -486,3 +487,48 @@ export function learnVote(task) {
   return task.test.every((q) => fn(q.input)) ? { name: `vote:${fitted.length}`, fn } : null;
 }
 LEARNERS.vote = learnVote;
+
+// ---------------------------------------------------------------- learners that combine
+// Stage one changes the shape (crop by a rule, scale, pick one part of a split grid); stage two
+// (a local rule or a decision tree) learns the content. Stage two is fitted only when stage one
+// produces exactly the output's shape on every training pair.
+function stages(task) {
+  const out = [];
+  for (const diag of [false, true]) for (const [name, pick] of Object.entries(PICKS)) {
+    out.push({ name: `crop:${name}${diag ? ':8' : ''}`, f: (g) => { const os = objects(g, background(g), diag); if (os.length < 2) return null; const o = pick(os); return o ? o.crop : null; } });
+  }
+  for (let c = 0; c < 10; c++) for (const inset of [0, 1]) out.push({ name: `box:${c}:${inset}`, f: (g) => { const b = colourBox(g, c); return b ? cut(g, b, inset) : null; } });
+  const r = task.train.map((p) => [H(p.output) / H(p.input), W(p.output) / W(p.input)]);
+  const [fy, fx] = r[0];
+  if (r.every(([a, b]) => a === fy && b === fx) && Number.isInteger(fy) && Number.isInteger(fx) && fy * fx > 1 && fy <= 5 && fx <= 5) {
+    out.push({ name: 'scale:block', f: (g) => make(H(g) * fy, W(g) * fx, (y, x) => g[Math.floor(y / fy)][Math.floor(x / fx)]) });
+    out.push({ name: 'scale:tile', f: (g) => make(H(g) * fy, W(g) * fx, (y, x) => g[y % H(g)][x % W(g)]) });
+  }
+  for (const k of [0, 1, 2, 3]) out.push({ name: `part:${k}`, f: (g) => { const s = splitParts(g); return s && s.parts[k] ? s.parts[k] : null; } });
+  const density = (q, bg) => q.flat().filter((v) => v !== bg).length;
+  out.push({ name: 'part:densest', f: (g) => { const s = splitParts(g); return s ? s.parts.reduce((a, b) => (density(b, s.bg) > density(a, s.bg) ? b : a)) : null; } });
+  out.push({ name: 'part:sparsest', f: (g) => { const s = splitParts(g); return s ? s.parts.reduce((a, b) => (density(b, s.bg) < density(a, s.bg) ? b : a)) : null; } });
+  return out;
+}
+
+export function learnCompose(task) {
+  if (task.train.every((p) => sameShape(p.input, p.output))) return null;
+  for (const s of stages(task)) {
+    const mid = task.train.map((p) => s.f(p.input));
+    if (mid.some((m, i) => !m || !sameShape(m, task.train[i].output))) continue;
+    const tmid = task.test.map((q) => s.f(q.input));
+    if (tmid.some((m) => !m)) continue;
+    const t2 = { train: mid.map((m, i) => ({ input: m, output: task.train[i].output })), test: tmid.map((m) => ({ input: m })) };
+    if (t2.train.every((p) => same(p.input, p.output))) continue; // stage one alone; the crop learner covers it
+    for (const [n2, l2] of [['local', learnLocal], ['tree', learnTree]]) {
+      const l = l2(t2);
+      if (l) return { name: `compose:${s.name}>${l.name}`, fn: (g) => { const m = s.f(g); return m ? l.fn(m) : null; } };
+    }
+  }
+  return null;
+}
+LEARNERS.compose = learnCompose;
+
+// Research direction 2: the network trained on the task's own pairs (world/arc-model.js),
+// with a step and time budget sized for whole-dataset experiments.
+LEARNERS.model = (task) => learnModel(task, { steps: 1500, seconds: 6 });

@@ -263,7 +263,9 @@ export function enumerate(depth = 2) {
   const out = [...LEARNER_NAMES.map((n) => [n]), ...NAMES.map((n) => [n])];
   if (depth >= 2) {
     // voting already refits every learner in 8 orientations; after a primitive it is too costly
-    for (const a of NAMES) for (const l of LEARNER_NAMES) if (l !== '@vote') out.push([a, l]);
+    // the costly learners (voting, combining, the per-task model) are never chained after a primitive
+    const HEAVY = new Set(['@vote', '@compose', '@model']);
+    for (const a of NAMES) for (const l of LEARNER_NAMES) if (!HEAVY.has(l)) out.push([a, l]);
     for (const a of NAMES) for (const b of NAMES) out.push([a, b]);
   }
   return out;

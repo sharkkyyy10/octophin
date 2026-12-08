@@ -2,79 +2,79 @@
  "phase": 5,
  "name": "Abstraction",
  "run": "quick",
- "date": "2026-12-08T18:38:56.063Z",
- "commit": "6a5b319",
+ "date": "2026-12-08T22:02:54.505Z",
+ "commit": "3d3d660",
  "settings": {
   "generations": 10,
   "perGeneration": 100,
   "budget": 60,
   "controlSeeds": 3,
   "depth": 2,
-  "programs": 1555
+  "programs": 1557
  },
  "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
- "trainingTasksWithProgram": 333,
+ "trainingTasksWithProgram": 350,
  "treatment": {
   "arm": "arms' proposal prior + verifier",
   "curve": [
    {
     "generation": 1,
     "trainingTasksSeen": 100,
-    "programsLearned": 33,
+    "programsLearned": 36,
     "evaluationScore": 1
    },
    {
     "generation": 2,
     "trainingTasksSeen": 200,
-    "programsLearned": 66,
+    "programsLearned": 70,
     "evaluationScore": 1
    },
    {
     "generation": 3,
     "trainingTasksSeen": 300,
-    "programsLearned": 97,
+    "programsLearned": 103,
     "evaluationScore": 1
    },
    {
     "generation": 4,
     "trainingTasksSeen": 400,
-    "programsLearned": 128,
+    "programsLearned": 139,
     "evaluationScore": 1
    },
    {
     "generation": 5,
     "trainingTasksSeen": 500,
-    "programsLearned": 164,
+    "programsLearned": 175,
     "evaluationScore": 1
    },
    {
     "generation": 6,
     "trainingTasksSeen": 600,
-    "programsLearned": 191,
+    "programsLearned": 203,
     "evaluationScore": 1
    },
    {
     "generation": 7,
     "trainingTasksSeen": 700,
-    "programsLearned": 221,
+    "programsLearned": 233,
     "evaluationScore": 1
    },
    {
     "generation": 8,
     "trainingTasksSeen": 800,
-    "programsLearned": 254,
+    "programsLearned": 268,
     "evaluationScore": 1
    },
    {
     "generation": 9,
     "trainingTasksSeen": 900,
-    "programsLearned": 293,
+    "programsLearned": 309,
     "evaluationScore": 1
    },
    {
     "generation": 10,
     "trainingTasksSeen": 1000,
-    "programsLearned": 333,
+    "programsLearned": 350,
     "evaluationScore": 1
    }
   ],
@@ -85,12 +85,12 @@
   "scoresBySeed": [
    0,
    0,
-   1
+   0
   ],
-  "mean": 0.33
+  "mean": 0
  },
  "gate": {
-  "margin": 0.67,
+  "margin": 1,
   "rises": false,
   "status": "fail"
  },
