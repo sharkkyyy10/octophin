@@ -390,11 +390,11 @@ export async function mount(root: HTMLElement): Promise<void> {
   }
   renderLineage(events);
   const g = growthSpec(events);
-  growth.chart.draw({ xLabel: "generation", yLabel: "bits per character (lower is smarter)", ...g });
+  growth.chart.draw({ xLabel: "generation", yLabel: "bits/char, lower is smarter", ...g });
   setLegend("growth-chart", g.series);
   const names = status?.stages.map((s) => s.name) ?? lessons.map((l) => l.name);
   const f = forgettingSpec(events, names);
-  forgetting.chart.draw({ xLabel: "generation", yLabel: "exam B, bits per character", series: f });
+  forgetting.chart.draw({ xLabel: "generation", yLabel: "exam B, bits/char", series: f });
   setLegend("forgetting-chart", f);
   renderHemispheres(status, null);
   document.dispatchEvent(new CustomEvent("octophin:status"));

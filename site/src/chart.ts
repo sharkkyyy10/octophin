@@ -26,7 +26,14 @@ export interface ChartSpec {
 const INK = "#D8E9FF";
 const MUTED = "#9DB4D1";
 const LINE = "#18304D";
-const PAD = { l: 64, r: 16, t: 16, b: 48 };
+const PAD = { l: 84, r: 16, t: 16, b: 48 };
+
+// Generations are whole numbers (nights sit at .5): start on a whole generation, span at least 2.
+function generationExtent(e: { min: number; max: number } | null): { min: number; max: number } {
+  if (!e) return { min: 0, max: 2 };
+  const min = Math.floor(e.min);
+  return { min, max: Math.max(Math.ceil(e.max), min + 2) };
+}
 
 export interface ChartHandle {
   draw(spec: ChartSpec): void;
@@ -50,9 +57,13 @@ export function makeChart(canvas: HTMLCanvasElement, readout: HTMLElement): Char
     ctx.clearRect(0, 0, w, h);
     const allX = spec.series.flatMap((s) => s.xs).concat((spec.markers ?? []).map((m) => m.x));
     const allY = spec.series.flatMap((s) => s.ys);
-    const ex = extent(allX) ?? { min: 0, max: 1 };
+    const ex = generationExtent(extent(allX));
     const ey = extent(allY) ?? { min: 0, max: 1 };
-    const tx = niceTicks(ex.min, ex.max, Math.max(2, Math.floor((w - PAD.l) / 90)));
+    const tx = niceTicks(
+      ex.min,
+      ex.max,
+      Math.max(2, Math.min(Math.floor((w - PAD.l) / 90), (ex.max - ex.min) * 2)),
+    );
     const ty = niceTicks(ey.min, ey.max, 5);
     const sx = linear([tx.min, tx.max], [PAD.l, w - PAD.r]);
     const sy = linear([ty.min, ty.max], [h - PAD.b, PAD.t]);
@@ -69,11 +80,12 @@ export function makeChart(canvas: HTMLCanvasElement, readout: HTMLElement): Char
       ctx.moveTo(PAD.l, y);
       ctx.lineTo(w - PAD.r, y);
       ctx.stroke();
-      ctx.fillText(formatTick(t), PAD.l - 8, y);
+      ctx.fillText(formatTick(t, (ty.ticks[1] ?? 1) - (ty.ticks[0] ?? 0)), PAD.l - 8, y);
     }
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    for (const t of tx.ticks) ctx.fillText(formatTick(t), sx(t), h - PAD.b + 8);
+    for (const t of tx.ticks)
+      ctx.fillText(formatTick(t, (tx.ticks[1] ?? 1) - (tx.ticks[0] ?? 0)), sx(t), h - PAD.b + 8);
     ctx.fillStyle = INK;
     ctx.fillText(spec.xLabel, PAD.l + (w - PAD.l - PAD.r) / 2, h - 18);
     ctx.save();
@@ -171,10 +183,14 @@ export function makeChart(canvas: HTMLCanvasElement, readout: HTMLElement): Char
     if (!spec) return;
     const rect = canvas.getBoundingClientRect();
     const w = rect.width;
-    const allX = spec.series.flatMap((s) => s.xs);
-    const ex = extent(allX);
-    if (!ex) return;
-    const tx = niceTicks(ex.min, ex.max, Math.max(2, Math.floor((w - PAD.l) / 90)));
+    const allX = spec.series.flatMap((s) => s.xs).concat((spec.markers ?? []).map((m) => m.x));
+    if (!extent(allX)) return;
+    const ex = generationExtent(extent(allX));
+    const tx = niceTicks(
+      ex.min,
+      ex.max,
+      Math.max(2, Math.min(Math.floor((w - PAD.l) / 90), (ex.max - ex.min) * 2)),
+    );
     const toData = linear([PAD.l, w - PAD.r], [tx.min, tx.max]);
     describeAt(toData(ev.clientX - rect.left));
   });

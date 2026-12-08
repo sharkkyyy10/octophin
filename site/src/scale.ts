@@ -14,7 +14,10 @@ export function extent(values: number[]): Extent | null {
     if (v > max) max = v;
   }
   if (min === Number.POSITIVE_INFINITY) return null;
-  if (min === max) return { min: min - 0.5, max: max + 0.5 };
+  if (min === max) {
+    const pad = Math.abs(min) * 0.1 || 0.5;
+    return { min: min - pad, max: max + pad };
+  }
   return { min, max };
 }
 
@@ -66,7 +69,19 @@ export function nearestIndex(xs: number[], x: number): number {
   return best;
 }
 
-export function formatTick(v: number): string {
+// Formats a tick; with `step`, uses just enough decimals that neighbouring ticks differ.
+export function formatTick(v: number, step?: number): string {
   if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString("en-US");
+  if (step && step > 0) {
+    const decimals = Math.min(
+      10,
+      Math.max(
+        0,
+        Math.ceil(-Math.log10(step) - 1e-9) +
+          (/[1-9]/.test(String(step / 10 ** Math.floor(Math.log10(step))).slice(2)) ? 1 : 0),
+      ),
+    );
+    return String(+v.toFixed(decimals));
+  }
   return Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
 }

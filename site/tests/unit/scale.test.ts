@@ -11,7 +11,8 @@ describe("extent", () => {
     expect(extent([3, Number.NaN, 1, Number.POSITIVE_INFINITY, 2])).toEqual({ min: 1, max: 3 });
     expect(extent([Number.NaN])).toBeNull();
     expect(extent([])).toBeNull();
-    expect(extent([4])).toEqual({ min: 3.5, max: 4.5 });
+    expect(extent([4])).toEqual({ min: 3.6, max: 4.4 });
+    expect(extent([0])).toEqual({ min: -0.5, max: 0.5 });
   });
 });
 
@@ -46,5 +47,12 @@ describe("linear, nearestIndex, formatTick", () => {
     expect(formatTick(1234.6)).toBe("1,235");
     expect(formatTick(2)).toBe("2");
     expect(formatTick(2.345)).toBe("2.35");
+    // small ranges keep neighbouring ticks distinct
+    const t = niceTicks(0.004, 0.0062, 4);
+    const step = (t.ticks[1] ?? 0) - (t.ticks[0] ?? 0);
+    const labels = t.ticks.map((v) => formatTick(v, step));
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(formatTick(2.5, 0.5)).toBe("2.5");
+    expect(formatTick(0.0025, 0.0025)).toBe("0.0025");
   });
 });
