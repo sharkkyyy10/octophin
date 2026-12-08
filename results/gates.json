@@ -30,8 +30,8 @@
    "name": "Learning to learn",
    "measure": "steps to learn a new task, generation 1 vs 50, against a frozen-rule control",
    "threshold": "falls by >= 50%, and >= 25 points more than the control",
-   "latest": null,
-   "status": "pending"
+   "latest": "steps fell 81% (frozen-rule control 41%), quick run",
+   "status": "pass"
   },
   {
    "phase": 5,
