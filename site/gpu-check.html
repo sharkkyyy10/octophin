@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'" />
+    <title>Octophin: WebGPU self-check</title>
+    <meta name="description" content="Checks that Octophin's WebGPU arm kernels match its JavaScript path in this browser." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>WebGPU self-check</h1>
+      <p id="result" aria-live="polite">Checking…</p>
+      <p><a href="/">Back to Octophin</a></p>
+    </main>
+    <script type="module" src="/src/gpu-check.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+name: experiments
+on:
+  schedule:
+    - cron: "30 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "Run the short versions"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: experiments
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the live lineage for the swarm curve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir -p work && (gh release download --repo "$GITHUB_REPOSITORY" --pattern lineage.json --dir work --clobber || echo "no release yet")
+      - name: Run the roadmap experiments
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+          QUICK: ${{ inputs.quick && '--quick' || '' }}
+        run: node experiments/run.mjs --out results-out --parallel 4 $QUICK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experiment-results
+          path: results-out/
+          retention-days: 30

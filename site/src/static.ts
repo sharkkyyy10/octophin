@@ -65,7 +65,7 @@ export function renderStatic(): HTMLElement[] {
       ]),
       el("h3", {}, ["Privacy"]),
       el("p", {}, [
-        "Nothing runs on your device until you click Feed. A feed sends one quantised arm update (the generation, the hemisphere, the arm index and the numbers) and nothing about you. The relay keeps a salted hash of your address for one hour, for rate limiting, and deletes queued updates after three days at most.",
+        "Nothing runs on your device until you click Feed. A feed sends one quantised arm update (the generation, the hemisphere, the arm index, the numbers, and the random seed and step count that let us re-run it to check it), plus an anonymous random key kept in your browser so that updates can be weighted by their track record. Nothing else about you is sent. The relay keeps a salted hash of your address for one hour, for rate limiting, and deletes queued updates after three days at most.",
       ]),
       el("h3", {}, ["Honest limits"]),
       el("p", {}, [

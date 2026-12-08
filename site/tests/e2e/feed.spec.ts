@@ -43,7 +43,10 @@ test("feed trains for 3 seconds and the local relay accepts the update", async (
   await button.click();
   await expect(page.locator("#feed-answer")).toHaveAttribute("data-status", "202", { timeout: 20_000 });
   await expect(page.locator("#feed-answer")).toHaveText('The relay answered 202: {"ok":true}');
-  expect(posted).toMatchObject({ gen: 6, hemisphere: "L" });
+  expect(posted).toMatchObject({ gen: 6, hemisphere: "L", sleeps: 1 });
+  const sent = posted as Record<string, unknown> | null;
+  expect(sent?.who).toMatch(/^[0-9a-f]{32}$/);
+  expect(sent?.steps).toBeGreaterThan(0);
   const queued = await (
     await fetch(`http://127.0.0.1:${PORT}/api/updates`, { headers: { authorization: `Bearer ${TOKEN}` } })
   ).json();

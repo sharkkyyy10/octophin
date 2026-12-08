@@ -46,7 +46,7 @@
    "name": "Scale the swarm",
    "measure": "exam B against contributed compute over 8 weeks",
    "threshold": "a rising curve with no earlier gate lost",
-   "latest": null,
+   "latest": "simulated swarm: exam B 3.3911 with reputation and re-checks vs 3.3911 without; live: 0 points over 0 weeks",
    "status": "pending"
   }
  ]

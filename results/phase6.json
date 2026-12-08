@@ -1,0 +1,98 @@
+{
+ "phase": 6,
+ "name": "Scale the swarm",
+ "run": "quick",
+ "date": "2026-12-08T08:45:42.994Z",
+ "commit": "c4c9b91",
+ "examKey": "secret",
+ "settings": {
+  "rounds": 4,
+  "honest": 4,
+  "cheaters": 3,
+  "honestSteps": 60,
+  "warmSteps": 400,
+  "seed": 1
+ },
+ "seconds": 93,
+ "simulation": {
+  "treatment": {
+   "arm": "reputation-weighted median + secret re-checks",
+   "curve": [
+    {
+     "round": 1,
+     "examB": 3.44,
+     "accepted": 2,
+     "rechecks": 1,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 2,
+     "examB": 3.4232,
+     "accepted": 1,
+     "rechecks": 1,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 3,
+     "examB": 3.3975,
+     "accepted": 2,
+     "rechecks": 1,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 4,
+     "examB": 3.3911,
+     "accepted": 1,
+     "rechecks": 1,
+     "cheatersBanned": 0
+    }
+   ],
+   "finalB": 3.3911,
+   "cheatersBanned": 0
+  },
+  "control": {
+   "arm": "same swarm, plain median, no re-checks",
+   "curve": [
+    {
+     "round": 1,
+     "examB": 3.44,
+     "accepted": 2,
+     "rechecks": 0,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 2,
+     "examB": 3.4232,
+     "accepted": 1,
+     "rechecks": 0,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 3,
+     "examB": 3.3975,
+     "accepted": 2,
+     "rechecks": 0,
+     "cheatersBanned": 0
+    },
+    {
+     "round": 4,
+     "examB": 3.3911,
+     "accepted": 1,
+     "rechecks": 0,
+     "cheatersBanned": 0
+    }
+   ],
+   "finalB": 3.3911,
+   "cheatersBanned": 0
+  }
+ },
+ "live": {
+  "points": 0,
+  "weeksOfData": 0,
+  "rising": null
+ },
+ "gate": {
+  "status": "pending",
+  "why": "needs 8 weeks of live browser contributions"
+ }
+}

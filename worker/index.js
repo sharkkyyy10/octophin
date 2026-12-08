@@ -22,6 +22,7 @@ const MAX_QUEUE = 2_000;
 const KEEP_S = 3 * 24 * 3600;
 const BATCH = 200;
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+const WHO = /^[0-9a-f]{32}$/;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -49,7 +50,13 @@ function validUpdate(u) {
     Number.isInteger(u.arm) && u.arm >= 0 && u.arm < 64 &&
     (u.hemisphere === "L" || u.hemisphere === "R") &&
     typeof u.scale === "number" && Number.isFinite(u.scale) && u.scale > 0 && u.scale < 1 &&
-    typeof u.q === "string" && u.q.length > 0 && u.q.length <= MAX_Q_CHARS && B64.test(u.q)
+    typeof u.q === "string" && u.q.length > 0 && u.q.length <= MAX_Q_CHARS && B64.test(u.q) &&
+    // optional: anonymous contributor key, and the seed, step count and night count that let
+    // CI re-run the update to check it
+    (u.who === undefined || (typeof u.who === "string" && WHO.test(u.who))) &&
+    (u.seed === undefined || (Number.isSafeInteger(u.seed) && u.seed >= 0 && u.seed < 2 ** 32)) &&
+    (u.steps === undefined || (Number.isSafeInteger(u.steps) && u.steps >= 1 && u.steps <= 1_000_000)) &&
+    (u.sleeps === undefined || (Number.isSafeInteger(u.sleeps) && u.sleeps >= 0))
   );
 }
 
@@ -93,7 +100,7 @@ async function api(request, env, url) {
     if (hits && hits.n >= PER_IP_PER_HOUR) return bad("slow down, little arm", 429);
     const queued = await db.prepare("SELECT COUNT(*) AS n FROM updates").first();
     if (queued && queued.n >= MAX_QUEUE) return bad("the creature is full; try after the next cycle", 503);
-    const body = JSON.stringify({ gen: u.gen, hemisphere: u.hemisphere, arm: u.arm, scale: u.scale, q: u.q });
+    const body = JSON.stringify({ gen: u.gen, hemisphere: u.hemisphere, arm: u.arm, scale: u.scale, q: u.q, who: u.who, seed: u.seed, steps: u.steps, sleeps: u.sleeps });
     await db.batch([
       db.prepare("INSERT INTO updates (created_at, gen, arm, body) VALUES (?1, ?2, ?3, ?4)").bind(nowS, u.gen, u.arm, body),
       db

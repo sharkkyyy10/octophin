@@ -17,7 +17,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as B from '../brain/brain.js';
 import { isPaused, pause, surprise } from './pause.mjs';
-import { args, loadStages, loadCreature, saveCreature, bothExams, SETTINGS, WORK, log } from './common.mjs';
+import { trainArm, updateDistance } from '../brain/feed.js';
+import { weight, weightedMedian, pickRechecks, record, ban, capReputation } from './reputation.mjs';
+import { args, loadStages, loadCreature, saveCreature, bothExams, lessonText, examSeed, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
 const relay = (process.env.RELAY_URL || '').replace(/\/+$/, ''), token = process.env.RELAY_TOKEN || '';
@@ -48,6 +50,8 @@ const reject = (why) => { report.rejected[why] = (report.rejected[why] || 0) + 1
 const awake0 = creature.hemis[meta.awake];
 const L = B.layout(awake0.cfg);
 const byArm = new Map();
+const rep = meta.reputation || {};
+const valid = [];
 
 if (stages[stage].warmup) {
   for (let i = 0; i < items.length; i++) reject('warm-up');
@@ -55,7 +59,8 @@ if (stages[stage].warmup) {
   for (const { body } of items) {
     let u;
     try { u = typeof body === 'string' ? JSON.parse(body) : body; } catch { reject('bad-json'); continue; }
-    if (!u || u.gen !== meta.gen || u.hemisphere !== meta.awake) { reject('stale'); continue; }
+    if (!u || u.gen !== meta.gen || u.hemisphere !== meta.awake || (u.sleeps !== undefined && u.sleeps !== meta.sleeps)) { reject('stale'); continue; }
+    if (u.who && rep[u.who] && rep[u.who].banned) { reject('banned'); continue; }
     if (!Number.isInteger(u.arm) || u.arm < 0 || u.arm >= awake0.cfg.A) { reject('bad-arm'); continue; }
     const size = L.arms[u.arm].end - L.arms[u.arm].start;
     let q;
@@ -68,24 +73,54 @@ if (stages[stage].warmup) {
     norm = Math.sqrt(norm);
     if (!Number.isFinite(norm)) { reject('bad-data'); continue; }
     if (norm > SETTINGS.mergeMaxNorm) for (let i = 0; i < delta.length; i++) delta[i] *= SETTINGS.mergeMaxNorm / norm;
-    if (!byArm.has(u.arm)) byArm.set(u.arm, []);
-    byArm.get(u.arm).push(delta);
+    valid.push({ u, delta });
   }
 }
 
+// Re-computation checks: re-train a secret sample of checkable updates from their seed.
+const checkable = valid.filter((v) => typeof v.u.who === 'string' && Number.isInteger(v.u.seed) && Number.isInteger(v.u.steps));
+const bannedNow = new Set();
+report.rechecks = [];
+if (checkable.length) {
+  const lesson = lessonText(stages[stage], SETTINGS.lessonChars, B.rng(meta.gen * 13 + meta.sleeps * 7 + 3));
+  // OCTOPHIN_RECHECK_ALL is for tests only; it is refused in CI.
+  const all = process.env.OCTOPHIN_RECHECK_ALL === '1' && process.env.CI !== 'true';
+  const none = process.env.OCTOPHIN_SWARM_CONTROL === '1' && process.env.CI !== 'true';
+  const picks = none ? [] : all ? checkable.map((_, i) => i) : pickRechecks(checkable.length, { key: examSeed(), salt: `${meta.gen}:${meta.sleeps}`, frac: SETTINGS.recheckFrac, max: SETTINGS.recheckMax });
+  for (const i of picks) {
+    const { u } = checkable[i];
+    const again = trainArm(creature, meta.awake, meta.gen, lesson, { seed: u.seed, steps: Math.min(u.steps, 200_000) }).update;
+    const distance = again.arm === u.arm ? updateDistance(again, u) : Infinity;
+    const ok = distance <= SETTINGS.recheckTolerance;
+    report.rechecks.push({ arm: u.arm, steps: u.steps, distance: Number.isFinite(distance) ? +distance.toFixed(4) : null, reproduced: ok });
+    if (!ok) { ban(rep, u.who); bannedNow.add(u.who); }
+    log(`recheck of an arm ${u.arm} update (${u.steps} steps): distance ${distance}, ${ok ? 'reproduced' : 'did NOT reproduce: contributor banned'}`);
+  }
+}
+for (const v of valid) {
+  if (v.u.who && bannedNow.has(v.u.who)) { reject('recheck-failed'); continue; }
+  if (!byArm.has(v.u.arm)) byArm.set(v.u.arm, []);
+  // only checkable updates (key, seed and steps) can earn or use a track record
+  const canCheck = typeof v.u.who === 'string' && Number.isInteger(v.u.seed) && Number.isInteger(v.u.steps);
+  // OCTOPHIN_SWARM_CONTROL (experiments only, refused in CI): every update weighs the same
+  const flat = process.env.OCTOPHIN_SWARM_CONTROL === '1' && process.env.CI !== 'true';
+  byArm.get(v.u.arm).push({ delta: v.delta, steps: Number.isInteger(v.u.steps) ? v.u.steps : 0, who: canCheck ? v.u.who : null, w: flat ? 1 : canCheck ? weight(rep, v.u.who) : Math.min(0.5, weight(rep, v.u.who)) });
+}
+
 const before = bothExams(creature.hemis[meta.awake], stages, stage);
-for (const [arm, deltas] of [...byArm].sort((x, y) => x[0] - y[0])) {
-  const size = deltas[0].length, agg = new Float32Array(size), col = new Float32Array(deltas.length);
+for (const [arm, entries] of [...byArm].sort((x, y) => x[0] - y[0])) {
+  const deltas = entries.map((e) => e.delta), ws = entries.map((e) => e.w);
+  const size = deltas[0].length, agg = new Float32Array(size), col = new Array(deltas.length);
+  const wsum = ws.reduce((t, w) => t + w, 0) || 1;
   for (let i = 0; i < size; i++) {
     if (deltas.length >= 3) {
+      // coordinate-wise median, weighted by each contributor's track record
       for (let k = 0; k < deltas.length; k++) col[k] = deltas[k][i];
-      col.sort();
-      const m = deltas.length >> 1;
-      agg[i] = deltas.length % 2 ? col[m] : (col[m - 1] + col[m]) / 2;
+      agg[i] = weightedMedian(col, ws);
     } else {
       let s = 0;
-      for (const d of deltas) s += d[i];
-      agg[i] = s / deltas.length;
+      for (let k = 0; k < deltas.length; k++) s += deltas[k][i] * ws[k];
+      agg[i] = s / wsum;
     }
   }
   const current = bothExams(creature.hemis[meta.awake], stages, stage);
@@ -101,12 +136,15 @@ for (const [arm, deltas] of [...byArm].sort((x, y) => x[0] - y[0])) {
   const ok = gainA >= SETTINGS.mergeMinGain && okB && okStages && okConsistent;
   const why = ok ? 'accepted' : gainA < SETTINGS.mergeMinGain ? 'no-gain' : !okB ? 'worse-on-B' : !okStages ? 'forgetting' : 'inconsistent';
   report.arms[arm] = { contributors: deltas.length, beforeA: current.A.mean, afterA: t.A.mean, beforeB: current.B.mean, afterB: t.B.mean, accepted: ok, reason: why };
-  if (ok) creature.hemis[meta.awake] = trial;
+  if (ok) { creature.hemis[meta.awake] = trial; report.acceptedSteps = (report.acceptedSteps || 0) + entries.reduce((t, e) => t + e.steps, 0); }
+  for (const e of entries) record(rep, e.who, ok);
   log(`arm ${arm}: ${deltas.length} contributors, A ${current.A.mean} -> ${t.A.mean}, B ${current.B.mean} -> ${t.B.mean}: ${why}`);
 }
 const after = bothExams(creature.hemis[meta.awake], stages, stage);
 report.before = { A: before.A.mean, B: before.B.mean };
 report.after = { A: after.A.mean, B: after.B.mean };
+if (meta.reputation || Object.keys(rep).length) meta.reputation = capReputation(rep, SETTINGS.reputationCap);
+report.contributors = Object.keys(rep).length;
 const why = surprise({ beforeB: before.B.mean, afterB: after.B.mean, warmup: stages[stage].warmup, jump: SETTINGS.pauseJump });
 if (why) {
   pause(meta, { reason: `merge-${why}`, gen: meta.gen, beforeB: before.B.mean, afterB: after.B.mean });

@@ -8,6 +8,27 @@ export function feedSeconds(search: string, fallback: number): number {
   return Number.isFinite(v) && v >= 1 && v <= 600 ? v : fallback;
 }
 
+// An anonymous random key, made on the first feed and kept in this browser only. It lets the
+// relay weigh updates by their sender's track record; it is not linked to anything about you.
+export function contributorKey(store: Pick<Storage, "getItem" | "setItem"> | null = safeStorage()): string {
+  const fresh = () =>
+    [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (!store) return fresh();
+  const old = store.getItem("octophin-key");
+  if (old && /^[0-9a-f]{32}$/.test(old)) return old;
+  const key = fresh();
+  store.setItem("octophin-key", key);
+  return key;
+}
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function feedBlocked(s: Status | null): string | null {
   if (!s) return "Not born yet: there is nothing to feed.";
   if (s.paused) return "Paused: the creature stopped itself after a surprise and waits for a person to look.";
@@ -78,7 +99,7 @@ export function mountFeed(getStatus: () => Status | null, _creature: () => B.Cre
       worker.terminate();
       bar.value = 100;
       live.textContent = `Done: ${result.steps} steps, ${result.bpc.toFixed(3)} bits per character. Sending one arm…`;
-      const body = JSON.stringify(result.update);
+      const body = JSON.stringify({ ...(result.update as object), sleeps: s.sleeps, who: contributorKey() });
       const res = await fetch("/api/update", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -98,7 +119,7 @@ export function mountFeed(getStatus: () => Status | null, _creature: () => B.Cre
 
   return el("div", { class: "feed" }, [
     el("p", {}, [
-      "Lend your browser for 60 seconds. Here is exactly what happens: your browser downloads the creature and today's lesson, picks one of its arms at random and trains only that arm on the lesson. Then it sends that arm's change, about 46 KB of numbers, to our relay. It sends no personal data, no cookies and no identifier. The next cycle keeps your change only if it makes the creature smarter on exams it has never seen.",
+      "Lend your browser for 60 seconds. Here is exactly what happens: your browser downloads the creature and today's lesson, picks one of its arms at random and trains only that arm on the lesson. Then it sends that arm's change, about 46 KB of numbers, to our relay. It sends no personal data and no cookies; it does send an anonymous random key kept in this browser, so the relay can weigh updates by their track record. The next cycle keeps your change only if it makes the creature smarter on exams it has never seen.",
     ]),
     el("p", {}, ["Nothing runs until you click."]),
     el("div", { class: "row" }, [button]),
