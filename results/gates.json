@@ -38,8 +38,8 @@
    "name": "Abstraction",
    "measure": "ARC-AGI-2 public evaluation tasks solved (2 attempts) vs uniform DSL search",
    "threshold": ">= 5 more tasks than the control, rising over 10 generations",
-   "latest": null,
-   "status": "pending"
+   "latest": "0 of 120 evaluation tasks vs 0 for uniform search (quick run)",
+   "status": "fail"
   },
   {
    "phase": 6,

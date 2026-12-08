@@ -1,0 +1,98 @@
+{
+ "phase": 5,
+ "name": "Abstraction",
+ "run": "quick",
+ "date": "2026-12-08T08:37:34.249Z",
+ "commit": "c4c9b91",
+ "settings": {
+  "generations": 10,
+  "perGeneration": 100,
+  "budget": 60,
+  "controlSeeds": 3,
+  "depth": 2,
+  "programs": 506
+ },
+ "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
+ "trainingTasksWithProgram": 40,
+ "treatment": {
+  "arm": "arms' proposal prior + verifier",
+  "curve": [
+   {
+    "generation": 1,
+    "trainingTasksSeen": 100,
+    "programsLearned": 2,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 2,
+    "trainingTasksSeen": 200,
+    "programsLearned": 6,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 3,
+    "trainingTasksSeen": 300,
+    "programsLearned": 10,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 4,
+    "trainingTasksSeen": 400,
+    "programsLearned": 17,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 5,
+    "trainingTasksSeen": 500,
+    "programsLearned": 22,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 6,
+    "trainingTasksSeen": 600,
+    "programsLearned": 24,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 7,
+    "trainingTasksSeen": 700,
+    "programsLearned": 29,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 8,
+    "trainingTasksSeen": 800,
+    "programsLearned": 33,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 9,
+    "trainingTasksSeen": 900,
+    "programsLearned": 37,
+    "evaluationScore": 0
+   },
+   {
+    "generation": 10,
+    "trainingTasksSeen": 1000,
+    "programsLearned": 40,
+    "evaluationScore": 0
+   }
+  ],
+  "final": 0
+ },
+ "control": {
+  "arm": "uniform DSL search, same budget",
+  "scoresBySeed": [
+   0,
+   0,
+   0
+  ],
+  "mean": 0
+ },
+ "gate": {
+  "margin": 0,
+  "rises": false,
+  "status": "fail"
+ },
+ "note": "Scores are official-style: per task, the share of test outputs matched by one of two attempts, summed over the 120 evaluation tasks."
+}
