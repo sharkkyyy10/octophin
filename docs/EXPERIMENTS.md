@@ -15,12 +15,21 @@ always against a control. Results live in `results/phaseN.json`; the scorecard i
 | 5 | proposal prior over 22 DSL primitives per shape class, budget 60 checks | uniform order, same budget | fail: 0 vs 0 of 120 |
 | 6 | reputation-weighted median + secret 5% re-checks (simulation) | plain median, no re-checks | pending: needs 8 weeks of live data |
 
-## Next ideas for the failed gates (one change each)
+## 2026-12-08: re-runs of the failed gates (one changed idea each)
 
-- Phase 1: the gate's strict "forgets less" cannot be met when both arms forget nothing. The
-  next run uses the full weekly budget, where v0 has more time to forget; the gate itself is
-  unchanged.
-- Phase 2: give the policy the BFS distance-to-target change as a shaped reward only (not as an
-  input), and train the push task with a curriculum of small rooms first.
-- Phase 5: grow the DSL with object-level primitives (per-object recolour, move to touch,
-  copy pattern), since only 40 of 1,000 training tasks are reachable at depth 2.
+| Phase | Changed idea | Outcome |
+|---|---|---|
+| 1 | rehearsal scarce for both arms: replay 0.1 instead of 0.3 (`--replay 0.1`) | pass: v1 worst ratio 1.000 on the earlier books, v0 1.019 |
+| 2 | a sense of direction: four inputs, one per move, set when the move shortens the breadth-first way to the current subgoal (`--sense`) | quick run 81% (control 50%); full run 83% (control 95%): pass. The red-team round also caught reward shaping that paid for circling far from the target; the shaping is now the plain change in distance, and both runs use it |
+| 5 | fifteen object-level DSL primitives | fail: training coverage 40 -> 60 of 1,000, evaluation 0 of 120; an unlimited depth-2 search finds no program fitting the training pairs of any evaluation task |
+
+The memory gate was also clamped to [0.001, 0.999] after the red team showed it could reach
+exactly 1; Gate 1 was re-run on the clamped code with the same result.
+
+## Next ideas
+
+- Phase 2: the episodic store helps when training is short and hurts when it is long; let the
+  store's mixing weight fall as the policy's own success rate rises.
+- Phase 5: the DSL cannot express the evaluation tasks at depth 2. Grow it with per-object
+  transformations conditioned on object properties (colour, size, position), and search deeper
+  under the proposal prior.

@@ -23,17 +23,17 @@ Every number here comes from a committed file in [`results/`](results/) or from 
 
 Generation 1 was born on 2026-12-08 (release [`gen-1`](https://github.com/sharkkyyy10/octophin/releases/tag/gen-1)): 3 arms, 104,259 parameters per hemisphere. It is still on its warm-up lesson, a 1,750-character seed text that it is examined on and has memorised: exam B fell from 6.598 to 0.006 bits per character. That number measures memorisation, not skill; the creature moves on to its first book once its warm-up score stops improving, and feeding opens then. Its sample text is still letter soup.
 
-### The roadmap gates (first quick runs)
+### The roadmap gates
 
-These are the build's first, short runs of each experiment. The full versions run weekly in [`experiments.yml`](.github/workflows/experiments.yml).
+Short runs of each experiment, plus the full run where noted; the full versions run weekly in [`experiments.yml`](.github/workflows/experiments.yml). Each failed gate was re-run with one changed idea, recorded in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 | Gate | Result | Status |
 |---|---|---|
-| 1. Never forget | After all five lessons, memory v1 (episodic store + weight protection) stayed at its best on every earlier book (alice 2.599, Pride and Prejudice 2.834, Origin of Species 3.216). The replay-and-sleep control v0 ended 0.0 to 0.6% above its best and scored worse throughout (2.916, 3.047, 3.270). The gate also needs v1 to forget *less* than v0 on every earlier book; on alice neither forgot anything, a tie, so the gate **fails** as written. | fail |
-| 2. A world | On held-out grid levels, the action head solved 22% with the episodic store and 25% without (reach 54%, collect 24%, unlock 6%, push 4% with the store). The threshold is 80%. | fail |
-| 3. Curiosity | The learning-progress curriculum reached the fixed-order twin's final mean exam B (3.071) with 69% of the twin's compute, against a 70% threshold. It finished at 2.944. A narrow pass in a short run. | pass |
+| 1. Never forget | With rehearsal scarce for both arms (10% replay), memory v1 (episodic store + weight protection) ended every earlier book at its best (worst ratio 1.000), while the replay-and-sleep control v0 forgot up to 1.9%. In the first run, with 30% replay, neither arm forgot alice at all, a tie the gate could not pass. | pass |
+| 2. A world | With a sense of direction (four inputs: does each move shorten the breadth-first way to the current subgoal?), the action head solved 83% of held-out levels with the episodic store in the full run (60,000 episodes), above the 80% threshold. The same head **without** the store solved 95%, so at this budget the store hurts; in the quick run it helped (81% against 50%). The first run, without the sense, solved 22%. | pass |
+| 3. Curiosity | The learning-progress curriculum reached the fixed-order twin's final mean exam B (3.071) with 69% of the twin's compute, against a 70% threshold; it finished at 2.944. A narrow pass in a short run. | pass |
 | 4. Learning to learn | On held-out synthetic languages, steps to learn fell from 415 to 80 (81%) over 50 generations of an evolving plasticity rule. The frozen-rule control, with the same lineage and weight inheritance, fell from 415 to 245 (41%). The margin is 40 points. | pass |
-| 5. Abstraction | ARC-AGI-2 public evaluation: 0 of 120 tasks for both the learned proposal prior and uniform DSL search. The 22-primitive DSL covers only 40 of the 1,000 training tasks at depth 2. | fail |
+| 5. Abstraction | ARC-AGI-2 public evaluation: 0 of 120 tasks for both the learned proposal prior and uniform search, even after adding 15 object-level primitives (training coverage rose from 40 to 60 of 1,000 tasks). An unlimited depth-2 search shows the ceiling: no program in the DSL fits the training pairs of any evaluation task, so no prior can pass until the DSL grows much richer. | fail |
 | 6. Scale the swarm | A simulated swarm with 3 cheaters per round ended at the same exam B (3.391) with or without reputation and re-checks: the exam gate rejected the poisoned updates in both runs. The real gate needs 8 weeks of live contributions. | pending |
 
 The WebGPU arm kernels match the JavaScript path to 3×10⁻⁷ on fixtures (forward and backward). Open `/gpu-check.html` on the live site to check your own browser.
@@ -56,14 +56,15 @@ The WebGPU arm kernels match the JavaScript path to 3×10⁻⁷ on fixtures (for
 
 **Exams that cannot be gamed.** Each book is cut into 2,000-character blocks, and a secret key holds out 15% of them. Training, sleep and browsers never see those blocks. They alternate between exam A (decisions) and exam B (confirmation and reporting). A browser update must gain on A, must not lose on B, must not make any earlier lesson worse, and must gain consistently across both exams. An insider who memorised exam A is caught by exam B ([`tests/merge-gate.test.mjs`](tests/merge-gate.test.mjs)).
 
-**Red team.** Every attack on the relay, the gate and the creature-file reader is a regression test in [`tests/attacks/`](tests/attacks/); [`docs/ATTACK_PLAN.md`](docs/ATTACK_PLAN.md) lists them and the four reader flaws and two relay flaws they found and fixed.
+**Red team.** Every attack on the relay, the gate, the creature-file reader, the memory and the world is a regression test in [`tests/attacks/`](tests/attacks/); [`docs/ATTACK_PLAN.md`](docs/ATTACK_PLAN.md) lists them and the flaws they found and fixed: four in the reader, two in the relay, a memory gate that could shut the brain out, and reward shaping that paid for circling.
 
 **Safety rules, enforced in code.** The creature pauses itself when exam B jumps by more than 0.5 bits per character in one generation, or when its sample contains a URL. While paused, nothing changes; only a person can resume it (the day cycle's `resume` input). It never changes its own pipeline and has no network access. Disabling the two cycle workflows stops all growth.
 
 ## Honest limits
 
 - It is tiny: about 100,000 parameters per hemisphere, trained on five texts. It writes letter patterns, not sense.
-- The gate results above come from short runs; weekly full runs may change them. Gate 3's pass is within one percentage point of its threshold.
+- Most gate results above come from short runs; weekly full runs may change them. Gate 3's pass is within one percentage point of its threshold.
+- Gate 2's sense of direction is computed from the map by breadth-first search: the creature still has to learn what to do with it (order of key and door, how to push), but the hard search is given to it.
 - The pause rule skips the warm-up lesson and the first generation of each new book, where a big drop is expected. Measured: generation 1 went from 6.60 to 0.005 bits per character on the warm-up text it memorises, and the warm-up creature scored 16.5 on alice before its first alice child reached 3.0.
 - Gate 4's "learning to learn" uses small synthetic languages, and part of the measured speed-up may come from the evolved rule acting as a larger effective learning rate.
 - An insider who knows `EXAM_SEED` could pass every gate. A coalition controlling many addresses could fill the update queue for up to three days, delaying honest feeders, but it cannot change the creature without passing the exams.

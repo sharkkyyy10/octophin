@@ -40,6 +40,12 @@ relay (`scripts/dev-relay.mjs` on 127.0.0.1) and the project's own scripts, neve
 | Hemisphere named `__proto__` | `deserialiser.test.mjs` | **succeeded**; fixed |
 | NaN or infinite weights | `deserialiser.test.mjs` | **succeeded**; fixed |
 | Lineage strings with markup | site e2e | held (rendered as text) |
+| Episodic store flooded with 200,000 distinct contexts | `memory.test.mjs` | held (capped, least recently used evicted) |
+| Colliding context hashes | `memory.test.mjs` | held (loss stays finite) |
+| Memory gate pushed to its extremes | `memory.test.mjs` | **succeeded** (the mixing weight reached exactly 1, shutting the brain out); fixed by clamping to [0.001, 0.999] |
+| Poisoned store writes (out-of-range, fractional, NaN) | `memory.test.mjs` | held (ignored) |
+| Circling for shaped reward in the grid world | `world.test.mjs` | **succeeded** (loops far from the target paid); fixed: shaping is the plain change in distance |
+| Invalid actions, walled-in goals, stuck boxes, finished levels | `world.test.mjs` | held |
 
 ## Known limits
 
