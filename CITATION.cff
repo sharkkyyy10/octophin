@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Octophin, please cite it as below."
+title: "Octophin: a crowd-grown language creature with octopus arms and dolphin sleep"
+authors:
+  - alias: sharkkyyy10
+type: software
+license: MIT
+repository-code: "https://github.com/sharkkyyy10/octophin"
+version: 1.0.0
+date-released: 2026-12-08
+keywords:
+  - continual learning
+  - volunteer computing
+  - evolution strategies
+  - mixture of experts

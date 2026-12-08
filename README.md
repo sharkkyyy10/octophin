@@ -2,11 +2,104 @@
 
 Octopus arms, dolphin sleep, a public lineage. It learns from the people who lend it a minute.
 
-Work in progress: see [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+**Site:** https://octophin.shantpaulchanditala.workers.dev (deployment pending) · **Code, weights and every exam score:** this repository and its [releases](https://github.com/sharkkyyy10/octophin/releases)
+
+![The Octophin dashboard: live stats, growth chart and lineage](docs/screenshot.png)
+
+Octophin is a small, open, character-level language creature:
+
+- **Octopus arms.** A mixture of expert networks ("arms") and a gate that decides which arm to trust. Each arm is one contiguous slice of weights, so a visitor's browser can train one arm and send just that arm (about 46 KB). Busy arms split into twins without changing what the creature knows.
+- **Dolphin sleep.** Two hemispheres. One evolves by day; at night the other replays every lesson so far while copying the awake one, and they may swap.
+- **Evolution in CI.** Four times a day GitHub Actions trains three mutants for 15 minutes each and keeps a child only if it is measurably smarter on secret exams. Every generation is a GitHub Release; the release history is the lineage.
+- **Visitors feed it**, opt-in only: 60 seconds of one browser trains one arm, and the update is merged only if it improves the secret exams without hurting anything learned before.
+
+The mission is an open, crowd-grown creature that keeps learning without forgetting, as a measurable step toward general intelligence. There are no guarantees: every step below has a pass/fail gate, and failures are published.
+
+## Measured so far
+
+Every number here comes from a committed file in [`results/`](results/) or from a release asset. Bits per character: lower is smarter.
+
+### The creature
+
+Generation 1 was born on 2026-12-08 (release [`gen-1`](https://github.com/sharkkyyy10/octophin/releases/tag/gen-1)): 3 arms, 104,259 parameters per hemisphere. It is still on its warm-up lesson, a 1,750-character seed text that it is examined on and has memorised: exam B fell from 6.598 to 0.006 bits per character. That number measures memorisation, not skill; the creature moves on to its first book once its warm-up score stops improving, and feeding opens then. Its sample text is still letter soup.
+
+### The roadmap gates (first quick runs)
+
+These are the build's first, short runs of each experiment. The full versions run weekly in [`experiments.yml`](.github/workflows/experiments.yml).
+
+| Gate | Result | Status |
+|---|---|---|
+| 1. Never forget | After all five lessons, memory v1 (episodic store + weight protection) stayed at its best on every earlier book (alice 2.599, Pride and Prejudice 2.834, Origin of Species 3.216). The replay-and-sleep control v0 ended 0.0 to 0.6% above its best and scored worse throughout (2.916, 3.047, 3.270). The gate also needs v1 to forget *less* than v0 on every earlier book; on alice neither forgot anything, a tie, so the gate **fails** as written. | fail |
+| 2. A world | On held-out grid levels, the action head solved 22% with the episodic store and 25% without (reach 54%, collect 24%, unlock 6%, push 4% with the store). The threshold is 80%. | fail |
+| 3. Curiosity | The learning-progress curriculum reached the fixed-order twin's final mean exam B (3.071) with 69% of the twin's compute, against a 70% threshold. It finished at 2.944. A narrow pass in a short run. | pass |
+| 4. Learning to learn | On held-out synthetic languages, steps to learn fell from 415 to 80 (81%) over 50 generations of an evolving plasticity rule. The frozen-rule control, with the same lineage and weight inheritance, fell from 415 to 245 (41%). The margin is 40 points. | pass |
+| 5. Abstraction | ARC-AGI-2 public evaluation: 0 of 120 tasks for both the learned proposal prior and uniform DSL search. The 22-primitive DSL covers only 40 of the 1,000 training tasks at depth 2. | fail |
+| 6. Scale the swarm | A simulated swarm with 3 cheaters per round ended at the same exam B (3.391) with or without reputation and re-checks: the exam gate rejected the poisoned updates in both runs. The real gate needs 8 weeks of live contributions. | pending |
+
+The WebGPU arm kernels match the JavaScript path to 3×10⁻⁷ on fixtures (forward and backward). Open `/gpu-check.html` on the live site to check your own browser.
+
+## How it works
+
+```
+ visitor's browser --opt-in--> POST /api/update --> edge worker (Cloudflare) --> D1 queue (3-day TTL)
+        ^                                                |  GET /api/updates, POST /api/ack (token)
+        |  GET /api/status, /live/creature.bin, ...      v
+        +--------- edge worker <-- latest GitHub Release <-- GitHub Actions
+                                    DAY x4:   fetch, merge, 3 mutants (15 min), select, release
+                                    NIGHT x1: fetch, merge, sleep (25 min), release
+```
+
+- [`brain/brain.js`](brain/brain.js) is the model: pure JavaScript with zero dependencies, run unchanged by Node in CI and by browsers.
+- [`ci/`](ci/) holds the cycle: exams, evolution, selection, the browser-update gate, sleep and packaging.
+- [`worker/index.js`](worker/index.js) is the edge relay. It does no training. It serves the site, queues updates and proxies `/live/*` to the latest release, so CI never needs Cloudflare credentials.
+- [`site/`](site/) is the dashboard (Vite + TypeScript). Feeding runs in a module Web Worker.
+
+**Exams that cannot be gamed.** Each book is cut into 2,000-character blocks, and a secret key holds out 15% of them. Training, sleep and browsers never see those blocks. They alternate between exam A (decisions) and exam B (confirmation and reporting). A browser update must gain on A, must not lose on B, must not make any earlier lesson worse, and must gain consistently across both exams. An insider who memorised exam A is caught by exam B ([`tests/merge-gate.test.mjs`](tests/merge-gate.test.mjs)).
+
+**Red team.** Every attack on the relay, the gate and the creature-file reader is a regression test in [`tests/attacks/`](tests/attacks/); [`docs/ATTACK_PLAN.md`](docs/ATTACK_PLAN.md) lists them and the four reader flaws and two relay flaws they found and fixed.
+
+**Safety rules, enforced in code.** The creature pauses itself when exam B jumps by more than 0.5 bits per character in one generation, or when its sample contains a URL. While paused, nothing changes; only a person can resume it (the day cycle's `resume` input). It never changes its own pipeline and has no network access. Disabling the two cycle workflows stops all growth.
+
+## Honest limits
+
+- It is tiny: about 100,000 parameters per hemisphere, trained on five texts. It writes letter patterns, not sense.
+- The gate results above come from short runs; weekly full runs may change them. Gate 3's pass is within one percentage point of its threshold.
+- The pause rule skips the warm-up lesson and the first generation of each new book, where a big drop is expected. Measured: generation 1 went from 6.60 to 0.005 bits per character on the warm-up text it memorises, and the warm-up creature scored 16.5 on alice before its first alice child reached 3.0.
+- Gate 4's "learning to learn" uses small synthetic languages, and part of the measured speed-up may come from the evolved rule acting as a larger effective learning rate.
+- An insider who knows `EXAM_SEED` could pass every gate. A coalition controlling many addresses could fill the update queue for up to three days, delaying honest feeders, but it cannot change the creature without passing the exams.
+- The browser feed trains on the JavaScript path; the WebGPU kernels are verified but not yet used for feeding.
+
+## Privacy
+
+Nothing runs on your device until you click **Feed**. A feed sends one quantised arm update: the generation, hemisphere, arm, numbers, and the random seed and step count that let CI re-run it to check it. It also sends an anonymous random key kept in your browser, so that updates can be weighted by their track record. The relay keeps a salted hash of your address for one hour, for rate limiting, and deletes queued updates within three days.
 
 ## Development
 
+Requires Node 22.13 or newer, npm, git, curl and bash.
+
 ```bash
-bash scripts/setup.sh   # once
-bash scripts/check.sh   # the quality gate
+bash scripts/setup.sh        # once: site dependencies and the Playwright browser
+bash scripts/check.sh        # the quality gate: tests, attacks, one full creature cycle, site checks, deploy dry run
+node scripts/dev-relay.mjs   # the edge worker on 127.0.0.1 with SQLite
+node experiments/phase1.mjs --quick   # any roadmap experiment, short version
 ```
+
+The curriculum (Project Gutenberg #11, #1342, #1228 and the first 1.5 million characters of #100) was downloaded once from Gutenberg mirrors and is committed with SHA-256 checksums. The ARC-AGI-2 public data is committed under its Apache 2.0 licence in [`data/arc/`](data/arc/).
+
+## Prior art
+
+Octophin builds on others' work, credited here:
+- **Training in volunteers' browsers:** MLitB (Meeds, Welling et al., NeurIPS 2014 demo); JSDoop (Morell, Camero and Alba, IEEE Access 2019); DistML.js (2024).
+- **Decentralised training at scale:** Pluralis Research, Prime Intellect (INTELLECT-1) and Nous Research. Epoch AI notes that their largest runs used about 1,000× less compute than frontier models.
+- **Fast and slow dual-memory continual learning:** CLS-ER (Arani, Sarfraz and Zonooz, ICLR 2022) and DualNets (Pham, Liu and Hoi, 2021). Sleep-inspired replay against forgetting: Bazhenov, Delanois and Krishnan.
+- **Function-preserving growth:** Net2Net (Chen, Goodfellow and Shlens, 2015).
+
+We did not find prior work that combines the following:
+- hemispheres that swap between browser-fed daytime learning and CI-run night consolidation;
+- growth by splitting the busiest arm, driven by evolution in public CI;
+- a $0 design in which CI is the evolution engine and the release history is the lineage;
+- a poisoning defence with no trusted training server.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). To cite Octophin, see [CITATION.cff](CITATION.cff).
