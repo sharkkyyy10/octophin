@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "17 1,7,13,19 * * *"
   workflow_dispatch:
+    inputs:
+      resume:
+        description: "Resume a creature that paused itself (only after a person reviewed the surprise)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -14,6 +19,8 @@ jobs:
   prepare:
     runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
+    outputs:
+      paused: ${{ steps.pause.outputs.paused }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,12 +30,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/fetch-latest.sh
+      - name: Resume after review
+        if: ${{ inputs.resume }}
+        run: node ci/pause.mjs --resume
       - name: Merge browser updates
         env:
           EXAM_SEED: ${{ secrets.EXAM_SEED }}
           RELAY_URL: ${{ vars.RELAY_URL }}
           RELAY_TOKEN: ${{ secrets.RELAY_TOKEN }}
         run: node ci/merge-updates.mjs
+      - name: Is the creature paused?
+        id: pause
+        run: echo "paused=$(node ci/pause.mjs --status)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: parent
@@ -38,6 +51,7 @@ jobs:
           retention-days: 2
   evolve:
     needs: prepare
+    if: needs.prepare.outputs.paused != 'true'
     runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
@@ -63,7 +77,8 @@ jobs:
           path: work/candidates/
           retention-days: 2
   select:
-    needs: evolve
+    needs: [prepare, evolve]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.evolve.result == 'success' || needs.evolve.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -76,6 +91,7 @@ jobs:
           name: parent
           path: work
       - uses: actions/download-artifact@v4
+        if: needs.prepare.outputs.paused != 'true'
         with:
           pattern: candidate-*
           path: work/candidates

@@ -372,3 +372,7 @@ progress {
   accent-color: var(--glow);
   margin: var(--s1) 0;
 }
+.ev-paused,
+.ev-resumed {
+  border-left-color: var(--warm);
+}

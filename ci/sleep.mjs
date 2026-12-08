@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as B from '../brain/brain.js';
+import { isPaused, pause, surprise, markRepublish } from './pause.mjs';
 import { args, loadStages, loadCreature, newCreature, saveCreature, loadLineage, saveLineage, bothExams, uniformSampler, asleepName, sample, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
@@ -15,6 +16,11 @@ const stages = loadStages();
 const creature = loadCreature() || newCreature();
 const { meta } = creature;
 const stage = Math.min(meta.stage, stages.length - 1);
+if (isPaused(meta)) {
+  log(`paused since generation ${meta.paused.gen} (${meta.paused.reason}); sleep changes nothing`);
+  markRepublish(WORK);
+  process.exit(0);
+}
 const awakeName = meta.awake, sleepName = asleepName(meta);
 const teacher = creature.hemis[awakeName];
 const sleeper = creature.hemis[sleepName];
@@ -52,13 +58,20 @@ meta.sleeps += 1;
 const nowAwake = bothExams(creature.hemis[meta.awake], stages, stage);
 const mergeFile = path.join(WORK, 'merge.json');
 const lineage = loadLineage();
+const spoken = sample(creature.hemis[meta.awake], meta.sleeps);
 lineage.events.push({
   gen: meta.gen, time: new Date().toISOString(), event: 'sleep', outcome, stage, stageName: stages[stage].name,
   sleeper: sleepName, steps, before: before.A.mean, after: after.A.mean, awakeFitness: awakeFit.A.mean, nowAwake: meta.awake,
   fitness: nowAwake.A, report: nowAwake.B,
   browserMerge: fs.existsSync(mergeFile) ? JSON.parse(fs.readFileSync(mergeFile, 'utf8')) : null,
-  sample: sample(creature.hemis[meta.awake], meta.sleeps),
+  sample: spoken,
 });
+const why = surprise({ beforeB: awakeFit.B.mean, afterB: nowAwake.B.mean, sample: spoken, warmup: stages[stage].warmup, jump: SETTINGS.pauseJump });
+if (why) {
+  pause(meta, { reason: why, gen: meta.gen, beforeB: awakeFit.B.mean, afterB: nowAwake.B.mean });
+  lineage.events.push({ gen: meta.gen, time: new Date().toISOString(), event: 'paused', stage, stageName: stages[stage].name, reason: why });
+  log(`PAUSED: ${why}; a person must resume it`);
+}
 log(`sleep outcome: ${outcome}; awake hemisphere is now ${meta.awake}`);
 saveCreature(creature);
 saveLineage(lineage);

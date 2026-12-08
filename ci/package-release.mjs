@@ -31,7 +31,8 @@ fs.writeFileSync(path.join(out, 'status.json'), JSON.stringify({
   stages: stages.map((s) => ({ name: s.name, warmup: s.warmup })),
   arms: creature.hemis[meta.awake].cfg.A, params: creature.hemis[meta.awake].params.length,
   examA: last ? last.fitness.mean : null, examB: last && last.report ? last.report.mean : null,
-  feedOpen, browserSeconds: SETTINGS.browserSeconds, time: new Date().toISOString(),
+  paused: !!meta.paused, pauseReason: meta.paused ? meta.paused.reason : null,
+  feedOpen: feedOpen && !meta.paused, browserSeconds: SETTINGS.browserSeconds, time: new Date().toISOString(),
 }));
 const notes = path.join(WORK, 'release-notes.md');
 fs.writeFileSync(path.join(out, 'NOTES.md'), fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8') : `Generation ${meta.gen}\n`);

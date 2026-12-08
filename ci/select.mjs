@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as B from '../brain/brain.js';
+import { isPaused, pause, surprise, markRepublish } from './pause.mjs';
 import { args, loadStages, loadCreature, newCreature, saveCreature, loadLineage, saveLineage, bothExams, sample, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
@@ -16,6 +17,12 @@ const creature = loadCreature() || newCreature();
 const { meta } = creature;
 const lineage = loadLineage();
 const stage = Math.min(meta.stage, stages.length - 1);
+
+if (isPaused(meta)) {
+  log(`paused since generation ${meta.paused.gen} (${meta.paused.reason}); selection changes nothing`);
+  markRepublish(WORK);
+  process.exit(0);
+}
 
 const parent = bothExams(creature.hemis[meta.awake], stages, stage);
 log('parent exam A', parent.A.mean, 'exam B', parent.B.mean);
@@ -59,12 +66,19 @@ const entry = {
   browserMerge: merge,
   sample: sample(awake, meta.gen),
 };
+const firstOnLesson = !lineage.events.some((e) => e.stage === stage && e.fitness && e.event !== 'sleep');
 lineage.events.push(entry);
+const why = surprise({ beforeB: parent.B.mean, afterB: fit.B.mean, sample: entry.sample, warmup: stages[stage].warmup, firstOnLesson, jump: SETTINGS.pauseJump });
+if (why) {
+  pause(meta, { reason: why, gen: meta.gen, beforeB: parent.B.mean, afterB: fit.B.mean });
+  lineage.events.push({ gen: meta.gen, time: new Date().toISOString(), event: 'paused', stage, stageName: stages[stage].name, reason: why });
+  log(`PAUSED: ${why} (exam B ${parent.B.mean} -> ${fit.B.mean}); a person must resume it`);
+}
 log(`generation ${meta.gen}: ${event}, exam A ${fit.A.mean}, exam B ${fit.B.mean} bpc, ${awake.cfg.A} arms`);
 
 // Lesson mastery: if exam A on the current lesson stopped improving for a while, move on.
 const recent = lineage.events.filter((e) => e.stage === stage && e.fitness && e.fitness.perStage).map((e) => e.fitness.perStage[stage]);
-if (recent.length >= SETTINGS.plateauGens + 1 && stage < stages.length - 1) {
+if (!why && recent.length >= SETTINGS.plateauGens + 1 && stage < stages.length - 1) {
   const gain = recent[recent.length - 1 - SETTINGS.plateauGens] - recent[recent.length - 1];
   if (gain < SETTINGS.plateauDelta) {
     meta.stage = stage + 1;

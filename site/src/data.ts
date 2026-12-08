@@ -17,6 +17,7 @@ export interface Status {
   examB: number | null;
   feedOpen: boolean;
   paused: boolean;
+  pauseReason: string | null;
   browserSeconds: number;
   time: string;
 }
@@ -26,7 +27,7 @@ export interface Fitness {
   perStage: number[];
 }
 
-export type EventKind = "evolved" | "grew" | "stillborn" | "sleep" | "new-stage";
+export type EventKind = "evolved" | "grew" | "stillborn" | "sleep" | "new-stage" | "paused" | "resumed";
 
 export interface LineageEvent {
   gen: number;
@@ -40,6 +41,7 @@ export interface LineageEvent {
   parentFitness: number | null;
   parentReport: number | null;
   outcome: string | null;
+  reason: string | null;
   sample: string | null;
   merge: string | null;
 }
@@ -93,6 +95,7 @@ export function parseStatus(raw: unknown): Status | null {
     examB: num(raw.examB),
     feedOpen: raw.feedOpen === true,
     paused: raw.paused === true,
+    pauseReason: str(raw.pauseReason, 60),
     browserSeconds: Math.min(600, Math.max(1, num(raw.browserSeconds) ?? 60)),
     time: str(raw.time, 40) ?? "",
   };
@@ -106,7 +109,7 @@ function parseFitness(v: unknown): Fitness | null {
   return { mean, perStage };
 }
 
-const KINDS: EventKind[] = ["evolved", "grew", "stillborn", "sleep", "new-stage"];
+const KINDS: EventKind[] = ["evolved", "grew", "stillborn", "sleep", "new-stage", "paused", "resumed"];
 
 function mergeSummary(v: unknown): string | null {
   if (!isObj(v)) return null;
@@ -137,6 +140,7 @@ export function parseLineage(raw: unknown): LineageEvent[] {
       parentFitness: num(e.parentFitness),
       parentReport: num(e.parentReport),
       outcome: str(e.outcome, 40),
+      reason: str(e.reason, 60),
       sample: str(e.sample, 400),
       merge: mergeSummary(e.browserMerge),
     });

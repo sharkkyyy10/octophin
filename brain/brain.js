@@ -417,16 +417,48 @@ export function serializeCreature(creature) {
   return new Uint8Array(buf);
 }
 
+// Creature files reach CI jobs and every visitor's browser, so the reader trusts nothing:
+// the header must describe exactly the bytes that follow, with sane sizes and names.
+const MAX_HEADER = 1 << 20;
+const MAX_FLOATS = 1 << 26;
+const smallInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+function checkCfg(cfg) {
+  if (!cfg || typeof cfg !== 'object') throw new Error('creature file: bad config');
+  const ok = cfg.V === VOCAB && smallInt(cfg.n, 1, 64) && smallInt(cfg.d, 1, 64) && smallInt(cfg.H, 1, 1024) && smallInt(cfg.A, 1, 64);
+  if (!ok) throw new Error('creature file: config out of range');
+  return { V: cfg.V, n: cfg.n, d: cfg.d, H: cfg.H, A: cfg.A };
+}
+
 export function deserializeCreature(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  if (String.fromCharCode(...u8.subarray(0, 4)) !== 'OCTO') throw new Error('not a creature file');
+  if (u8.length < 8 || String.fromCharCode(...u8.subarray(0, 4)) !== 'OCTO') throw new Error('not a creature file');
   const len = new DataView(u8.buffer, u8.byteOffset, 8).getUint32(4, true);
+  if (len > MAX_HEADER || 8 + len > u8.length) throw new Error('creature file: header length outside the file');
   const head = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + len)));
   const dataStart = Math.ceil((8 + len) / 4) * 4;
-  const aligned = new Uint8Array(u8.length - dataStart);
+  const dataBytes = u8.length - dataStart;
+  if (dataBytes < 0 || dataBytes % 4 !== 0) throw new Error('creature file: parameter data is misaligned');
+  const total = dataBytes / 4;
+  if (total > MAX_FLOATS) throw new Error('creature file: too large');
+  if (!head || typeof head !== 'object' || !Array.isArray(head.hemis) || head.hemis.length < 1 || head.hemis.length > 4) {
+    throw new Error('creature file: bad hemisphere list');
+  }
+  const aligned = new Uint8Array(dataBytes);
   aligned.set(u8.subarray(dataStart));
   const f = new Float32Array(aligned.buffer);
-  const hemis = {};
-  for (const h of head.hemis) hemis[h.name] = { cfg: h.cfg, params: new Float32Array(f.subarray(h.offset, h.offset + h.length)) };
-  return { meta: head.meta, hemis };
+  const hemis = Object.create(null);
+  for (const h of head.hemis) {
+    if (!h || typeof h.name !== 'string' || !/^[A-Z]$/.test(h.name) || h.name in hemis) throw new Error('creature file: bad hemisphere name');
+    const cfg = checkCfg(h.cfg);
+    if (!smallInt(h.offset, 0, total) || !smallInt(h.length, 1, total) || h.offset + h.length > total) {
+      throw new Error('creature file: hemisphere outside the parameter data');
+    }
+    if (h.length !== layout(cfg).size) throw new Error('creature file: parameter count does not match the config size');
+    const params = new Float32Array(f.subarray(h.offset, h.offset + h.length));
+    for (let i = 0; i < params.length; i++) if (!Number.isFinite(params[i])) throw new Error('creature file: non-finite parameter');
+    hemis[h.name] = { cfg, params };
+  }
+  const meta = head.meta && typeof head.meta === 'object' && !Array.isArray(head.meta) ? head.meta : {};
+  return { meta, hemis: { ...hemis } };
 }

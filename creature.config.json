@@ -26,6 +26,7 @@
   "mergeStageTolerance": 0.002,
   "mergeConsistency": 2.0,
   "mergeConsistencySlack": 0.01,
+  "pauseJump": 0.5,
   "browserSeconds": 60,
   "lessonChars": 300000,
   "samplePrompt": "The ",

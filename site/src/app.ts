@@ -286,6 +286,9 @@ export async function mount(root: HTMLElement): Promise<void> {
         el("p", { class: "mission" }, [
           "A small, living, open mind with octopus arms and dolphin sleep. Our mission: an open, crowd-grown creature that keeps learning without forgetting, as a measurable step toward general intelligence. No guarantees: every step has a pass/fail gate.",
         ]),
+        el("p", { class: "unborn", id: "paused", hidden: "" }, [
+          "Paused: the creature stopped itself after a surprise. A person will review it before it grows again.",
+        ]),
         el("p", { class: "unborn", id: "unborn", hidden: "" }, [
           "Not born yet: the first day cycle will bring it to life.",
         ]),
@@ -383,6 +386,7 @@ export async function mount(root: HTMLElement): Promise<void> {
   } else {
     renderStatus(status);
     document.body.dataset.state = status.paused ? "paused" : "alive";
+    if (status.paused) document.getElementById("paused")?.removeAttribute("hidden");
   }
   renderLineage(events);
   const g = growthSpec(events);

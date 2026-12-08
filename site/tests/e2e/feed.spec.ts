@@ -74,4 +74,5 @@ test("the feed button is disabled while paused", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#feed-btn")).toBeDisabled();
   await expect(page.locator("#feed-why")).toContainText("Paused");
+  await expect(page.locator("#paused")).toBeVisible();
 });

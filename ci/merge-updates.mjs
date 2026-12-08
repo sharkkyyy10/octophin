@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as B from '../brain/brain.js';
+import { isPaused, pause, surprise } from './pause.mjs';
 import { args, loadStages, loadCreature, saveCreature, bothExams, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
@@ -27,6 +28,7 @@ const finish = (report) => { fs.writeFileSync(reportFile, JSON.stringify(report)
 const creature = loadCreature();
 if (!creature) { log('no creature yet; nothing to merge'); finish({ received: 0, note: 'unborn' }); process.exit(0); }
 const { meta } = creature;
+if (isPaused(meta)) { log('paused: merging nothing until a person resumes the creature'); finish({ received: 0, note: 'paused' }); process.exit(0); }
 const stages = loadStages();
 const stage = Math.min(meta.stage, stages.length - 1);
 
@@ -105,6 +107,12 @@ for (const [arm, deltas] of [...byArm].sort((x, y) => x[0] - y[0])) {
 const after = bothExams(creature.hemis[meta.awake], stages, stage);
 report.before = { A: before.A.mean, B: before.B.mean };
 report.after = { A: after.A.mean, B: after.B.mean };
+const why = surprise({ beforeB: before.B.mean, afterB: after.B.mean, warmup: stages[stage].warmup, jump: SETTINGS.pauseJump });
+if (why) {
+  pause(meta, { reason: `merge-${why}`, gen: meta.gen, beforeB: before.B.mean, afterB: after.B.mean });
+  report.paused = meta.paused.reason;
+  log(`PAUSED: browser merge moved exam B ${before.B.mean} -> ${after.B.mean}; a person must resume it`);
+}
 saveCreature(creature);
 finish(report);
 

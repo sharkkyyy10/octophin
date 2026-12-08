@@ -37,6 +37,20 @@ export function describe(e: LineageEvent): LineageRow {
         detail: `${lesson} · awake exam B ${bpc(e.report?.mean)} bits/char${e.merge ? ` · ${e.merge}` : ""}`,
         sample: e.sample,
       };
+    case "paused":
+      return {
+        kind: e.event,
+        title: `Generation ${e.gen}: paused itself`,
+        detail: `surprise: ${e.reason ?? "?"} · waiting for a person to review and resume`,
+        sample: null,
+      };
+    case "resumed":
+      return {
+        kind: e.event,
+        title: `Generation ${e.gen}: resumed by a person`,
+        detail: `after ${e.reason ?? "?"}`,
+        sample: null,
+      };
     case "new-stage":
       return {
         kind: e.event,

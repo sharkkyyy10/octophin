@@ -45,7 +45,7 @@ function validUpdate(u) {
   return (
     u !== null &&
     typeof u === "object" &&
-    Number.isInteger(u.gen) && u.gen >= 0 &&
+    Number.isSafeInteger(u.gen) && u.gen >= 0 &&
     Number.isInteger(u.arm) && u.arm >= 0 && u.arm < 64 &&
     (u.hemisphere === "L" || u.hemisphere === "R") &&
     typeof u.scale === "number" && Number.isFinite(u.scale) && u.scale > 0 && u.scale < 1 &&
@@ -117,12 +117,18 @@ async function api(request, env, url) {
     } catch {
       return bad("invalid JSON");
     }
-    const ids = (Array.isArray(keys) ? keys : []).map((k) => Number(k)).filter((n) => Number.isInteger(n) && n > 0).slice(0, 1000);
+    // Keys are the decimal ids /api/updates handed out; anything else is ignored.
+    const ids = (Array.isArray(keys) ? keys : [])
+      .filter((k) => (typeof k === "string" && /^[1-9][0-9]{0,14}$/.test(k)) || (Number.isSafeInteger(k) && k > 0))
+      .map((k) => Number(k))
+      .slice(0, 1000);
+    let deleted = 0;
     for (let i = 0; i < ids.length; i += 90) {
       const chunk = ids.slice(i, i + 90);
-      await db.prepare(`DELETE FROM updates WHERE id IN (${chunk.map((_, j) => `?${j + 1}`).join(",")})`).bind(...chunk).run();
+      const r = await db.prepare(`DELETE FROM updates WHERE id IN (${chunk.map((_, j) => `?${j + 1}`).join(",")})`).bind(...chunk).run();
+      deleted += Number(r?.meta?.changes ?? 0);
     }
-    return json({ deleted: ids.length });
+    return json({ deleted });
   }
   return bad("not found", 404);
 }

@@ -92,6 +92,7 @@ describe("feed gating", () => {
     examB: 1,
     feedOpen: true,
     paused: false,
+    pauseReason: null,
     browserSeconds: 60,
     time: "",
   };
