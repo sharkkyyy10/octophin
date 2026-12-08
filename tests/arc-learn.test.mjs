@@ -1,0 +1,104 @@
+// Phase 5 learners: each infers one task's rule from its own training pairs. They must solve
+// what they claim, refuse what they cannot explain, never return the input unchanged as a
+// "rule", never mutate their inputs, and stay inside ARC's 30 x 30 limit.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { learnLocal, learnCompletion, learnCrop, learnSplit, learnScale } from '../world/arc-learn.js';
+import { verify, answer, search, enumerate, score } from '../world/arc.js';
+
+const task = (pairs, tests) => ({ train: pairs.map(([input, output]) => ({ input, output })), test: tests.map(([input, output]) => ({ input, output })) });
+const frozen = (g) => JSON.stringify(g);
+
+test('local rules: a colour swap is learned and applied', () => {
+  const t = task([[[[1, 2], [2, 1]], [[3, 2], [2, 3]]], [[[1, 1], [0, 2]], [[3, 3], [0, 2]]]], [[[[2, 1], [1, 0]], [[2, 3], [3, 0]]]]);
+  const l = learnLocal(t);
+  assert.ok(l);
+  assert.deepEqual(l.fn(t.test[0].input), t.test[0].output);
+});
+
+test('local rules: enclosed background is filled, open background is not', () => {
+  const a = [[0, 0, 0, 0, 0], [0, 4, 4, 4, 0], [0, 4, 0, 4, 0], [0, 4, 4, 4, 0], [0, 0, 0, 0, 0]];
+  const ao = a.map((r, y) => r.map((v, x) => (y === 2 && x === 2 ? 7 : v)));
+  const b = [[4, 4, 4, 0], [4, 0, 4, 0], [4, 4, 4, 0], [0, 0, 0, 0]];
+  const bo = b.map((r, y) => r.map((v, x) => (y === 1 && x === 1 ? 7 : v)));
+  const t = task([[a, ao], [b, bo]], [[b, bo]]);
+  const l = learnLocal(t);
+  assert.ok(l, 'no rule found');
+  assert.deepEqual(l.fn(b), bo);
+});
+
+test('local rules refuse contradictions, the identity, and unseen test situations', () => {
+  assert.equal(learnLocal(task([[[[1]], [[2]]], [[[1]], [[3]]]], [[[[1]], [[2]]]])), null);
+  assert.equal(learnLocal(task([[[[1, 2]], [[1, 2]]]], [[[[1, 2]], [[1, 2]]]])), null);
+  assert.equal(learnLocal(task([[[[1]], [[2]]]], [[[[5]], [[5]]]])), null, 'colour 5 was never seen');
+});
+
+test('completion: a masked cell of a mirror-symmetric grid is rebuilt; the box can be returned', () => {
+  const full = [[1, 2, 2, 1], [3, 4, 4, 3], [3, 4, 4, 3], [1, 2, 2, 1]];
+  const masked = full.map((r, y) => r.map((v, x) => (y === 1 && x === 2 ? 9 : v)));
+  const full2 = [[5, 6, 6, 5], [7, 8, 8, 7], [7, 8, 8, 7], [5, 6, 6, 5]];
+  const masked2 = full2.map((r, y) => r.map((v, x) => (y === 2 && x === 0 ? 9 : v)));
+  const l = learnCompletion(task([[masked, full], [masked2, full2]], [[masked, full]]));
+  assert.ok(l);
+  assert.deepEqual(l.fn(masked), full);
+  const crop = learnCompletion(task([[masked, [[4]]], [masked2, [[7]]]], [[masked, [[4]]]]));
+  assert.ok(crop && crop.name.endsWith(':crop'));
+});
+
+test('completion: a periodic pattern is repaired from its smallest tile', () => {
+  const full = [[1, 2, 1, 2, 1, 2], [3, 4, 3, 4, 3, 4], [1, 2, 1, 2, 1, 2], [3, 4, 3, 4, 3, 4]];
+  const m = full.map((r, y) => r.map((v, x) => (y === 2 && x > 2 ? 0 : v)));
+  const other = [[5, 6, 5, 6], [6, 5, 6, 5], [5, 6, 5, 6]];
+  const mo = other.map((r, y) => r.map((v, x) => (y === 0 && x === 0 ? 0 : v)));
+  const l = learnCompletion(task([[m, full], [mo, other]], [[m, full]]));
+  assert.ok(l);
+  assert.deepEqual(l.fn(m), full);
+});
+
+test('crop by rule: the learned rule picks the right object in a new grid', () => {
+  const g1 = [[0, 0, 0, 0, 0], [0, 3, 3, 0, 1], [0, 3, 3, 0, 0], [0, 0, 0, 0, 0]];
+  const g2 = [[2, 0, 0, 0], [0, 0, 5, 5], [0, 0, 5, 5], [0, 0, 5, 5]];
+  const g3 = [[0, 0, 0, 4], [6, 6, 6, 0], [6, 6, 6, 0], [0, 0, 0, 0]];
+  const l = learnCrop(task([[g1, [[3, 3], [3, 3]]], [g2, [[5, 5], [5, 5], [5, 5]]]], [[g3, [[6, 6, 6], [6, 6, 6]]]]));
+  assert.ok(l);
+  assert.deepEqual(l.fn(g3), [[6, 6, 6], [6, 6, 6]]);
+});
+
+test('split and combine: halves cut by a line are merged by a learned table', () => {
+  const g = (a, b) => [...a.map((r) => [...r]), [5, 5, 5], ...b.map((r) => [...r])];
+  const a1 = [[1, 0, 1], [0, 0, 1]], b1 = [[1, 1, 0], [0, 0, 1]];
+  const a2 = [[0, 1, 0], [1, 1, 0]], b2 = [[1, 0, 0], [1, 0, 1]];
+  const and = (a, b) => a.map((r, y) => r.map((v, x) => (v && b[y][x] ? 8 : 0)));
+  const l = learnSplit(task([[g(a1, b1), and(a1, b1)], [g(a2, b2), and(a2, b2)]], [[g(a2, b1), and(a2, b1)]]));
+  assert.ok(l);
+  assert.deepEqual(l.fn(g(a2, b1)), and(a2, b1));
+});
+
+test('scaling: block and tile factors come from the pairs; non-integer factors are refused', () => {
+  const t = task([[[[1, 2]], [[1, 1, 2, 2], [1, 1, 2, 2]]], [[[3]], [[3, 3], [3, 3]]]], [[[[4, 5]], [[4, 4, 5, 5], [4, 4, 5, 5]]]]);
+  const l = learnScale(t);
+  assert.equal(l.name, 'scale:block');
+  assert.deepEqual(l.fn([[4, 5]]), t.test[0].output);
+  assert.equal(learnScale(task([[[[1, 2]], [[1, 2, 1]]]], [[[[1]], [[1]]]])), null);
+});
+
+test('learners never mutate the grids they are given', () => {
+  const g = [[0, 1, 0], [1, 9, 1], [0, 1, 0]];
+  const before = frozen(g);
+  const t = task([[g, [[0, 1, 0], [1, 0, 1], [0, 1, 0]]]], [[g, [[0, 1, 0], [1, 0, 1], [0, 1, 0]]]]);
+  for (const l of [learnLocal, learnCompletion, learnCrop, learnSplit, learnScale]) { const r = l(t); if (r) r.fn(g); }
+  assert.equal(frozen(g), before);
+});
+
+test('learned programs go through the verifier, count as one check, and respect the 30 x 30 limit', () => {
+  const t = task([[[[1, 2]], [[2, 1]]], [[[3, 4]], [[4, 3]]]], [[[[5, 6]], [[6, 5]]]]);
+  const progs = enumerate(2);
+  assert.ok(progs.some((p) => p[0] === '@local'));
+  const res = search(t, progs, 3);
+  assert.ok(res.checks <= 3);
+  const big = Array.from({ length: 16 }, () => Array(16).fill(1));
+  const v = verify(['@scale'], task([[[[1]], [[1, 1], [1, 1]]]], [[big, null]]));
+  assert.ok(v);
+  assert.equal(answer(v, big), null, 'a 32 x 32 answer must be refused');
+  assert.equal(score(t, search(t, progs, progs.length).found), 1);
+});

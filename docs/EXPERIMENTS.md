@@ -26,10 +26,30 @@ always against a control. Results live in `results/phaseN.json`; the scorecard i
 The memory gate was also clamped to [0.001, 0.999] after the red team showed it could reach
 exactly 1; Gate 1 was re-run on the clamped code with the same result.
 
+## 2026-12-08: second re-run of Phase 5 (learners)
+
+Changed idea: learners that infer a rule from one task's own training pairs, each one check in
+the search budget (`world/arc-learn.js`): local cell rules over neighbourhood and object-context
+features, symmetry and period completion of a masked region, crop by a learned rule,
+split-and-combine with a learned table, and scaling by a factor read off the pairs. Designed and
+tuned on the public training set only.
+
+| Measure | Before | After |
+|---|---|---|
+| training tasks with a program (depth 2) | 60 | 99 |
+| ... of which answer their own test outputs correctly | not measured | 88 |
+| evaluation tasks with a program fitting their training pairs | 0 | 2 |
+| evaluation score, prior (budget 60) | 0 | 1 |
+| evaluation score, uniform search (mean of 3 orders) | 0 | 0.33 |
+
+Gate: fail (margin 0.67, needs 5; flat across the 10 generations). The evaluation set was read
+three times in this re-run (two upper-bound measurements while adding learners, then the
+experiment); nothing was changed in response to which evaluation tasks were solved.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
   store's mixing weight fall as the policy's own success rate rises.
-- Phase 5: the DSL cannot express the evaluation tasks at depth 2. Grow it with per-object
-  transformations conditioned on object properties (colour, size, position), and search deeper
-  under the proposal prior.
+- Phase 5: single-rule learners do not transfer to ARC-AGI-2's evaluation tasks, which combine
+  several rules each. Next: let learners compose (a learner after a learner) and let the arms
+  propose compositions from the training solutions, keeping the 60-check budget.

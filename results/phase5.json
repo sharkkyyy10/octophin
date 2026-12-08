@@ -2,95 +2,95 @@
  "phase": 5,
  "name": "Abstraction",
  "run": "quick",
- "date": "2026-12-08T11:16:26.274Z",
- "commit": "463fb3c",
+ "date": "2026-12-08T12:22:45.138Z",
+ "commit": "d5a512a",
  "settings": {
   "generations": 10,
   "perGeneration": 100,
   "budget": 60,
   "controlSeeds": 3,
   "depth": 2,
-  "programs": 1332
+  "programs": 1517
  },
  "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
- "trainingTasksWithProgram": 60,
+ "trainingTasksWithProgram": 99,
  "treatment": {
   "arm": "arms' proposal prior + verifier",
   "curve": [
    {
     "generation": 1,
     "trainingTasksSeen": 100,
-    "programsLearned": 4,
-    "evaluationScore": 0
+    "programsLearned": 5,
+    "evaluationScore": 1
    },
    {
     "generation": 2,
     "trainingTasksSeen": 200,
-    "programsLearned": 8,
-    "evaluationScore": 0
+    "programsLearned": 15,
+    "evaluationScore": 1
    },
    {
     "generation": 3,
     "trainingTasksSeen": 300,
-    "programsLearned": 15,
-    "evaluationScore": 0
+    "programsLearned": 26,
+    "evaluationScore": 1
    },
    {
     "generation": 4,
     "trainingTasksSeen": 400,
-    "programsLearned": 25,
-    "evaluationScore": 0
+    "programsLearned": 39,
+    "evaluationScore": 1
    },
    {
     "generation": 5,
     "trainingTasksSeen": 500,
-    "programsLearned": 31,
-    "evaluationScore": 0
+    "programsLearned": 50,
+    "evaluationScore": 1
    },
    {
     "generation": 6,
     "trainingTasksSeen": 600,
-    "programsLearned": 33,
-    "evaluationScore": 0
+    "programsLearned": 55,
+    "evaluationScore": 1
    },
    {
     "generation": 7,
     "trainingTasksSeen": 700,
-    "programsLearned": 39,
-    "evaluationScore": 0
+    "programsLearned": 63,
+    "evaluationScore": 1
    },
    {
     "generation": 8,
     "trainingTasksSeen": 800,
-    "programsLearned": 47,
-    "evaluationScore": 0
+    "programsLearned": 76,
+    "evaluationScore": 1
    },
    {
     "generation": 9,
     "trainingTasksSeen": 900,
-    "programsLearned": 54,
-    "evaluationScore": 0
+    "programsLearned": 85,
+    "evaluationScore": 1
    },
    {
     "generation": 10,
     "trainingTasksSeen": 1000,
-    "programsLearned": 60,
-    "evaluationScore": 0
+    "programsLearned": 99,
+    "evaluationScore": 1
    }
   ],
-  "final": 0
+  "final": 1
  },
  "control": {
   "arm": "uniform DSL search, same budget",
   "scoresBySeed": [
-   0,
+   1,
    0,
    0
   ],
-  "mean": 0
+  "mean": 0.33
  },
  "gate": {
-  "margin": 0,
+  "margin": 0.67,
   "rises": false,
   "status": "fail"
  },

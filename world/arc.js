@@ -5,6 +5,7 @@
 // A program is a list of primitive names applied left to right, optionally followed by a
 // colour map fitted on the training pairs ("recolour").
 import { rng } from '../brain/brain.js';
+import { LEARNERS } from './arc-learn.js';
 
 const H = (g) => g.length;
 const W = (g) => g[0].length;
@@ -193,6 +194,9 @@ export const PRIMS = {
   },
 };
 export const NAMES = Object.keys(PRIMS);
+// Learners infer a rule from the task's own training pairs; in a program they are written '@name'
+// and may follow one primitive (the learner then sees the primitive's output).
+export const LEARNER_NAMES = Object.keys(LEARNERS).map((n) => `@${n}`);
 
 export function apply(program, grid) {
   let g = grid;
@@ -216,7 +220,21 @@ export function fitColours(outs, targets) {
 const recolour = (g, map) => g.map((r) => r.map((v) => (map[v] === -1 ? v : map[v])));
 
 // Does `program` (with an optional fitted colour map) explain every training pair?
+function verifyLearned(program, task) {
+  const prefix = program.slice(0, -1), learner = LEARNERS[program[program.length - 1].slice(1)];
+  if (!learner) return null;
+  const tx = (g) => (prefix.length ? apply(prefix, g) : g);
+  const train = task.train.map((p) => ({ input: tx(p.input), output: p.output }));
+  const test = task.test.map((t) => ({ input: tx(t.input) }));
+  if (train.some((p) => !p.input) || test.some((t) => !t.input)) return null;
+  const learned = learner({ train, test });
+  if (!learned) return null;
+  if (!train.every((p) => { const o = learned.fn(p.input); return o && fits(o) && same(o, p.output); })) return null;
+  return { program, map: null, learned: learned.fn, rule: learned.name, prefix };
+}
+
 export function verify(program, task) {
+  if (program.length && program[program.length - 1].startsWith('@')) return verifyLearned(program, task);
   const outs = task.train.map((p) => apply(program, p.input));
   if (outs.some((o) => !o)) return null;
   if (outs.every((o, i) => same(o, task.train[i].output))) return { program, map: null };
@@ -225,6 +243,11 @@ export function verify(program, task) {
 }
 
 export function answer(found, input) {
+  if (found.learned) {
+    const g = found.prefix.length ? apply(found.prefix, input) : input;
+    const o = g ? found.learned(g) : null;
+    return o && fits(o) ? o : null;
+  }
   const g = apply(found.program, input);
   return g && found.map ? recolour(g, found.map) : g;
 }
@@ -237,8 +260,11 @@ export function shapeClass(task) {
 
 // Every program up to `depth` primitives, shortest first.
 export function enumerate(depth = 2) {
-  const out = NAMES.map((n) => [n]);
-  if (depth >= 2) for (const a of NAMES) for (const b of NAMES) out.push([a, b]);
+  const out = [...LEARNER_NAMES.map((n) => [n]), ...NAMES.map((n) => [n])];
+  if (depth >= 2) {
+    for (const a of NAMES) for (const l of LEARNER_NAMES) out.push([a, l]);
+    for (const a of NAMES) for (const b of NAMES) out.push([a, b]);
+  }
   return out;
 }
 
@@ -284,7 +310,7 @@ export class ProposalPrior {
   }
   order(task, depth = 2) {
     const c = this.counts[shapeClass(task)];
-    const total = Object.values(c).reduce((a, b) => a + b, 0) + NAMES.length;
+    const total = Object.values(c).reduce((a, b) => a + b, 0) + NAMES.length + LEARNER_NAMES.length;
     const lp = (n) => Math.log(((c[n] || 0) + 1) / total);
     return enumerate(depth).map((prog) => ({ prog, s: prog.reduce((t, n) => t + lp(n), 0) })).sort((a, b) => b.s - a.s).map((x) => x.prog);
   }
