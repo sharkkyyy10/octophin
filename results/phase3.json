@@ -1,0 +1,402 @@
+{
+ "phase": 3,
+ "name": "Curiosity",
+ "run": "quick",
+ "date": "2026-12-08T08:34:03.574Z",
+ "commit": "c4c9b91",
+ "examKey": "secret",
+ "settings": {
+  "chunk": 200,
+  "chunksPerBook": 10,
+  "batch": 32,
+  "lr": 0.002,
+  "probePositions": 300,
+  "reportPositions": 500,
+  "k": 3,
+  "epsilon": 0.1,
+  "seed": 1,
+  "probeCost": 4,
+  "totalCompute": 8000
+ },
+ "seconds": 446,
+ "control": {
+  "arm": "fixed curriculum twin",
+  "finalMeanB": 3.0712,
+  "curve": [
+   {
+    "compute": 200,
+    "meanB": 4.1457
+   },
+   {
+    "compute": 400,
+    "meanB": 3.8672
+   },
+   {
+    "compute": 600,
+    "meanB": 3.7519
+   },
+   {
+    "compute": 800,
+    "meanB": 3.6785
+   },
+   {
+    "compute": 1000,
+    "meanB": 3.6203
+   },
+   {
+    "compute": 1200,
+    "meanB": 3.5937
+   },
+   {
+    "compute": 1400,
+    "meanB": 3.5578
+   },
+   {
+    "compute": 1600,
+    "meanB": 3.5698
+   },
+   {
+    "compute": 1800,
+    "meanB": 3.5181
+   },
+   {
+    "compute": 2000,
+    "meanB": 3.5306
+   },
+   {
+    "compute": 2200,
+    "meanB": 3.425
+   },
+   {
+    "compute": 2400,
+    "meanB": 3.3633
+   },
+   {
+    "compute": 2600,
+    "meanB": 3.3495
+   },
+   {
+    "compute": 2800,
+    "meanB": 3.3283
+   },
+   {
+    "compute": 3000,
+    "meanB": 3.3286
+   },
+   {
+    "compute": 3200,
+    "meanB": 3.3272
+   },
+   {
+    "compute": 3400,
+    "meanB": 3.2928
+   },
+   {
+    "compute": 3600,
+    "meanB": 3.2605
+   },
+   {
+    "compute": 3800,
+    "meanB": 3.2774
+   },
+   {
+    "compute": 4000,
+    "meanB": 3.2729
+   },
+   {
+    "compute": 4200,
+    "meanB": 3.2437
+   },
+   {
+    "compute": 4400,
+    "meanB": 3.2668
+   },
+   {
+    "compute": 4600,
+    "meanB": 3.2544
+   },
+   {
+    "compute": 4800,
+    "meanB": 3.2857
+   },
+   {
+    "compute": 5000,
+    "meanB": 3.2602
+   },
+   {
+    "compute": 5200,
+    "meanB": 3.2737
+   },
+   {
+    "compute": 5400,
+    "meanB": 3.2751
+   },
+   {
+    "compute": 5600,
+    "meanB": 3.2743
+   },
+   {
+    "compute": 5800,
+    "meanB": 3.2483
+   },
+   {
+    "compute": 6000,
+    "meanB": 3.2634
+   },
+   {
+    "compute": 6200,
+    "meanB": 3.1128
+   },
+   {
+    "compute": 6400,
+    "meanB": 3.0902
+   },
+   {
+    "compute": 6600,
+    "meanB": 3.0691
+   },
+   {
+    "compute": 6800,
+    "meanB": 3.0554
+   },
+   {
+    "compute": 7000,
+    "meanB": 3.0646
+   },
+   {
+    "compute": 7200,
+    "meanB": 3.0492
+   },
+   {
+    "compute": 7400,
+    "meanB": 3.0758
+   },
+   {
+    "compute": 7600,
+    "meanB": 3.0749
+   },
+   {
+    "compute": 7800,
+    "meanB": 3.0363
+   },
+   {
+    "compute": 8000,
+    "meanB": 3.0712
+   }
+  ]
+ },
+ "treatment": {
+  "arm": "learning-progress curriculum",
+  "finalMeanB": 2.9435,
+  "computeToReachTwin": 5524,
+  "picks": {
+   "alice": 12,
+   "pride-and-prejudice": 11,
+   "origin-of-species": 9,
+   "shakespeare": 7
+  },
+  "curve": [
+   {
+    "compute": 220,
+    "book": "alice",
+    "meanB": 4.1614
+   },
+   {
+    "compute": 424,
+    "book": "pride-and-prejudice",
+    "meanB": 3.8284
+   },
+   {
+    "compute": 628,
+    "book": "origin-of-species",
+    "meanB": 3.7339
+   },
+   {
+    "compute": 832,
+    "book": "shakespeare",
+    "meanB": 3.6137
+   },
+   {
+    "compute": 1036,
+    "book": "origin-of-species",
+    "meanB": 3.579
+   },
+   {
+    "compute": 1240,
+    "book": "pride-and-prejudice",
+    "meanB": 3.4615
+   },
+   {
+    "compute": 1444,
+    "book": "shakespeare",
+    "meanB": 3.4599
+   },
+   {
+    "compute": 1648,
+    "book": "alice",
+    "meanB": 3.3876
+   },
+   {
+    "compute": 1852,
+    "book": "origin-of-species",
+    "meanB": 3.3809
+   },
+   {
+    "compute": 2056,
+    "book": "pride-and-prejudice",
+    "meanB": 3.298
+   },
+   {
+    "compute": 2260,
+    "book": "alice",
+    "meanB": 3.2807
+   },
+   {
+    "compute": 2464,
+    "book": "shakespeare",
+    "meanB": 3.2361
+   },
+   {
+    "compute": 2668,
+    "book": "pride-and-prejudice",
+    "meanB": 3.1983
+   },
+   {
+    "compute": 2872,
+    "book": "origin-of-species",
+    "meanB": 3.229
+   },
+   {
+    "compute": 3076,
+    "book": "alice",
+    "meanB": 3.1768
+   },
+   {
+    "compute": 3280,
+    "book": "shakespeare",
+    "meanB": 3.1582
+   },
+   {
+    "compute": 3484,
+    "book": "alice",
+    "meanB": 3.1429
+   },
+   {
+    "compute": 3688,
+    "book": "shakespeare",
+    "meanB": 3.1672
+   },
+   {
+    "compute": 3892,
+    "book": "pride-and-prejudice",
+    "meanB": 3.1094
+   },
+   {
+    "compute": 4096,
+    "book": "shakespeare",
+    "meanB": 3.1117
+   },
+   {
+    "compute": 4300,
+    "book": "pride-and-prejudice",
+    "meanB": 3.0852
+   },
+   {
+    "compute": 4504,
+    "book": "alice",
+    "meanB": 3.0871
+   },
+   {
+    "compute": 4708,
+    "book": "origin-of-species",
+    "meanB": 3.0973
+   },
+   {
+    "compute": 4912,
+    "book": "origin-of-species",
+    "meanB": 3.1235
+   },
+   {
+    "compute": 5116,
+    "book": "shakespeare",
+    "meanB": 3.0719
+   },
+   {
+    "compute": 5320,
+    "book": "origin-of-species",
+    "meanB": 3.0718
+   },
+   {
+    "compute": 5524,
+    "book": "alice",
+    "meanB": 3.0081
+   },
+   {
+    "compute": 5728,
+    "book": "origin-of-species",
+    "meanB": 3.0256
+   },
+   {
+    "compute": 5932,
+    "book": "pride-and-prejudice",
+    "meanB": 3.0111
+   },
+   {
+    "compute": 6136,
+    "book": "pride-and-prejudice",
+    "meanB": 2.974
+   },
+   {
+    "compute": 6340,
+    "book": "pride-and-prejudice",
+    "meanB": 2.9453
+   },
+   {
+    "compute": 6544,
+    "book": "alice",
+    "meanB": 2.9693
+   },
+   {
+    "compute": 6748,
+    "book": "alice",
+    "meanB": 3.0011
+   },
+   {
+    "compute": 6952,
+    "book": "alice",
+    "meanB": 2.9998
+   },
+   {
+    "compute": 7156,
+    "book": "alice",
+    "meanB": 3.044
+   },
+   {
+    "compute": 7360,
+    "book": "origin-of-species",
+    "meanB": 2.9841
+   },
+   {
+    "compute": 7564,
+    "book": "alice",
+    "meanB": 2.9895
+   },
+   {
+    "compute": 7768,
+    "book": "pride-and-prejudice",
+    "meanB": 2.9313
+   },
+   {
+    "compute": 7972,
+    "book": "pride-and-prejudice",
+    "meanB": 2.9435
+   }
+  ]
+ },
+ "gate": {
+  "computeRatio": 0.691,
+  "threshold": 0.7,
+  "status": "pass"
+ },
+ "note": "Compute in training steps of 32 examples; probes charged at a third of a step per 32 positions. Mean exam B over the four books, bits per character."
+}

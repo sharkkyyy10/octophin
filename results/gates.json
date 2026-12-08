@@ -22,8 +22,8 @@
    "name": "Curiosity",
    "measure": "compute to reach the fixed-curriculum twin's final scores",
    "threshold": "<= 70% of the twin's compute",
-   "latest": null,
-   "status": "pending"
+   "latest": "69% of the twin's compute (quick run)",
+   "status": "pass"
   },
   {
    "phase": 4,
