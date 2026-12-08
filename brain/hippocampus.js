@@ -16,6 +16,7 @@
 import * as B from './brain.js';
 
 export const K = 6;
+export const MAX_GATE = 0.999;
 const V = B.VOCAB;
 
 export function contextKey(tokens, pos, k = K) {
@@ -95,9 +96,11 @@ export class Hippocampus {
     for (let v = 0; v < V; v++) { p[v] = (counts[v] + smooth) / (n + 0.5); if (p[v] > maxp) maxp = p[v]; }
     return { n, p, maxp };
   }
+  // Clamped so memory can never take over completely: the brain always keeps a share.
   gate(r) {
     const z = this.w[0] + this.w[1] * Math.log1p(r.n) + this.w[2] * r.maxp;
-    return 1 / (1 + Math.exp(-z));
+    const m = 1 / (1 + Math.exp(-z));
+    return Number.isFinite(m) ? Math.min(MAX_GATE, Math.max(1 - MAX_GATE, m)) : 0.5;
   }
   // Fit the three gate weights on (training) positions by gradient descent on the mixed loss.
   fitGate(brain, samples, { steps = 200, lr = 0.05 } = {}) {

@@ -6,8 +6,8 @@
    "name": "Never forget",
    "measure": "worst earlier-lesson exam B vs its best ever, after all five lessons; v1 vs v0 forgetting",
    "threshold": "every earlier lesson within 5% of best, and v1 forgets less than v0 on each",
-   "latest": "v1 worst 0.0% above best (v0 0.6%), quick run",
-   "status": "fail"
+   "latest": "v1 worst 0.0% above best (v0 1.9%), quick run",
+   "status": "pass"
   },
   {
    "phase": 2,

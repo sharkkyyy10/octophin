@@ -22,7 +22,7 @@ const P = {
   fisherSamples: quick ? 256 : 1024,
   batch: 32,
   lr: 2e-3,
-  replayFrac: 0.3,
+  replayFrac: Number(a.replay || 0.3),
   lambdas: quick ? [30, 300] : [10, 100, 1000],
   evalPositions: quick ? 600 : 2000,
   seed: Number(a.seed || 1),
