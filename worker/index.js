@@ -1,5 +1,6 @@
 // Edge entry point for Octophin.
 //   /healthz, /api/health          health checks
+//   GET  /api/status               {born:false} before the first release, else {born:true,status}
 //   POST /api/update               a visitor's browser drops one trained arm update (opt-in)
 //   GET  /api/updates, POST /api/ack   the day/night cycles collect and acknowledge updates
 //                                  (Bearer RELAY_TOKEN, a Worker secret)
@@ -53,6 +54,17 @@ function validUpdate(u) {
 }
 
 async function api(request, env, url) {
+  // Born or not, always answered with 200, so the page can check without a failed request.
+  if (url.pathname === "/api/status" && request.method === "GET") {
+    const res = await live("status.json");
+    if (res.status === 404) return json({ born: false });
+    if (!res.ok) return res;
+    try {
+      return json({ born: true, status: JSON.parse(await res.text()) });
+    } catch {
+      return bad("release status is not JSON", 502);
+    }
+  }
   const db = env.DB;
   if (url.pathname === "/api/health" && request.method === "GET") {
     const row = await db.prepare("SELECT 1 AS ok").first();

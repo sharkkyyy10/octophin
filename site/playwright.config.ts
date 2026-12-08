@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
+  globalSetup: "./tests/e2e/global-setup.ts",
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: "http://localhost:4321" },
   webServer: {
