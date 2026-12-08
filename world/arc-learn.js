@@ -323,3 +323,117 @@ export function learnScale(task) {
 }
 
 export const LEARNERS = { local: learnLocal, completion: learnCompletion, crop: learnCrop, split: learnSplit, scale: learnScale };
+
+// ---------------------------------------------------------------- decision trees
+// Each output cell is predicted by a small decision tree over many features of the input cell.
+// A leaf either names a colour or copies one of the features (for example "the colour of my
+// mirror partner"). The tree must fit every training cell exactly with at most MAX_LEAVES
+// leaves, so it cannot just memorise; the smallest explanation is kept.
+const MAX_LEAVES = 12; // chosen on the training set: 3, 5, 8, 12 leaves gave 112, 118.5, 123, 125 correct
+const NUMERIC = new Set();
+function cellFeatures(g) {
+  const h = H(g), w = W(g), k = context(g), bg = k.bg;
+  const c = counts(g), order = [...c.keys()].sort((a, b) => c[b] - c[a]);
+  const rowCount = g.map((r) => r.filter((v) => v !== bg).length);
+  const colCount = Array.from({ length: w }, (_, x) => g.filter((r) => r[x] !== bg).length);
+  const ray = (y, x, dy, dx) => { let yy = y + dy, xx = x + dx; while (at(g, yy, xx) === bg) { yy += dy; xx += dx; } return at(g, yy, xx); };
+  const rows = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = k.info[k.comp[y][x]], r = k.rank(o);
+    const f = [
+      g[y][x], ...N8.map(([dy, dx]) => at(g, y + dy, x + dx)),
+      y, x, h - 1 - y, w - 1 - x, y % 2, x % 2, y % 3, x % 3,
+      o.size, o.border ? 1 : 0, r, o.hh, o.ww,
+      rowCount[y], colCount[x],
+      ray(y, x, -1, 0), ray(y, x, 0, 1), ray(y, x, 1, 0), ray(y, x, 0, -1),
+      g[y][w - 1 - x], g[h - 1 - y][x], g[h - 1 - y][w - 1 - x], h === w ? g[x][y] : -1,
+      order.indexOf(g[y][x]), N8.filter(([dy, dx]) => at(g, y + dy, x + dx) === g[y][x]).length,
+      Math.min(y, x, h - 1 - y, w - 1 - x),
+    ];
+    rows.push(f);
+  }
+  return rows;
+}
+// feature indices that are ordered quantities (threshold splits allowed)
+for (const i of [9, 10, 11, 12, 17, 19, 20, 21, 22, 23, 33, 34, 35]) NUMERIC.add(i);
+const COLOURISH = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 24, 25, 26, 27, 28, 29, 30, 31]);
+
+function buildTree(samples, depth, budget) {
+  // samples: [{ f, y }]
+  const ys = samples.map((s) => s.y);
+  if (ys.every((v) => v === ys[0])) return { leaf: true, colour: ys[0] };
+  for (const i of COLOURISH) if (samples.every((s) => s.f[i] === s.y)) return { leaf: true, copy: i };
+  if (depth === 0 || budget.leaves >= MAX_LEAVES) return null;
+  const nf = samples[0].f.length;
+  // Prefer a split after which both sides are single leaves (a colour or a copy): such
+  // explanations carry over to unseen colours better than greedy colour-by-colour splits.
+  const single = (part) => {
+    const v0 = part[0].y;
+    if (part.every((s) => s.y === v0)) return { leaf: true, colour: v0 };
+    for (const j of COLOURISH) if (part.every((s) => s.f[j] === s.y)) return { leaf: true, copy: j };
+    return null;
+  };
+  if (budget.leaves + 1 <= MAX_LEAVES) {
+    let pick = null;
+    for (let i = 0; i < nf && !pick; i++) {
+      const vals = [...new Set(samples.map((s) => s.f[i]))];
+      if (vals.length < 2) continue;
+      const tests = NUMERIC.has(i) ? vals.map((v) => ['le', v]) : vals.map((v) => ['eq', v]);
+      for (const [op, v] of tests) {
+        const yes = [], no = [];
+        for (const s of samples) ((op === 'eq' ? s.f[i] === v : s.f[i] <= v) ? yes : no).push(s);
+        if (!yes.length || !no.length) continue;
+        const a = single(yes), b = single(no);
+        if (a && b && (a.copy !== undefined || b.copy !== undefined)) { pick = { i, op, v, yes: a, no: b }; break; }
+      }
+    }
+    if (pick) { budget.leaves++; return pick; }
+  }
+  let best = null;
+  const impurity = (part) => { const m = new Map(); for (const s of part) m.set(s.y, (m.get(s.y) || 0) + 1); let e = 0; for (const n of m.values()) { const p = n / part.length; e -= p * Math.log2(p); } return e * part.length; };
+  for (let i = 0; i < nf; i++) {
+    const vals = [...new Set(samples.map((s) => s.f[i]))];
+    if (vals.length < 2) continue;
+    const tests = vals.map((v) => ['eq', v]);
+    if (NUMERIC.has(i)) for (const v of vals) tests.push(['le', v]);
+    for (const [op, v] of tests) {
+      const yes = [], no = [];
+      for (const s of samples) ((op === 'eq' ? s.f[i] === v : s.f[i] <= v) ? yes : no).push(s);
+      if (!yes.length || !no.length) continue;
+      const cost = impurity(yes) + impurity(no);
+      if (!best || cost < best.cost) best = { cost, i, op, v, yes, no };
+    }
+  }
+  if (!best) return null;
+  const left = buildTree(best.yes, depth - 1, budget);
+  if (!left) return null;
+  budget.leaves++;
+  const right = buildTree(best.no, depth - 1, budget);
+  if (!right) return null;
+  return { i: best.i, op: best.op, v: best.v, yes: left, no: right };
+}
+function runTree(t, f) {
+  while (!t.leaf) t = (t.op === 'eq' ? f[t.i] === t.v : f[t.i] <= t.v) ? t.yes : t.no;
+  return t.copy !== undefined ? f[t.copy] : t.colour;
+}
+
+export function learnTree(task) {
+  if (!task.train.every((p) => sameShape(p.input, p.output))) return null;
+  if (task.train.every((p) => same(p.input, p.output))) return null;
+  const samples = [];
+  for (const p of task.train) {
+    const fs = cellFeatures(p.input), w = W(p.input);
+    fs.forEach((f, i) => samples.push({ f, y: p.output[Math.floor(i / w)][i % w] }));
+  }
+  if (samples.length > 6000) return null;
+  const budget = { leaves: 1 };
+  const tree = buildTree(samples, 6, budget);
+  if (!tree) return null;
+  const fn = (g) => {
+    const fs = cellFeatures(g), w = W(g);
+    const out = make(H(g), w, (y, x) => runTree(tree, fs[y * w + x]));
+    return out.every((r) => r.every((v) => Number.isInteger(v) && v >= 0 && v <= 9)) ? out : null;
+  };
+  return task.test.every((t) => fn(t.input)) ? { name: `tree:${budget.leaves}`, fn } : null;
+}
+LEARNERS.tree = learnTree;

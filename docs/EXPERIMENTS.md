@@ -46,6 +46,27 @@ Gate: fail (margin 0.67, needs 5; flat across the 10 generations). The evaluatio
 three times in this re-run (two upper-bound measurements while adding learners, then the
 experiment); nothing was changed in response to which evaluation tasks were solved.
 
+## 2026-12-08: third re-run of Phase 5 (decision-tree learner)
+
+Changed idea: a decision tree per task over 36 features of each input cell (colour, the eight
+neighbours, position and parity, distance to the edges, object size, rank and shape, row and
+column counts, the first colour in each direction, the mirror and transpose partners). A leaf
+names a colour or copies a feature; a split after which both sides are single leaves with a copy
+is preferred; at most 12 leaves (chosen on the training set: 3, 5, 8 and 12 leaves gave 112,
+118.5, 123 and 125 correct training answers).
+
+| Measure | Second re-run | Third re-run |
+|---|---|---|
+| training tasks with a program | 99 | 332 |
+| training tasks answered correctly (their own test outputs) | 88 | 131.5 |
+| evaluation tasks with a program fitting their training pairs | 2 | 9 |
+| evaluation score, prior / uniform (budget 60) | 1 / 0.33 | 1 / 0 |
+
+Gate: fail (margin 1, needs 5; flat across 10 generations). The trees overfit the evaluation
+tasks they fit: none of those 9 answers is right. Evaluation reads in this re-run: one
+upper-bound measurement and the experiment itself (five reads in all across the three
+re-runs); no change was made in response to which evaluation tasks were solved.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

@@ -102,3 +102,24 @@ test('learned programs go through the verifier, count as one check, and respect 
   assert.equal(answer(v, big), null, 'a 32 x 32 answer must be refused');
   assert.equal(score(t, search(t, progs, progs.length).found), 1);
 });
+
+test('decision trees: learn a rule that needs two features, copy a mirror partner, and refuse noise', async () => {
+  const { learnTree } = await import('../world/arc-learn.js');
+  // recolour blue cells (1) to green (3) only on the left half; everything else stays
+  const mk = (w) => Array.from({ length: 4 }, (_, y) => Array.from({ length: w }, (_, x) => ((x + y) % 3 === 0 ? 1 : 0)));
+  const rule = (g) => g.map((r) => r.map((v, x) => (v === 1 && x < r.length / 2 ? 3 : v)));
+  const a = mk(6), b = mk(8), c = mk(10);
+  const t = learnTree({ train: [{ input: a, output: rule(a) }, { input: b, output: rule(b) }], test: [{ input: c }] });
+  assert.ok(t, 'no tree found');
+  // fill the right half with a mirror image of the left half
+  const half = [[1, 2, 0, 0], [3, 4, 0, 0]], halfo = [[1, 2, 2, 1], [3, 4, 4, 3]];
+  const half2 = [[5, 6, 7, 0, 0, 0]], half2o = [[5, 6, 7, 7, 6, 5]];
+  const m = learnTree({ train: [{ input: half, output: halfo }, { input: half2, output: half2o }], test: [{ input: [[8, 9, 0, 0]] }] });
+  assert.ok(m, 'no mirror tree found');
+  assert.deepEqual(m.fn([[8, 9, 0, 0]]), [[8, 9, 9, 8]]);
+  // pure noise cannot be explained with at most 12 leaves
+  const r = (await import('../brain/brain.js')).rng(3);
+  const noise = () => Array.from({ length: 12 }, () => Array.from({ length: 12 }, () => Math.floor(r() * 10)));
+  const n1 = noise(), n2 = noise();
+  assert.equal(learnTree({ train: [{ input: n1, output: noise() }, { input: n2, output: noise() }], test: [{ input: n1 }] }), null);
+});

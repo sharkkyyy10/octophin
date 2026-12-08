@@ -2,79 +2,79 @@
  "phase": 5,
  "name": "Abstraction",
  "run": "quick",
- "date": "2026-12-08T12:22:45.138Z",
- "commit": "d5a512a",
+ "date": "2026-12-08T13:14:36.913Z",
+ "commit": "8255340",
  "settings": {
   "generations": 10,
   "perGeneration": 100,
   "budget": 60,
   "controlSeeds": 3,
   "depth": 2,
-  "programs": 1517
+  "programs": 1554
  },
  "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
- "trainingTasksWithProgram": 99,
+ "trainingTasksWithProgram": 332,
  "treatment": {
   "arm": "arms' proposal prior + verifier",
   "curve": [
    {
     "generation": 1,
     "trainingTasksSeen": 100,
-    "programsLearned": 5,
+    "programsLearned": 33,
     "evaluationScore": 1
    },
    {
     "generation": 2,
     "trainingTasksSeen": 200,
-    "programsLearned": 15,
+    "programsLearned": 66,
     "evaluationScore": 1
    },
    {
     "generation": 3,
     "trainingTasksSeen": 300,
-    "programsLearned": 26,
+    "programsLearned": 97,
     "evaluationScore": 1
    },
    {
     "generation": 4,
     "trainingTasksSeen": 400,
-    "programsLearned": 39,
+    "programsLearned": 128,
     "evaluationScore": 1
    },
    {
     "generation": 5,
     "trainingTasksSeen": 500,
-    "programsLearned": 50,
+    "programsLearned": 164,
     "evaluationScore": 1
    },
    {
     "generation": 6,
     "trainingTasksSeen": 600,
-    "programsLearned": 55,
+    "programsLearned": 191,
     "evaluationScore": 1
    },
    {
     "generation": 7,
     "trainingTasksSeen": 700,
-    "programsLearned": 63,
+    "programsLearned": 221,
     "evaluationScore": 1
    },
    {
     "generation": 8,
     "trainingTasksSeen": 800,
-    "programsLearned": 76,
+    "programsLearned": 254,
     "evaluationScore": 1
    },
    {
     "generation": 9,
     "trainingTasksSeen": 900,
-    "programsLearned": 85,
+    "programsLearned": 292,
     "evaluationScore": 1
    },
    {
     "generation": 10,
     "trainingTasksSeen": 1000,
-    "programsLearned": 99,
+    "programsLearned": 332,
     "evaluationScore": 1
    }
   ],
@@ -83,14 +83,14 @@
  "control": {
   "arm": "uniform DSL search, same budget",
   "scoresBySeed": [
-   1,
+   0,
    0,
    0
   ],
-  "mean": 0.33
+  "mean": 0
  },
  "gate": {
-  "margin": 0.67,
+  "margin": 1,
   "rises": false,
   "status": "fail"
  },
