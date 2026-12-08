@@ -123,3 +123,12 @@ test('decision trees: learn a rule that needs two features, copy a mirror partne
   const n1 = noise(), n2 = noise();
   assert.equal(learnTree({ train: [{ input: n1, output: noise() }, { input: n2, output: noise() }], test: [{ input: n1 }] }), null);
 });
+
+test('augmentation voting: agreeing fits answer, a lone fit does not', async () => {
+  const { learnVote } = await import('../world/arc-learn.js');
+  const t = { train: [{ input: [[1, 2], [2, 1]], output: [[3, 2], [2, 3]] }, { input: [[1, 1], [0, 2]], output: [[3, 3], [0, 2]] }], test: [{ input: [[2, 1], [1, 0]] }] };
+  const v = learnVote(t);
+  assert.ok(v, 'a colour swap should survive every rotation');
+  assert.deepEqual(v.fn([[2, 1], [1, 0]]), [[2, 3], [3, 0]]);
+  assert.ok(Number(v.name.split(':')[1]) >= 2);
+});

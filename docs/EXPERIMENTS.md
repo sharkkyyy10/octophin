@@ -67,6 +67,21 @@ tasks they fit: none of those 9 answers is right. Evaluation reads in this re-ru
 upper-bound measurement and the experiment itself (five reads in all across the three
 re-runs); no change was made in response to which evaluation tasks were solved.
 
+## 2026-12-09: fourth re-run of Phase 5 (augmentation voting)
+
+Changed idea: every learner is fitted on each of the 8 rotations and reflections of a task, its
+answers are mapped back, and an answer is offered only when at least two fits agree. On the
+training set this doubled the precision of answers (0.41 against about 0.21 for a lone tree) and
+raised correct answers to 133.5 of 1,000. A first run also composed voting after every primitive,
+which made one experiment run for hours; voting is now used on its own only.
+
+Gate: fail. Evaluation score 1 of 120 against 0.33 for uniform search, flat across the 10
+generations. Evaluation reads in all: six, none followed by a change aimed at the solved tasks.
+
+What the four re-runs show: on ARC-AGI-2, single-rule learners over a fixed toolkit plateau
+near 1 of 120, whatever their training-set gains. Passing this gate honestly needs a different
+kind of solver (rules that combine, or a model trained during each task), which is research.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

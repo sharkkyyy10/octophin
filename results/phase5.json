@@ -2,18 +2,18 @@
  "phase": 5,
  "name": "Abstraction",
  "run": "quick",
- "date": "2026-12-08T13:14:36.913Z",
- "commit": "8255340",
+ "date": "2026-12-08T18:38:56.063Z",
+ "commit": "6a5b319",
  "settings": {
   "generations": 10,
   "perGeneration": 100,
   "budget": 60,
   "controlSeeds": 3,
   "depth": 2,
-  "programs": 1554
+  "programs": 1555
  },
  "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
- "trainingTasksWithProgram": 332,
+ "trainingTasksWithProgram": 333,
  "treatment": {
   "arm": "arms' proposal prior + verifier",
   "curve": [
@@ -68,13 +68,13 @@
    {
     "generation": 9,
     "trainingTasksSeen": 900,
-    "programsLearned": 292,
+    "programsLearned": 293,
     "evaluationScore": 1
    },
    {
     "generation": 10,
     "trainingTasksSeen": 1000,
-    "programsLearned": 332,
+    "programsLearned": 333,
     "evaluationScore": 1
    }
   ],
@@ -85,12 +85,12 @@
   "scoresBySeed": [
    0,
    0,
-   0
+   1
   ],
-  "mean": 0
+  "mean": 0.33
  },
  "gate": {
-  "margin": 1,
+  "margin": 0.67,
   "rises": false,
   "status": "fail"
  },

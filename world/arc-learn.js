@@ -437,3 +437,52 @@ export function learnTree(task) {
   return task.test.every((t) => fn(t.input)) ? { name: `tree:${budget.leaves}`, fn } : null;
 }
 LEARNERS.tree = learnTree;
+
+// ---------------------------------------------------------------- augmentation voting
+// A real rule does not care how the task is turned: fit every learner on each of the 8
+// rotations and reflections of the task, map its answers back, and vote. An answer is offered
+// only when at least MIN_VOTES independent fits agree, which filters out rules that merely
+// happened to fit the training pairs.
+const MIN_VOTES = 2;
+const tr = (g) => make(W(g), H(g), (y, x) => g[x][y]);
+const fh = (g) => g.map((r) => [...r].reverse());
+const fv = (g) => [...g].reverse().map((r) => [...r]);
+const D4 = [
+  [(g) => g, (g) => g],
+  [(g) => fh(tr(g)), (g) => tr(fh(g))], // rotate 90
+  [(g) => fh(fv(g)), (g) => fv(fh(g))], // rotate 180
+  [(g) => tr(fh(g)), (g) => fh(tr(g))], // rotate 270
+  [fh, fh],
+  [fv, fv],
+  [tr, tr],
+  [(g) => fh(fv(tr(g))), (g) => tr(fv(fh(g)))], // anti-transpose
+];
+
+export function learnVote(task) {
+  const fitted = [];
+  for (const [name, learner] of Object.entries(LEARNERS)) {
+    if (name === 'vote') continue;
+    for (const [fwd, back] of D4) {
+      const t = { train: task.train.map((p) => ({ input: fwd(p.input), output: fwd(p.output) })), test: task.test.map((q) => ({ input: fwd(q.input) })) };
+      const l = learner(t);
+      if (l) fitted.push({ fn: (g) => { const o = l.fn(fwd(g)); return o ? back(o) : null; }, name: l.name });
+    }
+  }
+  if (fitted.length < MIN_VOTES) return null;
+  const fn = (g) => {
+    const votes = new Map();
+    for (const f of fitted) {
+      const o = f.fn(g);
+      if (!o) continue;
+      const k = JSON.stringify(o);
+      const e = votes.get(k) || { o, n: 0 };
+      e.n++;
+      votes.set(k, e);
+    }
+    let best = null;
+    for (const e of votes.values()) if (!best || e.n > best.n) best = e;
+    return best && best.n >= MIN_VOTES ? best.o : null;
+  };
+  return task.test.every((q) => fn(q.input)) ? { name: `vote:${fitted.length}`, fn } : null;
+}
+LEARNERS.vote = learnVote;
