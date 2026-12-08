@@ -2,79 +2,79 @@
  "phase": 5,
  "name": "Abstraction",
  "run": "quick",
- "date": "2026-12-08T08:37:34.249Z",
- "commit": "c4c9b91",
+ "date": "2026-12-08T11:16:26.274Z",
+ "commit": "463fb3c",
  "settings": {
   "generations": 10,
   "perGeneration": 100,
   "budget": 60,
   "controlSeeds": 3,
   "depth": 2,
-  "programs": 506
+  "programs": 1332
  },
  "data": "ARC-AGI-2 public training (1,000) and public evaluation (120)",
- "trainingTasksWithProgram": 40,
+ "trainingTasksWithProgram": 60,
  "treatment": {
   "arm": "arms' proposal prior + verifier",
   "curve": [
    {
     "generation": 1,
     "trainingTasksSeen": 100,
-    "programsLearned": 2,
+    "programsLearned": 4,
     "evaluationScore": 0
    },
    {
     "generation": 2,
     "trainingTasksSeen": 200,
-    "programsLearned": 6,
+    "programsLearned": 8,
     "evaluationScore": 0
    },
    {
     "generation": 3,
     "trainingTasksSeen": 300,
-    "programsLearned": 10,
+    "programsLearned": 15,
     "evaluationScore": 0
    },
    {
     "generation": 4,
     "trainingTasksSeen": 400,
-    "programsLearned": 17,
+    "programsLearned": 25,
     "evaluationScore": 0
    },
    {
     "generation": 5,
     "trainingTasksSeen": 500,
-    "programsLearned": 22,
+    "programsLearned": 31,
     "evaluationScore": 0
    },
    {
     "generation": 6,
     "trainingTasksSeen": 600,
-    "programsLearned": 24,
+    "programsLearned": 33,
     "evaluationScore": 0
    },
    {
     "generation": 7,
     "trainingTasksSeen": 700,
-    "programsLearned": 29,
+    "programsLearned": 39,
     "evaluationScore": 0
    },
    {
     "generation": 8,
     "trainingTasksSeen": 800,
-    "programsLearned": 33,
+    "programsLearned": 47,
     "evaluationScore": 0
    },
    {
     "generation": 9,
     "trainingTasksSeen": 900,
-    "programsLearned": 37,
+    "programsLearned": 54,
     "evaluationScore": 0
    },
    {
     "generation": 10,
     "trainingTasksSeen": 1000,
-    "programsLearned": 40,
+    "programsLearned": 60,
     "evaluationScore": 0
    }
   ],

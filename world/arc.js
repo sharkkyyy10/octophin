@@ -60,6 +60,72 @@ function gravity(g, dy, dx) {
   return out;
 }
 
+function fillEnclosed(g) {
+  const bg = background(g), h = H(g), w = W(g);
+  const vis = make(h, w, () => false), stack = [];
+  const push = (y, x) => {
+    if (y >= 0 && x >= 0 && y < h && x < w && !vis[y][x] && g[y][x] === bg) {
+      vis[y][x] = true;
+      stack.push([y, x]);
+    }
+  };
+  for (let x = 0; x < w; x++) { push(0, x); push(h - 1, x); }
+  for (let y = 1; y < h - 1; y++) { push(y, 0); push(y, w - 1); }
+  while (stack.length) {
+    const [cy, cx] = stack.pop();
+    for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) push(cy + dy, cx + dx);
+  }
+  return make(h, w, (y, x) => (g[y][x] === bg && !vis[y][x] ? 8 : g[y][x]));
+}
+
+function splitOp(g, fn) {
+  const bg = background(g), h = H(g), w = W(g);
+  if (h >= 3 && h % 2 === 1) {
+    const sy = h >> 1, c = g[sy][0];
+    if (c !== bg && g[sy].every((v) => v === c)) {
+      return make(sy, w, (y, x) => (fn(g[y][x] !== bg, g[sy + 1 + y][x] !== bg) ? 8 : bg));
+    }
+  }
+  if (w >= 3 && w % 2 === 1) {
+    const sx = w >> 1, c = g[0][sx];
+    if (c !== bg && g.every((r) => r[sx] === c)) {
+      return make(h, sx, (y, x) => (fn(g[y][x] !== bg, g[y][sx + 1 + x] !== bg) ? 8 : bg));
+    }
+  }
+  return null;
+}
+
+function mostCommonObject(g) {
+  const objs = objects(g, background(g));
+  if (!objs.length) return null;
+  const seen = new Map();
+  for (const cells of objs) {
+    const crop = cropTo(g, cells);
+    const key = crop.map((r) => r.join(',')).join(';');
+    const entry = seen.get(key);
+    if (entry) entry.count++;
+    else seen.set(key, { crop, count: 1 });
+  }
+  let best = null;
+  for (const entry of seen.values()) {
+    if (!best || entry.count > best.count) best = entry;
+  }
+  return best.crop;
+}
+
+function gravityObjects(g) {
+  const bg = background(g), h = H(g), out = g.map((r) => [...r]);
+  const objs = objects(g, bg).sort((a, b) => Math.max(...b.map((c) => c[0])) - Math.max(...a.map((c) => c[0])));
+  for (const cells of objs) {
+    const vals = cells.map(([y, x]) => g[y][x]);
+    for (const [y, x] of cells) out[y][x] = bg;
+    let dy = 0;
+    while (cells.every(([y, x]) => y + dy + 1 < h && out[y + dy + 1][x] === bg)) dy++;
+    cells.forEach(([y, x], i) => { out[y + dy][x] = vals[i]; });
+  }
+  return out;
+}
+
 const MAX = 30;
 const fits = (g) => g && H(g) >= 1 && W(g) >= 1 && H(g) <= MAX && W(g) <= MAX;
 
@@ -86,6 +152,45 @@ export const PRIMS = {
   fallRight: (g) => gravity(g, 0, 1),
   symmetrizeH: (g) => g.map((r) => r.map((v, x) => (v === background(g) ? r[W(g) - 1 - x] : v))),
   symmetrizeV: (g) => g.map((r, y) => r.map((v, x) => (v === background(g) ? g[H(g) - 1 - y][x] : v))),
+  removeSingles: (g) => {
+    const bg = background(g), out = g.map((r) => [...r]);
+    for (const cells of objects(g, bg)) if (cells.length === 1) out[cells[0][0]][cells[0][1]] = bg;
+    return out;
+  },
+  keepLargestColour: (g) => {
+    const bg = background(g), counts = new Array(10).fill(0);
+    for (const r of g) for (const v of r) if (v !== bg) counts[v]++;
+    const max = Math.max(...counts);
+    if (max === 0) return null;
+    const keep = counts.indexOf(max);
+    return g.map((r) => r.map((v) => (v === keep ? v : bg)));
+  },
+  fillEnclosed,
+  outline: (g) => {
+    const bg = background(g), h = H(g), w = W(g);
+    const adj = (y, x) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dy, dx]) => {
+      const ny = y + dy, nx = x + dx;
+      return ny >= 0 && nx >= 0 && ny < h && nx < w && g[ny][nx] !== bg;
+    });
+    return make(h, w, (y, x) => (g[y][x] === bg && adj(y, x) ? 8 : g[y][x]));
+  },
+  dedupeRows: (g) => g.filter((r, y) => y === 0 || r.some((v, x) => v !== g[y - 1][x])).map((r) => [...r]),
+  dedupeCols: (g) => {
+    const cols = Array.from({ length: W(g) }, (_, x) => x).filter((x) => x === 0 || g.some((r) => r[x] !== r[x - 1]));
+    return g.map((r) => cols.map((x) => r[x]));
+  },
+  mirrorRight: (g) => make(H(g), W(g) * 2, (y, x) => g[y][x < W(g) ? x : 2 * W(g) - 1 - x]),
+  mirrorDown: (g) => make(H(g) * 2, W(g), (y, x) => g[y < H(g) ? y : 2 * H(g) - 1 - y][x]),
+  splitAnd: (g) => splitOp(g, (a, b) => a && b),
+  splitOr: (g) => splitOp(g, (a, b) => a || b),
+  splitXor: (g) => splitOp(g, (a, b) => a !== b),
+  mostCommonObject,
+  gravityObjects,
+  colourCount: (g) => {
+    const bg = background(g), seen = new Set(), out = [];
+    for (const r of g) for (const v of r) if (v !== bg && !seen.has(v)) { seen.add(v); out.push(v); }
+    return out.length ? [out] : null;
+  },
 };
 export const NAMES = Object.keys(PRIMS);
 
