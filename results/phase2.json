@@ -1,0 +1,141 @@
+{
+ "phase": 2,
+ "name": "A world",
+ "run": "quick",
+ "date": "2026-12-08T08:29:10.961Z",
+ "commit": "d4f84e7",
+ "settings": {
+  "episodes": 8000,
+  "heldOut": 50,
+  "hidden": 64,
+  "lr": 0.003,
+  "gamma": 0.97,
+  "entropy": 0.01,
+  "seed": 1,
+  "trainSeeds": [
+   0,
+   100000
+  ],
+  "heldSeeds": [
+   1000000,
+   2000000
+  ]
+ },
+ "seconds": 204,
+ "control": {
+  "arm": "action head without episodic store",
+  "held": {
+   "reach": 0.44,
+   "collect": 0.26,
+   "unlock": 0.18,
+   "push": 0.1
+  },
+  "overall": 0.245,
+  "curve": [
+   {
+    "episodes": 800,
+    "trainSolveRate": 0.074
+   },
+   {
+    "episodes": 1600,
+    "trainSolveRate": 0.066
+   },
+   {
+    "episodes": 2400,
+    "trainSolveRate": 0.056
+   },
+   {
+    "episodes": 3200,
+    "trainSolveRate": 0.081
+   },
+   {
+    "episodes": 4000,
+    "trainSolveRate": 0.175
+   },
+   {
+    "episodes": 4800,
+    "trainSolveRate": 0.151
+   },
+   {
+    "episodes": 5600,
+    "trainSolveRate": 0.269
+   },
+   {
+    "episodes": 6400,
+    "trainSolveRate": 0.453
+   },
+   {
+    "episodes": 7200,
+    "trainSolveRate": 0.399
+   },
+   {
+    "episodes": 8000,
+    "trainSolveRate": 0.44
+   }
+  ],
+  "memoryEntries": 0
+ },
+ "treatment": {
+  "arm": "action head with episodic store",
+  "held": {
+   "reach": 0.54,
+   "collect": 0.24,
+   "unlock": 0.06,
+   "push": 0.04
+  },
+  "overall": 0.22,
+  "curve": [
+   {
+    "episodes": 800,
+    "trainSolveRate": 0.074
+   },
+   {
+    "episodes": 1600,
+    "trainSolveRate": 0.066
+   },
+   {
+    "episodes": 2400,
+    "trainSolveRate": 0.056
+   },
+   {
+    "episodes": 3200,
+    "trainSolveRate": 0.09
+   },
+   {
+    "episodes": 4000,
+    "trainSolveRate": 0.189
+   },
+   {
+    "episodes": 4800,
+    "trainSolveRate": 0.22
+   },
+   {
+    "episodes": 5600,
+    "trainSolveRate": 0.338
+   },
+   {
+    "episodes": 6400,
+    "trainSolveRate": 0.45
+   },
+   {
+    "episodes": 7200,
+    "trainSolveRate": 0.451
+   },
+   {
+    "episodes": 8000,
+    "trainSolveRate": 0.469
+   }
+  ],
+  "memoryEntries": 22815
+ },
+ "phase1Kept": {
+  "kept": true,
+  "why": "the action head shares no parameters with the character head, so its exam scores are unchanged by construction"
+ },
+ "gate": {
+  "heldOutSolveRate": 0.22,
+  "controlSolveRate": 0.245,
+  "threshold": 0.8,
+  "status": "fail"
+ }
+}

@@ -14,8 +14,8 @@
    "name": "A world",
    "measure": "share of held-out grid levels solved for trained task types",
    "threshold": ">= 80%, Phase 1 result kept",
-   "latest": null,
-   "status": "pending"
+   "latest": "22% of held-out levels solved (control 25%), quick run",
+   "status": "fail"
   },
   {
    "phase": 3,
