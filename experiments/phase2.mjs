@@ -11,25 +11,38 @@
 import { rng } from '../brain/brain.js';
 import { ActionMemory, createActionHead, obsKey, PolicyTrainer, policy } from '../brain/action.js';
 import { makeLevel, observe, OBS_SIZE, step, target, TASKS } from '../world/grid.js';
+import { senseDirections } from '../world/sense.js';
 import { args, commit, round, updateGate, writeResult } from './lib.mjs';
 
 const a = args();
 const quick = a.quick === 'true';
+// --sense adds four inputs: for each move, whether it shortens the breadth-first way to the
+// current subgoal (the next coin, the key, the door, the cell behind the box, the goal).
+const sense = a.sense === 'true';
 const P = {
   episodes: Number(a.episodes || (quick ? 8000 : 60_000)),
-  heldOut: quick ? 50 : 200,
+  heldOut: quick ? 50 : 200, sense,
   hidden: 64, lr: 3e-3, gamma: 0.97, entropy: 0.01, seed: 1,
   trainSeeds: [0, 100_000], heldSeeds: [1_000_000, 2_000_000],
 };
 
 const dist = (s) => { const t = target(s); return t ? Math.abs(t[0] - s.x) + Math.abs(t[1] - s.y) : 0; };
 const limit = (lv) => lv.optimal * 3 + 20;
+const OBS = OBS_SIZE + (sense ? 4 : 0);
+function see(s) {
+  const base = observe(s);
+  if (!sense) return base;
+  const out = new Float32Array(OBS);
+  out.set(base);
+  out.set(senseDirections(s), OBS_SIZE);
+  return out;
+}
 
 function episode(h, lv, { greedy, memory, rand, trainer }) {
   let s = lv;
   const traj = [];
   for (let t = 0; t < limit(lv) && !s.done; t++) {
-    const obs = observe(s);
+    const obs = see(s);
     const { hid, probs } = policy(h, obs);
     const key = obsKey(obs);
     const mixed = memory ? memory.mix(key, probs) : probs;
@@ -38,8 +51,10 @@ function episode(h, lv, { greedy, memory, rand, trainer }) {
     else { let r = rand(); act = 4; for (let b = 0; b < 5; b++) { r -= mixed[b]; if (r <= 0) { act = b; break; } } }
     const before = dist(s);
     const o = step(s, act);
-    // potential-based shaping (keeps the optimal policy): gamma * phi(s') - phi(s), phi = -distance
-    const shaped = o.reward + 0.1 * (P.gamma * -dist(o.state) + before);
+    // Shaping by the change in distance (phi(s') - phi(s), phi = -distance): every closed loop
+    // sums to exactly zero, so circling can never pay (tests/attacks/world.test.mjs). With the
+    // discount in the shaping term, loops far from the target paid 0.1 x (1 - gamma) x distance.
+    const shaped = o.reward + 0.1 * (before - dist(o.state));
     traj.push({ obs, hid: new Float32Array(hid), probs: new Float32Array(probs), act, r: shaped, key });
     s = o.state;
   }
@@ -62,7 +77,7 @@ function episode(h, lv, { greedy, memory, rand, trainer }) {
 
 function runArm(withMemory) {
   const rand = rng(P.seed * 31 + 7);
-  const h = createActionHead(OBS_SIZE, P.hidden, 5, P.seed);
+  const h = createActionHead(OBS, P.hidden, 5, P.seed);
   const trainer = new PolicyTrainer(h, { lr: P.lr, entropy: P.entropy });
   const memory = withMemory ? new ActionMemory() : null;
   const curve = [];

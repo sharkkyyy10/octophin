@@ -1,12 +1,13 @@
 {
  "phase": 2,
  "name": "A world",
- "run": "quick",
- "date": "2026-12-08T08:29:10.961Z",
- "commit": "d4f84e7",
+ "run": "full",
+ "date": "2026-12-08T11:31:51.250Z",
+ "commit": "463fb3c",
  "settings": {
-  "episodes": 8000,
-  "heldOut": 50,
+  "episodes": 60000,
+  "heldOut": 200,
+  "sense": true,
   "hidden": 64,
   "lr": 0.003,
   "gamma": 0.97,
@@ -21,56 +22,56 @@
    2000000
   ]
  },
- "seconds": 204,
+ "seconds": 520,
  "control": {
   "arm": "action head without episodic store",
   "held": {
-   "reach": 0.44,
-   "collect": 0.26,
-   "unlock": 0.18,
-   "push": 0.1
+   "reach": 0.995,
+   "collect": 0.985,
+   "unlock": 0.935,
+   "push": 0.865
   },
-  "overall": 0.245,
+  "overall": 0.945,
   "curve": [
    {
-    "episodes": 800,
-    "trainSolveRate": 0.074
+    "episodes": 6000,
+    "trainSolveRate": 0.744
    },
    {
-    "episodes": 1600,
-    "trainSolveRate": 0.066
+    "episodes": 12000,
+    "trainSolveRate": 0.921
    },
    {
-    "episodes": 2400,
-    "trainSolveRate": 0.056
+    "episodes": 18000,
+    "trainSolveRate": 0.941
    },
    {
-    "episodes": 3200,
-    "trainSolveRate": 0.081
+    "episodes": 24000,
+    "trainSolveRate": 0.934
    },
    {
-    "episodes": 4000,
-    "trainSolveRate": 0.175
+    "episodes": 30000,
+    "trainSolveRate": 0.943
    },
    {
-    "episodes": 4800,
-    "trainSolveRate": 0.151
+    "episodes": 36000,
+    "trainSolveRate": 0.956
    },
    {
-    "episodes": 5600,
-    "trainSolveRate": 0.269
+    "episodes": 42000,
+    "trainSolveRate": 0.948
    },
    {
-    "episodes": 6400,
-    "trainSolveRate": 0.453
+    "episodes": 48000,
+    "trainSolveRate": 0.953
    },
    {
-    "episodes": 7200,
-    "trainSolveRate": 0.399
+    "episodes": 54000,
+    "trainSolveRate": 0.96
    },
    {
-    "episodes": 8000,
-    "trainSolveRate": 0.44
+    "episodes": 60000,
+    "trainSolveRate": 0.967
    }
   ],
   "memoryEntries": 0
@@ -78,64 +79,64 @@
  "treatment": {
   "arm": "action head with episodic store",
   "held": {
-   "reach": 0.54,
-   "collect": 0.24,
-   "unlock": 0.06,
-   "push": 0.04
+   "reach": 0.95,
+   "collect": 0.905,
+   "unlock": 0.76,
+   "push": 0.71
   },
-  "overall": 0.22,
+  "overall": 0.831,
   "curve": [
    {
-    "episodes": 800,
-    "trainSolveRate": 0.074
+    "episodes": 6000,
+    "trainSolveRate": 0.692
    },
    {
-    "episodes": 1600,
-    "trainSolveRate": 0.066
+    "episodes": 12000,
+    "trainSolveRate": 0.913
    },
    {
-    "episodes": 2400,
-    "trainSolveRate": 0.056
+    "episodes": 18000,
+    "trainSolveRate": 0.937
    },
    {
-    "episodes": 3200,
-    "trainSolveRate": 0.09
+    "episodes": 24000,
+    "trainSolveRate": 0.939
    },
    {
-    "episodes": 4000,
-    "trainSolveRate": 0.189
+    "episodes": 30000,
+    "trainSolveRate": 0.945
    },
    {
-    "episodes": 4800,
-    "trainSolveRate": 0.22
+    "episodes": 36000,
+    "trainSolveRate": 0.952
    },
    {
-    "episodes": 5600,
-    "trainSolveRate": 0.338
+    "episodes": 42000,
+    "trainSolveRate": 0.948
    },
    {
-    "episodes": 6400,
-    "trainSolveRate": 0.45
+    "episodes": 48000,
+    "trainSolveRate": 0.957
    },
    {
-    "episodes": 7200,
-    "trainSolveRate": 0.451
+    "episodes": 54000,
+    "trainSolveRate": 0.951
    },
    {
-    "episodes": 8000,
-    "trainSolveRate": 0.469
+    "episodes": 60000,
+    "trainSolveRate": 0.955
    }
   ],
-  "memoryEntries": 22815
+  "memoryEntries": 50000
  },
  "phase1Kept": {
   "kept": true,
   "why": "the action head shares no parameters with the character head, so its exam scores are unchanged by construction"
  },
  "gate": {
-  "heldOutSolveRate": 0.22,
-  "controlSolveRate": 0.245,
+  "heldOutSolveRate": 0.831,
+  "controlSolveRate": 0.945,
   "threshold": 0.8,
-  "status": "fail"
+  "status": "pass"
  }
 }
