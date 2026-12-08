@@ -97,3 +97,37 @@ test('the publish script re-uploads in place for a paused creature and skips emp
   assert.match(sh, /--clobber/);
   assert.match(sh, /-s release\/lesson\.txt/);
 });
+
+test('a browser merge on a lesson the creature never trained on does not pause it; a later one does', () => {
+  // Measured live on 2026-12-08: the first accepted browser update on alice moved exam B from
+  // 17.24 to 16.22 bits per character, a 1.0 jump that paused the creature although nothing
+  // surprising had happened. The merge now uses the same exemption as selection.
+  const stages = C.loadStages();
+  const c = C.newCreature();
+  c.meta.stage = 1;
+  c.meta.gen = 5;
+  C.saveCreature(c);
+  fs.writeFileSync(C.LINEAGE_FILE, JSON.stringify({ events: [{ gen: 5, event: 'new-stage', stage: 1, stageName: 'alice' }] }));
+  const lesson = C.lessonText(stages[1], C.SETTINGS.lessonChars, B.rng(c.meta.gen * 13 + c.meta.sleeps * 7 + 3));
+  // a strong honest update: many steps on one arm, so exam B moves by more than 0.5
+  const brain = B.cloneBrain(c.hemis.L);
+  const before = new Float32Array(B.armSlice(brain, 0));
+  const tr = new B.Trainer(brain, { lr: 4e-3, train: { embed: false, gate: false, arms: [0] } });
+  const tok = B.encode(lesson), r = B.rng(2);
+  for (let i = 0; i < 400; i++) { const p = Array.from({ length: 32 }, () => 16 + Math.floor(r() * (tok.length - 16))); tr.step(p.map(() => tok), p); }
+  const { scale, q } = B.quantizeDelta(B.armSlice(brain, 0), before);
+  const f = path.join(work, 'first-merge.json');
+  fs.writeFileSync(f, JSON.stringify([{ key: '1', body: JSON.stringify({ gen: 5, hemisphere: 'L', arm: 0, scale, q: B.bytesToBase64(q) }) }]));
+  node('ci/merge-updates.mjs', '--file', f);
+  const rep = JSON.parse(fs.readFileSync(path.join(work, 'merge.json'), 'utf8'));
+  if (rep.arms[0] && rep.arms[0].accepted && rep.before.B - rep.after.B > 0.5) {
+    assert.equal(node('ci/pause.mjs', '--status').trim(), 'false', 'the first merge on a new lesson must not pause');
+    // the same jump once the lesson has a generation of its own does pause
+    C.saveCreature(c);
+    fs.writeFileSync(C.LINEAGE_FILE, JSON.stringify({ events: [{ gen: 5, event: 'evolved', stage: 1, stageName: 'alice', fitness: { mean: 17, perStage: [] } }] }));
+    node('ci/merge-updates.mjs', '--file', f);
+    assert.equal(node('ci/pause.mjs', '--status').trim(), 'true');
+  } else {
+    assert.fail(`the test update did not produce a jump above 0.5 (${JSON.stringify(rep.arms[0])})`);
+  }
+});

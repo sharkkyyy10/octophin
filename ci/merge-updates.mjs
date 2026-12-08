@@ -19,7 +19,7 @@ import * as B from '../brain/brain.js';
 import { isPaused, pause, surprise } from './pause.mjs';
 import { trainArm, updateDistance } from '../brain/feed.js';
 import { weight, weightedMedian, pickRechecks, record, ban, capReputation } from './reputation.mjs';
-import { args, loadStages, loadCreature, saveCreature, bothExams, lessonText, examSeed, SETTINGS, WORK, log } from './common.mjs';
+import { args, loadStages, loadCreature, saveCreature, loadLineage, bothExams, lessonText, examSeed, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
 const relay = (process.env.RELAY_URL || '').replace(/\/+$/, ''), token = process.env.RELAY_TOKEN || '';
@@ -145,7 +145,10 @@ report.before = { A: before.A.mean, B: before.B.mean };
 report.after = { A: after.A.mean, B: after.B.mean };
 if (meta.reputation || Object.keys(rep).length) meta.reputation = capReputation(rep, SETTINGS.reputationCap);
 report.contributors = Object.keys(rep).length;
-const why = surprise({ beforeB: before.B.mean, afterB: after.B.mean, warmup: stages[stage].warmup, jump: SETTINGS.pauseJump });
+// Like selection, a merge on a lesson the creature has not yet trained on (no generation on it in
+// the lineage) is exempt from the jump rule: its first learning is expected to be large.
+const firstOnLesson = !loadLineage().events.some((e) => e.stage === stage && e.fitness && e.event !== 'sleep' && e.event !== 'new-stage');
+const why = surprise({ beforeB: before.B.mean, afterB: after.B.mean, warmup: stages[stage].warmup, firstOnLesson, jump: SETTINGS.pauseJump });
 if (why) {
   pause(meta, { reason: `merge-${why}`, gen: meta.gen, beforeB: before.B.mean, afterB: after.B.mean });
   report.paused = meta.paused.reason;
