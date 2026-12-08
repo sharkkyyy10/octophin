@@ -1,0 +1,263 @@
+{
+ "phase": 1,
+ "name": "Never forget",
+ "run": "quick",
+ "date": "2026-12-08T08:33:06.420Z",
+ "commit": "c4c9b91",
+ "examKey": "secret",
+ "settings": {
+  "stepsPerLesson": 1500,
+  "sleepSteps": 300,
+  "fisherSamples": 256,
+  "batch": 32,
+  "lr": 0.002,
+  "replayFrac": 0.3,
+  "lambdas": [
+   30,
+   300
+  ],
+  "evalPositions": 600,
+  "seed": 1
+ },
+ "chosenLambda": 30,
+ "lambdaSweep": [
+  {
+   "lambda": 30,
+   "forgettingOnExamA": 0
+  },
+  {
+   "lambda": 300,
+   "forgettingOnExamA": 0
+  }
+ ],
+ "seconds": 672,
+ "control": {
+  "arm": "v0",
+  "steps": 9000,
+  "afterEachLesson": [
+   {
+    "A": [
+     0.0169,
+     null,
+     null,
+     null,
+     null
+    ],
+    "B": [
+     0.0197,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.3866,
+     3.4618,
+     null,
+     null,
+     null
+    ],
+    "B": [
+     0.3972,
+     3.316,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.6768,
+     3.2144,
+     3.0964,
+     null,
+     null
+    ],
+    "B": [
+     0.6483,
+     2.9774,
+     3.1322,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.8381,
+     3.0719,
+     2.9469,
+     2.9262,
+     null
+    ],
+    "B": [
+     0.8216,
+     2.9299,
+     3.0271,
+     3.2515,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.9929,
+     3.1126,
+     2.9233,
+     3.0009,
+     3.1941
+    ],
+    "B": [
+     1.0157,
+     2.9159,
+     3.0468,
+     3.2704,
+     3.1376
+    ]
+   }
+  ],
+  "forgettingExamB": {
+   "alice": {
+    "best": 2.9159,
+    "final": 2.9159,
+    "forgot": 0,
+    "ratio": 1
+   },
+   "pride-and-prejudice": {
+    "best": 3.0271,
+    "final": 3.0468,
+    "forgot": 0.0197,
+    "ratio": 1.0065
+   },
+   "origin-of-species": {
+    "best": 3.2515,
+    "final": 3.2704,
+    "forgot": 0.0189,
+    "ratio": 1.0058
+   }
+  }
+ },
+ "treatment": {
+  "arm": "v1",
+  "steps": 8968,
+  "memoryEntries": 96005,
+  "afterEachLesson": [
+   {
+    "A": [
+     0.046,
+     null,
+     null,
+     null,
+     null
+    ],
+    "B": [
+     0.0461,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.1913,
+     3.0067,
+     null,
+     null,
+     null
+    ],
+    "B": [
+     0.1847,
+     2.9132,
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.1992,
+     2.8264,
+     3.1433,
+     null,
+     null
+    ],
+    "B": [
+     0.1936,
+     2.7439,
+     3.0131,
+     null,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.2141,
+     2.7475,
+     3.0456,
+     2.8722,
+     null
+    ],
+    "B": [
+     0.2082,
+     2.6464,
+     2.8855,
+     3.2659,
+     null
+    ]
+   },
+   {
+    "A": [
+     0.2168,
+     2.7173,
+     2.9887,
+     2.8566,
+     3.4378
+    ],
+    "B": [
+     0.2156,
+     2.5993,
+     2.8341,
+     3.2163,
+     3.2858
+    ]
+   }
+  ],
+  "forgettingExamB": {
+   "alice": {
+    "best": 2.5993,
+    "final": 2.5993,
+    "forgot": 0,
+    "ratio": 1
+   },
+   "pride-and-prejudice": {
+    "best": 2.8341,
+    "final": 2.8341,
+    "forgot": 0,
+    "ratio": 1
+   },
+   "origin-of-species": {
+    "best": 3.2163,
+    "final": 3.2163,
+    "forgot": 0,
+    "ratio": 1
+   }
+  }
+ },
+ "gate": {
+  "withinFivePercent": {
+   "alice": true,
+   "pride-and-prejudice": true,
+   "origin-of-species": true
+  },
+  "v1ForgetsLess": {
+   "alice": false,
+   "pride-and-prejudice": true,
+   "origin-of-species": true
+  },
+  "worstRatioV1": 1,
+  "worstRatioV0": 1.0065,
+  "status": "fail"
+ },
+ "note": "Exam B bits per character; ratio = final / best ever after the lesson was learned. Earlier examined lessons exclude the warm-up and the last lesson."
+}

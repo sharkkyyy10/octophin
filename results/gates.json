@@ -1,11 +1,53 @@
 {
- "updated": null,
+ "updated": "2026-12-08T08:45:42.998Z",
  "gates": [
-  { "phase": 1, "name": "Never forget", "measure": "worst earlier-lesson exam B vs its best ever, after all five lessons; v1 vs v0 forgetting", "threshold": "every earlier lesson within 5% of best, and v1 forgets less than v0 on each", "latest": null, "status": "pending" },
-  { "phase": 2, "name": "A world", "measure": "share of held-out grid levels solved for trained task types", "threshold": ">= 80%, Phase 1 result kept", "latest": null, "status": "pending" },
-  { "phase": 3, "name": "Curiosity", "measure": "compute to reach the fixed-curriculum twin's final scores", "threshold": "<= 70% of the twin's compute", "latest": null, "status": "pending" },
-  { "phase": 4, "name": "Learning to learn", "measure": "steps to learn a new task, generation 1 vs 50, against a frozen-rule control", "threshold": "falls by >= 50%, and >= 25 points more than the control", "latest": null, "status": "pending" },
-  { "phase": 5, "name": "Abstraction", "measure": "ARC-AGI-2 public evaluation tasks solved (2 attempts) vs uniform DSL search", "threshold": ">= 5 more tasks than the control, rising over 10 generations", "latest": null, "status": "pending" },
-  { "phase": 6, "name": "Scale the swarm", "measure": "exam B against contributed compute over 8 weeks", "threshold": "a rising curve with no earlier gate lost", "latest": null, "status": "pending" }
+  {
+   "phase": 1,
+   "name": "Never forget",
+   "measure": "worst earlier-lesson exam B vs its best ever, after all five lessons; v1 vs v0 forgetting",
+   "threshold": "every earlier lesson within 5% of best, and v1 forgets less than v0 on each",
+   "latest": "v1 worst 0.0% above best (v0 0.6%), quick run",
+   "status": "fail"
+  },
+  {
+   "phase": 2,
+   "name": "A world",
+   "measure": "share of held-out grid levels solved for trained task types",
+   "threshold": ">= 80%, Phase 1 result kept",
+   "latest": null,
+   "status": "pending"
+  },
+  {
+   "phase": 3,
+   "name": "Curiosity",
+   "measure": "compute to reach the fixed-curriculum twin's final scores",
+   "threshold": "<= 70% of the twin's compute",
+   "latest": null,
+   "status": "pending"
+  },
+  {
+   "phase": 4,
+   "name": "Learning to learn",
+   "measure": "steps to learn a new task, generation 1 vs 50, against a frozen-rule control",
+   "threshold": "falls by >= 50%, and >= 25 points more than the control",
+   "latest": null,
+   "status": "pending"
+  },
+  {
+   "phase": 5,
+   "name": "Abstraction",
+   "measure": "ARC-AGI-2 public evaluation tasks solved (2 attempts) vs uniform DSL search",
+   "threshold": ">= 5 more tasks than the control, rising over 10 generations",
+   "latest": null,
+   "status": "pending"
+  },
+  {
+   "phase": 6,
+   "name": "Scale the swarm",
+   "measure": "exam B against contributed compute over 8 weeks",
+   "threshold": "a rising curve with no earlier gate lost",
+   "latest": null,
+   "status": "pending"
+  }
  ]
 }
