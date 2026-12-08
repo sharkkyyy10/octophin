@@ -1,0 +1,88 @@
+:root {
+  --bg: #050b14;
+  --panel: #0b1626;
+  --line: #18304d;
+  --ink: #d8e9ff;
+  --muted: #9db4d1;
+  --glow: #5ef2d6;
+  --warm: #ff8fd8;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s6: 48px;
+  --s8: 64px;
+  /* type scale, ratio 1.25 */
+  --t-1: 0.8rem;
+  --t0: 1rem;
+  --t1: 1.25rem;
+  --t2: 1.563rem;
+  --t3: 1.953rem;
+  --t4: 2.441rem;
+  --t5: 3.052rem;
+  --serif: "Fraunces", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--t0) / 1.6 var(--mono);
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 var(--s2);
+}
+h1 {
+  font-size: var(--t5);
+}
+h2 {
+  font-size: var(--t3);
+}
+h3 {
+  font-size: var(--t1);
+}
+p {
+  max-width: 72ch;
+  margin: 0 0 var(--s2);
+}
+a {
+  color: var(--glow);
+}
+:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 2px;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+  top: var(--s1);
+  background: var(--panel);
+  padding: var(--s1) var(--s2);
+}
+.skip:focus {
+  left: var(--s1);
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s4) var(--s2) var(--s8);
+}
+.hero {
+  padding: var(--s6) 0 var(--s4);
+}
+.mission {
+  font-size: var(--t1);
+  color: var(--muted);
+}

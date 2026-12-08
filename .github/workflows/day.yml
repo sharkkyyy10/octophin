@@ -1,0 +1,91 @@
+name: day-cycle
+on:
+  schedule:
+    - cron: "17 1,7,13,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: creature
+  cancel-in-progress: false
+env:
+  OCTOPHIN_WORK: work
+jobs:
+  prepare:
+    runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the latest creature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch-latest.sh
+      - name: Merge browser updates
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          RELAY_TOKEN: ${{ secrets.RELAY_TOKEN }}
+        run: node ci/merge-updates.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parent
+          path: work/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 2
+  evolve:
+    needs: prepare
+    runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: parent
+          path: work
+      - name: Evolve one mutant
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: node ci/evolve.mjs --seed ${{ matrix.seed }} --seconds 900 --out work/candidates
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ matrix.seed }}
+          path: work/candidates/
+          retention-days: 2
+  select:
+    needs: evolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: parent
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: candidate-*
+          path: work/candidates
+          merge-multiple: true
+      - name: Natural selection
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: node ci/select.mjs --candidates work/candidates
+      - name: Publish the generation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: bash scripts/publish-release.sh

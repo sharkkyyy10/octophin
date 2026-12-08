@@ -1,0 +1,44 @@
+{
+ "stages": [
+  {
+   "name": "seed",
+   "file": "seed.txt",
+   "warmup": true,
+   "chars": 1750,
+   "sha256": "76c737ffba2484ac006408895ced663e29447892a63de2dd11a2abbc90631210",
+   "source": "original"
+  },
+  {
+   "name": "alice",
+   "file": "alice.txt",
+   "warmup": false,
+   "chars": 144276,
+   "sha256": "eeb381101ac2acb82a386b04904b5df970bb6c0df088145b236fcbc3314eadf8",
+   "source": "Project Gutenberg ebook #11"
+  },
+  {
+   "name": "pride-and-prejudice",
+   "file": "pride-and-prejudice.txt",
+   "warmup": false,
+   "chars": 721386,
+   "sha256": "6651d3ca961af4d209c8881748eb5b3b94cb6d7d50e0c973b086999c4a1cf930",
+   "source": "Project Gutenberg ebook #1342"
+  },
+  {
+   "name": "origin-of-species",
+   "file": "origin-of-species.txt",
+   "warmup": false,
+   "chars": 932918,
+   "sha256": "c404e3b2d6e38c284dcb7ed217822d186db42e508974210b97e98578b8fbcdf6",
+   "source": "Project Gutenberg ebook #1228"
+  },
+  {
+   "name": "shakespeare",
+   "file": "shakespeare.txt",
+   "warmup": false,
+   "chars": 1500000,
+   "sha256": "010fa479eb6b71898886de0b67c00e38b164df69e7c95279163e838725f54c2e",
+   "source": "Project Gutenberg ebook #100"
+  }
+ ]
+}

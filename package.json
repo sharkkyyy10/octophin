@@ -1,0 +1,14 @@
+{
+  "name": "octophin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A crowd-grown language creature with octopus arms and dolphin sleep. Runs at $0.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "bash scripts/cycle-smoke.sh",
+    "texts": "node ci/fetch-texts.mjs",
+    "relay": "node scripts/dev-relay.mjs"
+  }
+}

@@ -1,0 +1,46 @@
+name: night-cycle
+on:
+  schedule:
+    - cron: "43 22 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: creature
+  cancel-in-progress: false
+env:
+  OCTOPHIN_WORK: work
+jobs:
+  sleep:
+    runs-on: ${{ vars.EVOLVE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the latest creature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch-latest.sh
+      - name: Stop if the creature is not born yet
+        id: born
+        run: if [[ -f work/creature.bin ]]; then echo "yes=true" >> "$GITHUB_OUTPUT"; else echo "not born yet"; fi
+      - name: Merge browser updates before the hemispheres may swap
+        if: steps.born.outputs.yes == 'true'
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+          RELAY_URL: ${{ vars.RELAY_URL }}
+          RELAY_TOKEN: ${{ secrets.RELAY_TOKEN }}
+        run: node ci/merge-updates.mjs
+      - name: Sleep
+        if: steps.born.outputs.yes == 'true'
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: node ci/sleep.mjs --seconds 1500
+      - name: Publish the night
+        if: steps.born.outputs.yes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: bash scripts/publish-release.sh

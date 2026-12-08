@@ -1,0 +1,60 @@
+{
+  "name": "Octophin",
+  "initialArms": 3,
+  "maxArms": 12,
+  "evalPositions": 2000,
+  "holdoutFrac": 0.15,
+  "minHeldChars": 15000,
+  "batchSize": 32,
+  "replayFrac": 0.3,
+  "growChance": 0.3,
+  "growNoise": 0.001,
+  "learningRates": [
+    0.001,
+    0.002,
+    0.004
+  ],
+  "plateauGens": 4,
+  "plateauDelta": 0.02,
+  "selectMinGain": 0.0001,
+  "examBTolerance": 0.005,
+  "sleepAlpha": 0.5,
+  "sleepLr": 0.002,
+  "mergeMaxNorm": 5.0,
+  "mergeMaxScale": 0.1,
+  "mergeMinGain": 0.0005,
+  "mergeStageTolerance": 0.002,
+  "mergeConsistency": 2.0,
+  "mergeConsistencySlack": 0.01,
+  "browserSeconds": 60,
+  "lessonChars": 300000,
+  "samplePrompt": "The ",
+  "curriculum": [
+    {
+      "name": "seed",
+      "file": "seed.txt",
+      "warmup": true
+    },
+    {
+      "name": "alice",
+      "file": "alice.txt",
+      "gutenberg": 11
+    },
+    {
+      "name": "pride-and-prejudice",
+      "file": "pride-and-prejudice.txt",
+      "gutenberg": 1342
+    },
+    {
+      "name": "origin-of-species",
+      "file": "origin-of-species.txt",
+      "gutenberg": 1228
+    },
+    {
+      "name": "shakespeare",
+      "file": "shakespeare.txt",
+      "gutenberg": 100,
+      "maxChars": 1500000
+    }
+  ]
+}
