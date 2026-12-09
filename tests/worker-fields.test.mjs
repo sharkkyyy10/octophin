@@ -28,3 +28,20 @@ test('bad optional fields are refused', async () => {
     assert.equal((await call(e, '/api/update', post(bad, `2.2.2.${i++}`))).status, 400, JSON.stringify(bad));
   }
 });
+
+test('teacher lessons: stored with their label; bad text, labels and unverifiable lessons are refused', async () => {
+  const e = env();
+  const lesson = 'The sea is wide and the night is long. '.repeat(10);
+  const ok = { who: 'c'.repeat(32), seed: 7, steps: 300, text: lesson, teacher: 'local:small-model' };
+  assert.equal((await call(e, '/api/update', post(ok, '3.3.3.1'))).status, 202);
+  const [row] = await (await call(e, '/api/updates', { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+  const stored = JSON.parse(row.body);
+  assert.equal(stored.text, lesson);
+  assert.equal(stored.teacher, 'local:small-model');
+  let i = 0;
+  for (const bad of [
+    { ...ok, text: 'too short' }, { ...ok, text: 'x'.repeat(20_001) }, { ...ok, text: `${lesson}é` }, { ...ok, text: `${lesson}\t` },
+    { ...ok, teacher: '<script>' }, { ...ok, teacher: 'a'.repeat(49) }, { ...ok, teacher: ' spaced' },
+    { text: lesson }, { ...ok, seed: undefined }, { ...ok, who: undefined },
+  ]) assert.equal((await call(e, '/api/update', post(bad, `4.4.4.${i++}`))).status, 400, JSON.stringify(bad).slice(0, 80));
+});

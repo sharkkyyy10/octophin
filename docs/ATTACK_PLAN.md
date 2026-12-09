@@ -46,6 +46,9 @@ relay (`scripts/dev-relay.mjs` on 127.0.0.1) and the project's own scripts, neve
 | Poisoned store writes (out-of-range, fractional, NaN) | `memory.test.mjs` | held (ignored) |
 | Circling for shaped reward in the grid world | `world.test.mjs` | **succeeded** (loops far from the target paid); fixed: shaping is the plain change in distance |
 | Invalid actions, walled-in goals, stuck boxes, finished levels | `world.test.mjs` | held |
+| Teacher lesson that copies held-out exam text | `teach.test.mjs` | held (every 32-character window checked against the hidden blocks; refused, sender banned) |
+| Teacher update whose numbers do not come from its lesson | `teach.test.mjs` | held (CI re-trains from the lesson text and seed) |
+| Teacher lesson without a seed, a flood of teacher lessons | `teach.test.mjs`, `merge-updates.mjs` | held (refused as unverifiable; at most 20 re-checks per cycle, the rest refused, never merged unchecked) |
 
 ## Known limits
 

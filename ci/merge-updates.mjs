@@ -77,6 +77,42 @@ if (stages[stage].warmup) {
   }
 }
 
+// Teacher lessons must never contain exam text: every 32-character window of a lesson is checked
+// against every held-out block (which only CI can see), and an overlap rejects the update.
+const LEAK = 32;
+let leakIndex = null;
+function examWindows() {
+  if (leakIndex) return leakIndex;
+  leakIndex = new Set();
+  for (const st of stages) {
+    if (st.warmup) continue;
+    let prev = 0;
+    const held = [];
+    for (const [s0, e0] of st.train) { if (s0 > prev) held.push([prev, s0]); prev = e0; }
+    if (prev < st.tokens.length) held.push([prev, st.tokens.length]);
+    for (const [a, b] of held) {
+      const text = B.decode(st.tokens.subarray(a, b));
+      for (let i = 0; i + LEAK <= text.length; i++) leakIndex.add(text.slice(i, i + LEAK));
+    }
+  }
+  return leakIndex;
+}
+function leaksExam(text) {
+  const idx = examWindows();
+  const t = B.decode(B.encode(text));
+  for (let i = 0; i + LEAK <= t.length; i++) if (idx.has(t.slice(i, i + LEAK))) return true;
+  return false;
+}
+report.teachers = {};
+for (let i = valid.length - 1; i >= 0; i--) {
+  const u = valid[i].u;
+  if (typeof u.text !== 'string') continue;
+  if (!(typeof u.who === 'string' && Number.isInteger(u.seed) && Number.isInteger(u.steps))) { reject('unverifiable-text'); valid.splice(i, 1); continue; }
+  if (leaksExam(u.text)) { reject('exam-leak'); ban(rep, u.who); valid.splice(i, 1); continue; }
+  const label = typeof u.teacher === 'string' ? u.teacher : 'unnamed';
+  report.teachers[label] = (report.teachers[label] || 0) + 1;
+}
+
 // Re-computation checks: re-train a secret sample of checkable updates from their seed.
 const checkable = valid.filter((v) => typeof v.u.who === 'string' && Number.isInteger(v.u.seed) && Number.isInteger(v.u.steps));
 const bannedNow = new Set();
@@ -86,10 +122,15 @@ if (checkable.length) {
   // OCTOPHIN_RECHECK_ALL is for tests only; it is refused in CI.
   const all = process.env.OCTOPHIN_RECHECK_ALL === '1' && process.env.CI !== 'true';
   const none = process.env.OCTOPHIN_SWARM_CONTROL === '1' && process.env.CI !== 'true';
-  const picks = none ? [] : all ? checkable.map((_, i) => i) : pickRechecks(checkable.length, { key: examSeed(), salt: `${meta.gen}:${meta.sleeps}`, frac: SETTINGS.recheckFrac, max: SETTINGS.recheckMax });
+  // teacher updates are always re-checked first (they bring their own text), then a secret sample
+  const taught = checkable.map((v, i) => (typeof v.u.text === 'string' ? i : -1)).filter((i) => i >= 0);
+  const sampled = pickRechecks(checkable.length, { key: examSeed(), salt: `${meta.gen}:${meta.sleeps}`, frac: SETTINGS.recheckFrac, max: SETTINGS.recheckMax });
+  const TEACHER_CHECKS = 20;
+  for (const i of taught.slice(TEACHER_CHECKS)) { reject('teacher-queue-full'); checkable[i].skip = true; }
+  const picks = none ? [] : all ? checkable.map((_, i) => i) : [...new Set([...taught.slice(0, TEACHER_CHECKS), ...sampled])].filter((i) => !checkable[i].skip);
   for (const i of picks) {
     const { u } = checkable[i];
-    const again = trainArm(creature, meta.awake, meta.gen, lesson, { seed: u.seed, steps: Math.min(u.steps, 200_000) }).update;
+    const again = trainArm(creature, meta.awake, meta.gen, typeof u.text === 'string' ? u.text : lesson, { seed: u.seed, steps: Math.min(u.steps, 200_000) }).update;
     const distance = again.arm === u.arm ? updateDistance(again, u) : Infinity;
     const ok = distance <= SETTINGS.recheckTolerance;
     report.rechecks.push({ arm: u.arm, steps: u.steps, distance: Number.isFinite(distance) ? +distance.toFixed(4) : null, reproduced: ok });
@@ -98,6 +139,7 @@ if (checkable.length) {
   }
 }
 for (const v of valid) {
+  if (v.skip) continue; // a teacher update over this cycle's re-check cap: never merged unverified
   if (v.u.who && bannedNow.has(v.u.who)) { reject('recheck-failed'); continue; }
   if (!byArm.has(v.u.arm)) byArm.set(v.u.arm, []);
   // only checkable updates (key, seed and steps) can earn or use a track record

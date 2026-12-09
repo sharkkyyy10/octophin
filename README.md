@@ -38,6 +38,34 @@ Short runs of each experiment, plus the full run where noted; the full versions 
 
 The WebGPU arm kernels match the JavaScript path to 3×10⁻⁷ on fixtures (forward and backward). Open `/gpu-check.html` on the live site to check your own browser.
 
+## Teach it with your own model
+
+Anyone can let a language model of their choice write lessons for Octophin: a model running on
+your own machine, or any hosted API you have access to. Everything runs locally; your key goes only
+to your teacher, and our side stays a free relay.
+
+```bash
+# a local model server with a chat-completions endpoint
+node tools/teach.mjs --base http://127.0.0.1:11434/v1 --model <model> --label local:my-model
+# a hosted API: name the environment variable that holds your key
+node tools/teach.mjs --base <api base url> --model <model> --key-env MY_API_KEY
+# options: --protocol chat|messages  --header "Name: value"  --persona "..."  --seconds 60  --dry-run
+```
+
+The teacher writes original prose in the style of the current book; one arm learns from it on
+your machine; the update and the lesson text go to the relay. CI re-trains the update from that
+text and must get identical numbers, refuses any lesson that contains exam text, and then the
+usual secret-exam gate decides. Check your provider's terms before using its outputs to train a
+model; a local open-weight model is the simplest choice.
+
+**From your editor:** `tools/mcp.mjs` is an MCP server (stdio, no dependencies). Register it with
+any MCP-capable editor or assistant (`{"command": "node", "args": ["<repo>/tools/mcp.mjs"]}`) and
+it gains two tools: `octophin_status` and `octophin_teach`.
+
+**The exams stay out of reach.** Teachers can never write exam material: whoever writes the exam
+could write one their own updates ace. The exams grow the honest way, as new public-domain books
+join the curriculum through a reviewed pull request, each with its own secret held-out blocks.
+
 ## How it works
 
 ```

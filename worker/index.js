@@ -23,6 +23,8 @@ const KEEP_S = 3 * 24 * 3600;
 const BATCH = 200;
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const WHO = /^[0-9a-f]{32}$/;
+const TEXT = /^[\n\x20-\x7E]+$/;
+const TEACHER = /^[a-z0-9][a-z0-9:._/-]{0,47}$/i;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -56,7 +58,11 @@ function validUpdate(u) {
     (u.who === undefined || (typeof u.who === "string" && WHO.test(u.who))) &&
     (u.seed === undefined || (Number.isSafeInteger(u.seed) && u.seed >= 0 && u.seed < 2 ** 32)) &&
     (u.steps === undefined || (Number.isSafeInteger(u.steps) && u.steps >= 1 && u.steps <= 1_000_000)) &&
-    (u.sleeps === undefined || (Number.isSafeInteger(u.sleeps) && u.sleeps >= 0))
+    (u.sleeps === undefined || (Number.isSafeInteger(u.sleeps) && u.sleeps >= 0)) &&
+    // optional teacher lesson: the text the arm trained on (CI re-trains from it) and a label
+    (u.text === undefined || (typeof u.text === "string" && u.text.length >= 200 && u.text.length <= 20_000 && TEXT.test(u.text) &&
+      Number.isSafeInteger(u.seed) && Number.isSafeInteger(u.steps) && typeof u.who === "string")) &&
+    (u.teacher === undefined || (typeof u.teacher === "string" && TEACHER.test(u.teacher)))
   );
 }
 
@@ -100,7 +106,7 @@ async function api(request, env, url) {
     if (hits && hits.n >= PER_IP_PER_HOUR) return bad("slow down, little arm", 429);
     const queued = await db.prepare("SELECT COUNT(*) AS n FROM updates").first();
     if (queued && queued.n >= MAX_QUEUE) return bad("the creature is full; try after the next cycle", 503);
-    const body = JSON.stringify({ gen: u.gen, hemisphere: u.hemisphere, arm: u.arm, scale: u.scale, q: u.q, who: u.who, seed: u.seed, steps: u.steps, sleeps: u.sleeps });
+    const body = JSON.stringify({ gen: u.gen, hemisphere: u.hemisphere, arm: u.arm, scale: u.scale, q: u.q, who: u.who, seed: u.seed, steps: u.steps, sleeps: u.sleeps, text: u.text, teacher: u.teacher });
     await db.batch([
       db.prepare("INSERT INTO updates (created_at, gen, arm, body) VALUES (?1, ?2, ?3, ?4)").bind(nowS, u.gen, u.arm, body),
       db
