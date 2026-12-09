@@ -97,6 +97,16 @@ kind of solver (rules that combine, or a model trained during each task), which 
 Training tasks with a program: 333 -> 350 of 1,000. Evaluation: prior 1 of 120, uniform 0;
 gate fail (margin 1, flat). Evaluation reads in all: seven.
 
+## 2026-12-09: capacity
+
+Changed idea: function-preserving widening of every arm from 96 to 128 hidden units (new units
+start with zero output weights), and room for up to 24 arms. Widening is a mutation that only
+non-control mutants make, so selection on the secret exams decides whether it stays.
+
+Equal-compute check (`experiments/capacity.mjs`, 180 s each from the same parent on Alice):
+hidden 96: 12,832 steps, exam A 2.868, exam B 3.002; hidden 128: 9,747 steps, exam A 2.874,
+exam B 2.941. Wider is better on exam B by 0.061 bits per character and level on exam A.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

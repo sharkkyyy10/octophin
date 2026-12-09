@@ -22,7 +22,17 @@ const rand = B.rng(seed * 7919 + meta.gen * 104729 + 1);
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
 let brain = B.cloneBrain(creature.hemis[meta.awake]);
-const mutation = { seed, lr: pick(SETTINGS.learningRates), grew: null };
+const mutation = { seed, lr: pick(SETTINGS.learningRates), grew: null, widened: null };
+
+// Capacity: non-control mutants widen every arm to the configured hidden size. Widening keeps the
+// creature's predictions unchanged at birth, so it survives only if the extra units help on the
+// secret exams. The widest arm stays within the relay's limit on one update's size.
+if (seed > 1 && SETTINGS.hiddenSize && brain.cfg.H < SETTINGS.hiddenSize) {
+  const from = brain.cfg.H;
+  brain = B.widenArms(brain, SETTINGS.hiddenSize, rand);
+  mutation.widened = { from, to: brain.cfg.H };
+  log(`seed ${seed}: widened every arm from ${from} to ${brain.cfg.H} hidden units`);
+}
 
 // Seed 1 is the control: it never grows. Others sometimes split the arm the gate trusts most.
 if (seed > 1 && brain.cfg.A < SETTINGS.maxArms && rand() < SETTINGS.growChance) {

@@ -6,7 +6,7 @@
 //
 // Options: --chars 6000  --seconds 60  --label <name shown in the lineage>  --relay <url>  --dry-run
 //          --header "Name: value" (repeatable; for providers that need extra headers)
-//          --persona "a character for the teacher, for example a gleeful mad scientist"
+//          --persona "a character for the teacher, for example a patient storyteller"
 // Your API key is read from the environment variable you name and is only sent to your teacher.
 import { teach } from './teach-lib.mjs';
 

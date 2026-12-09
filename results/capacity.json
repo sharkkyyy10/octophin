@@ -1,0 +1,24 @@
+{
+ "name": "Capacity",
+ "date": "2026-12-09T08:12:36.867Z",
+ "commit": "330c0ea",
+ "examKey": "secret",
+ "seconds": 180,
+ "lesson": "alice",
+ "control": {
+  "hidden": 96,
+  "params": 104259,
+  "steps": 12832,
+  "examA": 2.8676,
+  "examB": 3.002
+ },
+ "widened": {
+  "hidden": 128,
+  "params": 138147,
+  "steps": 9747,
+  "examA": 2.874,
+  "examB": 2.9412
+ },
+ "gainExamB": 0.0608,
+ "verdict": "wider is smarter for the same compute"
+}

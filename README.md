@@ -36,6 +36,8 @@ Short runs of each experiment, plus the full run where noted; the full versions 
 | 5. Abstraction | ARC-AGI-2 public evaluation: the learned prior solves 1 of 120 tasks, uniform search 0 (same budget of 60 checks); the gate needs a margin of 5. Five re-runs: object primitives; learners that infer each task's rule from its own pairs (local rules, completion, crop, split, scaling, decision trees); voting across the 8 rotations and reflections; learners that combine (a shape stage, then a content learner); and a small network trained on each task's own pairs at solve time, with rotations, recolourings and leave-one-out validation. Training tasks with a program rose from 60 to 350 of 1,000, but the evaluation score did not move. | fail |
 | 6. Scale the swarm | A simulated swarm with 3 cheaters per round ended at the same exam B (3.391) with or without reputation and re-checks: the exam gate rejected the poisoned updates in both runs. The real gate needs 8 weeks of live contributions. | pending |
 
+**Capacity.** Arms can now grow from 96 to 128 hidden units (the widest that keeps one arm update inside the relay's limit) and the creature may grow up to 24 arms. Widening keeps every prediction unchanged at birth, and only non-control mutants widen, so a wider creature survives only by doing better on the secret exams. At equal compute (3 minutes on Alice, [`results/capacity.json`](results/capacity.json)) the wider creature scored 2.941 bits per character on exam B against 3.002, despite 24% fewer steps; on exam A it was level (2.874 against 2.868).
+
 The WebGPU arm kernels match the JavaScript path to 3×10⁻⁷ on fixtures (forward and backward). Open `/gpu-check.html` on the live site to check your own browser.
 
 ## Teach it with your own model

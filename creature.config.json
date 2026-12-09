@@ -1,7 +1,8 @@
 {
   "name": "Octophin",
   "initialArms": 3,
-  "maxArms": 12,
+  "maxArms": 24,
+  "hiddenSize": 128,
   "evalPositions": 2000,
   "holdoutFrac": 0.15,
   "minHeldChars": 15000,

@@ -18,7 +18,7 @@ export function examKey() {
 
 export function writeResult(phase, result) {
   fs.mkdirSync(RESULTS, { recursive: true });
-  const file = path.join(RESULTS, `phase${phase}.json`);
+  const file = path.join(RESULTS, typeof phase === 'number' ? `phase${phase}.json` : `${String(phase).replace(/^-/, '')}.json`);
   fs.writeFileSync(file, `${JSON.stringify(result, null, 1)}\n`);
   return file;
 }

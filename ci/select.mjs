@@ -49,7 +49,7 @@ for (const c of checked) {
 }
 if (winner) {
   creature.hemis[meta.awake] = winner.child;
-  event = winner.info.grew ? 'grew' : 'evolved';
+  event = winner.info.grew || winner.info.widened ? 'grew' : 'evolved';
   fit = winner.fit;
 }
 
@@ -61,7 +61,7 @@ const entry = {
   gen: meta.gen, time: new Date().toISOString(), event, stage, stageName: stages[stage].name,
   hemisphere: meta.awake, arms: awake.cfg.A, params: awake.params.length,
   fitness: fit.A, report: fit.B, parentFitness: parent.A.mean, parentReport: parent.B.mean,
-  mutation: winner ? { seed: winner.info.seed, lr: winner.info.lr, grew: winner.info.grew, steps: winner.info.steps } : null,
+  mutation: winner ? { seed: winner.info.seed, lr: winner.info.lr, grew: winner.info.grew, widened: winner.info.widened || null, steps: winner.info.steps } : null,
   candidates: checked.map((c) => ({ seed: c.info.seed, lr: c.info.lr, grew: !!c.info.grew, steps: c.info.steps, A: c.fit.A.mean, B: c.fit.B.mean })),
   browserMerge: merge,
   sample: sample(awake, meta.gen),

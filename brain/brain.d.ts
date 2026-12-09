@@ -116,6 +116,7 @@ export declare function generate(
   rand?: () => number,
 ): string;
 export declare function addArm(b: Brain, k: number, rand?: () => number, noise?: number): Brain;
+export declare function widenArms(b: Brain, H2: number, rand?: () => number, scale?: number): Brain;
 export declare function armSlice(b: Brain, a: number): Float32Array;
 export declare function quantizeDelta(
   after: Float32Array,

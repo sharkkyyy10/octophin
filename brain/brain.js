@@ -356,6 +356,26 @@ export function addArm(b, k, rand = Math.random, noise = 1e-3) {
   return { cfg, params: P };
 }
 
+// Widen every arm's hidden layer to H2 units without changing what the creature predicts:
+// new units get small random input weights but zero output weights, so they add nothing until
+// training gives them a use (function-preserving growth, as in Net2Net).
+export function widenArms(b, H2, rand = Math.random, scale = 0.05) {
+  const old = b.cfg;
+  if (!Number.isInteger(H2) || H2 <= old.H) throw new Error(`widenArms: new hidden size ${H2} must exceed ${old.H}`);
+  const Lo = layout(old), cfg = { ...old, H: H2 }, Ln = layout(cfg), C = Lo.C;
+  const P = new Float32Array(Ln.size), Po = b.params;
+  P.set(Po.subarray(Lo.E, Lo.bg + old.A), Ln.E); // embeddings and gate keep their layout
+  for (let a = 0; a < old.A; a++) {
+    const ao = Lo.arms[a], an = Ln.arms[a];
+    P.set(Po.subarray(ao.W1, ao.b1), an.W1); // rows 0..H-1 of W1
+    for (let i = an.W1 + old.H * C; i < an.b1; i++) P[i] = gauss(rand) * scale; // new rows
+    P.set(Po.subarray(ao.b1, ao.W2), an.b1); // new biases stay 0
+    for (let v = 0; v < old.V; v++) P.set(Po.subarray(ao.W2 + v * old.H, ao.W2 + (v + 1) * old.H), an.W2 + v * H2); // new columns stay 0
+    P.set(Po.subarray(ao.b2, ao.end), an.b2);
+  }
+  return { cfg, params: P };
+}
+
 // ---------------------------------------------------------------- arm deltas (what browsers send)
 
 export function armSlice(b, a) {

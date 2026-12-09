@@ -31,7 +31,7 @@ test('lessons are cleaned to plain ASCII prose without links', () => {
   assert.equal(t, '"Hello," she said -- see and now... bold caf');
   assert.ok(sanitise('x'.repeat(30_000)).length <= 20_000);
   assert.match(buildPrompt('EXCERPT', 5000), /about 5000 characters[\s\S]*EXCERPT/);
-  assert.match(buildPrompt('E', 100, 'a gleeful mad scientist'), /^Your character: a gleeful mad scientist/);
+  assert.match(buildPrompt('E', 100, 'a patient storyteller'), /^Your character: a patient storyteller/);
 });
 
 test('both teacher protocols are spoken correctly, with the key only in the teacher request', async () => {
