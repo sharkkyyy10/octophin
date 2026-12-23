@@ -58,7 +58,7 @@ test('a whole teaching round: the lesson travels with the update and re-trains t
   let posted = null;
   const teacher = await serve((req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ choices: [{ message: { content: `${PROSE} Visit https://x.example now.` } }] })); });
   const relay = await serve((req, res, body) => {
-    if (req.url === '/api/status') return res.end(JSON.stringify({ born: true, status: { gen: 7, sleeps: 2, awake: 'L', stageName: 'alice', feedOpen: true, paused: false } }));
+    if (req.url === '/api/status') return res.end(JSON.stringify({ born: true, status: { gen: 7, sleeps: 2, awake: 'L', stageName: 'alice', feedOpen: true, paused: true } }));
     if (req.url === '/live/creature.bin') return res.end(Buffer.from(bin));
     if (req.url === '/live/lesson.txt') return res.end(PROSE);
     if (req.url === '/api/update') { posted = JSON.parse(body); res.statusCode = 202; return res.end('{"ok":true}'); }
@@ -67,6 +67,7 @@ test('a whole teaching round: the lesson travels with the update and re-trains t
   const keyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'octophin-key-'));
   const r = await teach({ relay: relay.url, base: `${teacher.url}/v1`, model: 'tiny', seconds: 1, keyDir });
   assert.equal(r.sent, true);
+  assert.equal(r.queuedWhilePaused, true);
   assert.match(r.relay, /^202/);
   assert.equal(posted.gen, 7);
   assert.equal(posted.sleeps, 2);
@@ -78,12 +79,10 @@ test('a whole teaching round: the lesson travels with the update and re-trains t
   teacher.srv.close(); relay.srv.close();
 });
 
-test('teaching refuses a paused creature and the warm-up lesson', async () => {
-  for (const st of [{ paused: true, feedOpen: true }, { paused: false, feedOpen: false }]) {
-    const relay = await serve((req, res) => res.end(JSON.stringify({ born: true, status: { gen: 1, sleeps: 0, awake: 'L', ...st } })));
-    await assert.rejects(teach({ relay: relay.url, base: 'http://127.0.0.1:1', model: 'm' }), /paused|closed/);
-    relay.srv.close();
-  }
+test('teaching refuses the warm-up lesson (a paused creature is taught; the update waits in the queue)', async () => {
+  const relay = await serve((req, res) => res.end(JSON.stringify({ born: true, status: { gen: 1, sleeps: 0, awake: 'L', paused: false, feedOpen: false } })));
+  await assert.rejects(teach({ relay: relay.url, base: 'http://127.0.0.1:1', model: 'm' }), /closed/);
+  relay.srv.close();
 });
 
 test('the MCP server answers initialize, lists its tools and calls status', async () => {

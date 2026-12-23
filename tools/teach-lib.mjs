@@ -98,7 +98,7 @@ export async function teach(opts) {
   const st = await status(root, fetchImpl);
   if (!st.born) throw new Error('the creature is not born yet');
   const s = st.status;
-  if (s.paused) throw new Error('the creature is paused; a person must review and resume it');
+  if (s.paused) log('the creature is paused: your update will wait in the queue until a person resumes it');
   if (!s.feedOpen) throw new Error('feeding is closed (warm-up lesson); teachers start with the first book');
   const [cRes, lRes] = await Promise.all([fetchImpl(`${root}/live/creature.bin`), fetchImpl(`${root}/live/lesson.txt`)]);
   if (!cRes.ok || !lRes.ok) throw new Error('could not download the creature or its lesson');
@@ -112,7 +112,7 @@ export async function teach(opts) {
   log(`lesson: ${text.length} characters; training one arm for ${seconds} s`);
   const out = trainArm(creature, s.awake, s.gen, text, { seconds, lr: 1e-3 });
   const body = { ...out.update, sleeps: s.sleeps, who: contributorKey(keyDir), text, teacher: (label || `${protocol}:${model}`).toLowerCase().replace(/[^a-z0-9:._/-]/g, '-').slice(0, 48) };
-  const report = { gen: s.gen, lesson: s.stageName, arm: out.update.arm, steps: out.steps, bpc: +out.bpc.toFixed(3), chars: text.length, teacher: body.teacher };
+  const report = { queuedWhilePaused: !!s.paused, gen: s.gen, lesson: s.stageName, arm: out.update.arm, steps: out.steps, bpc: +out.bpc.toFixed(3), chars: text.length, teacher: body.teacher };
   if (dryRun) return { ...report, sent: false };
   const res = await fetchImpl(`${root}/api/update`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   return { ...report, sent: true, relay: `${res.status} ${await res.text()}` };

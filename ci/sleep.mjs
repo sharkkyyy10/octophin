@@ -66,7 +66,10 @@ lineage.events.push({
   browserMerge: fs.existsSync(mergeFile) ? JSON.parse(fs.readFileSync(mergeFile, 'utf8')) : null,
   sample: spoken,
 });
-const why = surprise({ beforeB: awakeFit.B.mean, afterB: nowAwake.B.mean, sample: spoken, warmup: stages[stage].warmup, jump: SETTINGS.pauseJump });
+// The first night on a new lesson consolidates a lot by design (measured live on alice: 3.550 ->
+// 2.806 bits/char), so, like the first generation and the first merge, it is exempt.
+const firstNight = !lineage.events.some((e) => e.event === 'sleep' && e.stage === stage);
+const why = surprise({ beforeB: awakeFit.B.mean, afterB: nowAwake.B.mean, sample: spoken, warmup: stages[stage].warmup, firstOnLesson: firstNight, jump: SETTINGS.pauseJump });
 if (why) {
   pause(meta, { reason: why, gen: meta.gen, beforeB: awakeFit.B.mean, afterB: nowAwake.B.mean });
   lineage.events.push({ gen: meta.gen, time: new Date().toISOString(), event: 'paused', stage, stageName: stages[stage].name, reason: why });

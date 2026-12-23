@@ -64,7 +64,7 @@ test('a surprising generation pauses; while paused nothing changes; a person res
   const st = status();
   assert.equal(st.paused, true);
   assert.equal(st.pauseReason, 'exam-B-jump');
-  assert.equal(st.feedOpen, false, 'feeding closes while paused');
+  assert.equal(st.feedOpen, true, 'feeding stays open while paused: updates wait in the queue');
   assert.equal(node('ci/pause.mjs', '--status').trim(), 'true');
   const lineage = JSON.parse(fs.readFileSync(C.LINEAGE_FILE, 'utf8'));
   assert.equal(lineage.events.at(-1).event, 'paused');

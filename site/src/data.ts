@@ -117,7 +117,13 @@ function mergeSummary(v: unknown): string | null {
   if (received === null || received === 0) return null;
   const arms = isObj(v.arms) ? Object.values(v.arms).filter(isObj) : [];
   const accepted = arms.filter((a) => a.accepted === true).length;
-  return `${received} browser update${received === 1 ? "" : "s"}, ${accepted} arm${accepted === 1 ? "" : "s"} merged`;
+  // why updates did not make it: the exam gate's verdicts, then the relay checks' refusals
+  const why = new Set<string>();
+  for (const a of arms)
+    if (a.accepted !== true && typeof a.reason === "string") why.add(a.reason.slice(0, 24));
+  if (isObj(v.rejected)) for (const k of Object.keys(v.rejected)) why.add(k.slice(0, 24));
+  const reasons = [...why].slice(0, 4).join(", ");
+  return `${received} browser update${received === 1 ? "" : "s"}, ${accepted} arm${accepted === 1 ? "" : "s"} merged${reasons ? ` (${reasons})` : ""}`;
 }
 
 export function parseLineage(raw: unknown): LineageEvent[] {

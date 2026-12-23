@@ -29,9 +29,16 @@ function safeStorage(): Storage | null {
   }
 }
 
+// While paused the creature changes nothing, but feeding stays open: updates wait in the queue
+// (up to three days) and are judged as soon as a person resumes it.
+export function feedNote(s: Status | null): string | null {
+  return s?.paused
+    ? "Paused: the creature stopped itself after a surprise and waits for a person to look. You can still feed it; your update waits in the queue until it resumes."
+    : null;
+}
+
 export function feedBlocked(s: Status | null): string | null {
   if (!s) return "Not born yet: there is nothing to feed.";
-  if (s.paused) return "Paused: the creature stopped itself after a surprise and waits for a person to look.";
   if (!s.feedOpen)
     return "Warm-up: the creature is still on its seed text, which is too short to examine honestly, so feeding opens with its first book.";
   return null;
@@ -59,7 +66,7 @@ export function mountFeed(getStatus: () => Status | null, _creature: () => B.Cre
       why.textContent = blocked;
     } else if (!button.dataset.running) {
       button.removeAttribute("disabled");
-      why.textContent = "Ready when you are.";
+      why.textContent = feedNote(s) ?? "Ready when you are.";
     }
   };
   document.addEventListener("octophin:status", refresh);

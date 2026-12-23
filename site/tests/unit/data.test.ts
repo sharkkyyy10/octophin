@@ -95,6 +95,20 @@ describe("parseLineage", () => {
     expect(sleep?.outcome).toBe("woke-swapped");
     expect(merged?.merge).toBe("3 browser updates, 1 arm merged");
     expect(quiet?.merge).toBeNull();
+    const [why] = parseLineage({
+      events: [
+        {
+          gen: 8,
+          event: "stillborn",
+          browserMerge: {
+            received: 2,
+            rejected: { stale: 1 },
+            arms: { 0: { accepted: false, reason: "no-gain" } },
+          },
+        },
+      ],
+    });
+    expect(why?.merge).toBe("2 browser updates, 0 arms merged (no-gain, stale)");
     expect(paused?.reason).toBe("url-in-sample");
   });
   it("places nights half way between generations", () => {

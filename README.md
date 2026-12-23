@@ -88,7 +88,7 @@ join the curriculum through a reviewed pull request, each with its own secret he
 
 **Red team.** Every attack on the relay, the gate, the creature-file reader, the memory and the world is a regression test in [`tests/attacks/`](tests/attacks/); [`docs/ATTACK_PLAN.md`](docs/ATTACK_PLAN.md) lists them and the flaws they found and fixed: four in the reader, two in the relay, a memory gate that could shut the brain out, and reward shaping that paid for circling.
 
-**Safety rules, enforced in code.** The creature pauses itself when exam B jumps by more than 0.5 bits per character in one generation, or when its sample contains a URL. While paused, nothing changes; only a person can resume it (the day cycle's `resume` input). It never changes its own pipeline and has no network access. Disabling the two cycle workflows stops all growth.
+**Safety rules, enforced in code.** The creature pauses itself when exam B suddenly *improves* by more than 0.5 bits per character in one step (a surprise worth a human look), or when its sample contains a URL; the first generation, first browser merge and first night on a new book are expected to jump and are exempt. While paused, the creature changes nothing, but feeding stays open and updates wait in the queue; only a person can resume it (the day cycle's `resume` input). It never changes its own pipeline and has no network access. Disabling the two cycle workflows stops all growth.
 
 ## Honest limits
 

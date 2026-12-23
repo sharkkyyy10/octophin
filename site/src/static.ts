@@ -50,7 +50,7 @@ export function renderStatic(): HTMLElement[] {
       el("h2", { id: "safety-h" }, ["Safety and limits"]),
       el("ul", { class: "rules" }, [
         li(
-          "Pause on surprise: if exam B improves by more than 0.5 bits per character in one generation, or the creature writes a URL, it pauses. Only a person can resume it.",
+          "Pause on surprise: if exam B suddenly improves by more than 0.5 bits per character in one step, or the creature writes a URL, it pauses (the first generation, first merge and first night on a new book are expected to jump and are exempt). Only a person can resume it. Feeding stays open while it is paused: updates wait in the queue until it resumes.",
         ),
         li(
           "No self-modification of the pipeline: it evolves weights, never its workflows, the relay, the exams or these rules.",

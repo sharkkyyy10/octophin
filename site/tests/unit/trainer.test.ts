@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as B from "../../../brain/brain.js";
-import { feedBlocked, feedSeconds } from "../../src/feed";
+import { feedBlocked, feedNote, feedSeconds } from "../../src/feed";
 import { pickArm, trainOneArm } from "../../src/trainer";
 
 const cfg = { V: 96, n: 16, d: 16, H: 96, A: 3 };
@@ -96,10 +96,12 @@ describe("feed gating", () => {
     browserSeconds: 60,
     time: "",
   };
-  it("is open only for a born, unpaused creature past warm-up", () => {
+  it("is open for a born creature past warm-up, paused or not", () => {
     expect(feedBlocked(null)).toMatch(/Not born/);
     expect(feedBlocked({ ...base, feedOpen: false })).toMatch(/Warm-up/);
-    expect(feedBlocked({ ...base, paused: true })).toMatch(/Paused/);
+    expect(feedBlocked({ ...base, paused: true })).toBeNull();
+    expect(feedNote({ ...base, paused: true })).toMatch(/Paused.*still feed/);
+    expect(feedNote(base)).toBeNull();
     expect(feedBlocked(base)).toBeNull();
   });
   it("reads the test-mode duration and ignores nonsense", () => {

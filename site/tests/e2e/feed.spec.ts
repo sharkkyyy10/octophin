@@ -72,10 +72,12 @@ test("the feed button is disabled in warm-up", async ({ page }) => {
   await expect(page.locator("#feed-why")).toContainText("Warm-up");
 });
 
-test("the feed button is disabled while paused", async ({ page }) => {
+test("the feed button stays open while paused, with a note that updates wait", async ({ page }) => {
   await stubAlive(page, "status-paused.json");
   await page.goto("/");
-  await expect(page.locator("#feed-btn")).toBeDisabled();
+  await expect(page.locator('[data-stat="gen"]')).toHaveText("6");
+  await expect(page.locator("#feed-btn")).toBeEnabled();
+  await expect(page.locator("#feed-why")).toContainText("still feed");
   await expect(page.locator("#feed-why")).toContainText("Paused");
   await expect(page.locator("#paused")).toBeVisible();
 });

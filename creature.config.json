@@ -15,7 +15,7 @@
     0.002,
     0.004
   ],
-  "plateauGens": 4,
+  "plateauGens": 2,
   "plateauDelta": 0.02,
   "selectMinGain": 0.0001,
   "examBTolerance": 0.005,
