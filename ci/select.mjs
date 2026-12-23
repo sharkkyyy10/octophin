@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as B from '../brain/brain.js';
 import { isPaused, pause, surprise, markRepublish } from './pause.mjs';
-import { args, loadStages, loadCreature, newCreature, saveCreature, loadLineage, saveLineage, bothExams, sample, SETTINGS, WORK, log } from './common.mjs';
+import { args, loadStages, loadCreature, newCreature, saveCreature, loadLineage, saveLineage, bothExams, sample, gateNoise, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
 const dir = path.resolve(a.candidates || path.join(WORK, 'candidates'));
@@ -43,7 +43,8 @@ checked.sort((x, y) => x.fit.A.mean - y.fit.A.mean);
 
 let event = 'stillborn', winner = null, fit = parent;
 for (const c of checked) {
-  const betterA = c.fit.A.mean <= parent.A.mean - SETTINGS.selectMinGain;
+  // the decision sees the gain on exam A through a little keyed noise (see gateNoise)
+  const betterA = parent.A.mean - c.fit.A.mean + gateNoise(`select:${meta.gen}:${c.info.seed}`) >= SETTINGS.selectMinGain;
   const okB = c.fit.B.mean <= parent.B.mean + SETTINGS.examBTolerance;
   if (betterA && okB) { winner = c; break; }
 }

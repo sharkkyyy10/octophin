@@ -19,7 +19,7 @@ import * as B from '../brain/brain.js';
 import { isPaused, pause, surprise } from './pause.mjs';
 import { trainArm, updateDistance } from '../brain/feed.js';
 import { weight, weightedMedian, pickRechecks, record, ban, capReputation } from './reputation.mjs';
-import { args, loadStages, loadCreature, saveCreature, loadLineage, bothExams, lessonText, examSeed, SETTINGS, WORK, log } from './common.mjs';
+import { args, loadStages, loadCreature, saveCreature, loadLineage, bothExams, lessonText, examSeed, gateNoise, SETTINGS, WORK, log } from './common.mjs';
 
 const a = args();
 const relay = (process.env.RELAY_URL || '').replace(/\/+$/, ''), token = process.env.RELAY_TOKEN || '';
@@ -175,8 +175,9 @@ for (const [arm, entries] of [...byArm].sort((x, y) => x[0] - y[0])) {
   const okStages = t.A.perStage.every((v, s) => v <= current.A.perStage[s] + SETTINGS.mergeStageTolerance);
   const gainB = current.B.mean - t.B.mean;
   const okConsistent = gainA <= SETTINGS.mergeConsistency * Math.max(gainB, 0) + SETTINGS.mergeConsistencySlack;
-  const ok = gainA >= SETTINGS.mergeMinGain && okB && okStages && okConsistent;
-  const why = ok ? 'accepted' : gainA < SETTINGS.mergeMinGain ? 'no-gain' : !okB ? 'worse-on-B' : !okStages ? 'forgetting' : 'inconsistent';
+  const noisyGainA = gainA + gateNoise(`merge:${meta.gen}:${meta.sleeps}:${arm}`);
+  const ok = noisyGainA >= SETTINGS.mergeMinGain && okB && okStages && okConsistent;
+  const why = ok ? 'accepted' : noisyGainA < SETTINGS.mergeMinGain ? 'no-gain' : !okB ? 'worse-on-B' : !okStages ? 'forgetting' : 'inconsistent';
   report.arms[arm] = { contributors: deltas.length, beforeA: current.A.mean, afterA: t.A.mean, beforeB: current.B.mean, afterB: t.B.mean, accepted: ok, reason: why };
   if (ok) { creature.hemis[meta.awake] = trial; report.acceptedSteps = (report.acceptedSteps || 0) + entries.reduce((t, e) => t + e.steps, 0); }
   for (const e of entries) record(rep, e.who, ok);

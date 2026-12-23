@@ -52,6 +52,10 @@ relay (`scripts/dev-relay.mjs` on 127.0.0.1) and the project's own scripts, neve
 
 ## Known limits
 
+- Adaptive overfitting: every public verdict leaks a little about exams A and B. Gate decisions
+  now see the exam-A gain through keyed Laplace noise (scale 0.005 bits per character), and the
+  sealed exam C audit measures whether exam B is drifting away from unseen text.
+
 - An insider who knows `EXAM_SEED` can train on both exams and pass every gate. The seed is a
   repository secret; rotating it would change the exams, so it never changes after generation 1.
 - A coalition that controls most addresses can fill the queue for up to three days (2,000 updates)

@@ -5,6 +5,8 @@
   "hiddenSize": 128,
   "evalPositions": 2000,
   "holdoutFrac": 0.15,
+  "examCFrac": 0.05,
+  "gateNoise": 0.005,
   "minHeldChars": 15000,
   "batchSize": 32,
   "replayFrac": 0.3,

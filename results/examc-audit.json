@@ -1,0 +1,17 @@
+{
+ "name": "Exam C audit",
+ "date": "2026-12-23T23:04:47.302Z",
+ "commit": "9569e91",
+ "generation": 8,
+ "lessons": [
+  {
+   "lesson": "alice",
+   "examA": 2.7144,
+   "examB": 2.8063,
+   "examC": 1.8819,
+   "examCChars": 6000,
+   "drift": 0.9244
+  }
+ ],
+ "note": "Exam C was carved from training blocks on 2026-12-24; generations before that had trained on its alice blocks, so it is clean from generation 9 on."
+}

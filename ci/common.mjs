@@ -56,14 +56,24 @@ function hmacInt(key, msg) {
   return crypto.createHmac('sha256', key).update(msg).digest().readUInt32BE(4);
 }
 
+// Thresholdout-style noise for gate decisions: Laplace noise of scale SETTINGS.gateNoise, drawn
+// from a keyed hash of `salt`, so each accept/reject reveals less about the exams and repeated
+// probing stops paying off. Deterministic for CI (same key and salt, same noise); reported scores
+// stay exact.
+export function gateNoise(salt, scale = SETTINGS.gateNoise ?? 0) {
+  if (!scale) return 0;
+  const u = hmacUnit(examSeed(), `noise:${salt}`) - 0.5;
+  return -scale * Math.sign(u) * Math.log(1 - 2 * Math.min(Math.abs(u), 0.4999999));
+}
+
 // Split one lesson into training ranges and the two exams' position lists.
-export function splitStage(name, tokens, { warmup = false, key = examSeed(), holdout = SETTINGS.holdoutFrac, count = SETTINGS.evalPositions } = {}) {
+export function splitStage(name, tokens, { warmup = false, key = examSeed(), holdout = SETTINGS.holdoutFrac, count = SETTINGS.evalPositions, sealed = SETTINGS.examCFrac ?? 0.05 } = {}) {
   const n = N_CTX;
   if (warmup) {
     const all = [];
     for (let p = n; p < tokens.length; p++) all.push(p);
     const pick = (salt) => { const r = B.rng(hmacInt(key, `${name}:${salt}`)); return Array.from({ length: count }, () => all[Math.floor(r() * all.length)]); };
-    return { train: [[0, tokens.length]], examA: pick('A'), examB: pick('B'), heldA: [], heldB: [], heldChars: 0 };
+    return { train: [[0, tokens.length]], examA: pick('A'), examB: pick('B'), examC: [], heldA: [], heldB: [], heldC: [], heldChars: 0 };
   }
   // Rank the blocks by a keyed hash and hold out exactly `holdout` of them, so the exam
   // size never depends on luck; alternate the held-out blocks between exams A and B.
@@ -79,6 +89,17 @@ export function splitStage(name, tokens, { warmup = false, key = examSeed(), hol
     else if (tag === 'B') heldB.push([b.s, b.e]);
     else train.push([b.s, b.e]);
   }
+  // Exam C is sealed: a separate keyed choice of about `sealed` of the TRAINING blocks (so exams
+  // A and B never change), removed from training and read by no decision, only by the scheduled
+  // audit (experiments/audit-examc.mjs). If exam B improves while exam C does not, the gate is
+  // being overfitted by selection itself.
+  const heldC = [];
+  if (sealed > 0) {
+    const pool = train.filter(([s, e]) => e - s > n).map(([s, e]) => ({ s, e, h: hmacUnit(key, `${name}:C:${s}`) }));
+    const kc = Math.max(1, Math.round(sealed * pool.length));
+    const chosen = new Set(pool.sort((x, y) => x.h - y.h).slice(0, Math.min(kc, Math.max(0, pool.length - 1))).map((b) => b.s));
+    for (let i = train.length - 1; i >= 0; i--) if (chosen.has(train[i][0])) heldC.unshift(train.splice(i, 1)[0]);
+  }
   const heldChars = [...heldA, ...heldB].reduce((t, [s, e]) => t + e - s, 0);
   if (heldA.length === 0 || heldB.length === 0) throw new Error(`lesson "${name}" is too short to hold out two exams; mark it warmup or use a longer text`);
   const sample = (ranges, salt) => {
@@ -89,7 +110,7 @@ export function splitStage(name, tokens, { warmup = false, key = examSeed(), hol
       return ranges[0][0] + n;
     });
   };
-  return { train, examA: sample(heldA, 'A'), examB: sample(heldB, 'B'), heldA, heldB, heldChars };
+  return { train, examA: sample(heldA, 'A'), examB: sample(heldB, 'B'), examC: heldC.length ? sample(heldC, 'C') : [], heldA, heldB, heldC, heldChars };
 }
 
 // Curriculum stages: data/manifest.json lists text files in learning order.
