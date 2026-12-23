@@ -1,0 +1,174 @@
+{
+ "name": "Self-modifying genome",
+ "run": "quick",
+ "date": "2026-12-23T23:39:49.852Z",
+ "commit": "7987c21",
+ "examKey": "secret",
+ "settings": {
+  "candidates": 60,
+  "candidateSeconds": 4,
+  "finalSeconds": 90,
+  "D": 32,
+  "seed": 1
+ },
+ "lesson": "alice",
+ "seconds": 424,
+ "archive": [
+  {
+   "cell": "2:0:0",
+   "validation": 3.2283,
+   "ops": 8,
+   "depth": 8
+  },
+  {
+   "cell": "1:0:0",
+   "validation": 3.2346,
+   "ops": 7,
+   "depth": 7
+  },
+  {
+   "cell": "2:1:0",
+   "validation": 3.2833,
+   "ops": 9,
+   "depth": 10
+  },
+  {
+   "cell": "3:1:0",
+   "validation": 3.342,
+   "ops": 13,
+   "depth": 15
+  },
+  {
+   "cell": "3:1:1",
+   "validation": 3.4288,
+   "ops": 13,
+   "depth": 15
+  },
+  {
+   "cell": "2:0:1",
+   "validation": 3.4395,
+   "ops": 10,
+   "depth": 10
+  },
+  {
+   "cell": "4:1:1",
+   "validation": 4.2151,
+   "ops": 18,
+   "depth": 20
+  },
+  {
+   "cell": "7:1:1",
+   "validation": 4.2558,
+   "ops": 28,
+   "depth": 32
+  },
+  {
+   "cell": "2:1:1",
+   "validation": 4.2592,
+   "ops": 9,
+   "depth": 10
+  },
+  {
+   "cell": "1:1:1",
+   "validation": 4.7127,
+   "ops": 7,
+   "depth": 8
+  },
+  {
+   "cell": "0:0:0",
+   "validation": 4.7191,
+   "ops": 3,
+   "depth": 3
+  },
+  {
+   "cell": "1:0:1",
+   "validation": 4.7249,
+   "ops": 4,
+   "depth": 4
+  },
+  {
+   "cell": "1:1:0",
+   "validation": 4.7268,
+   "ops": 4,
+   "depth": 6
+  },
+  {
+   "cell": "0:0:1",
+   "validation": 4.8038,
+   "ops": 3,
+   "depth": 3
+  }
+ ],
+ "best": {
+  "cell": "2:0:0",
+  "validation": 3.2283,
+  "program": [
+   [
+    "MATVEC",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "MATVEC",
+    5,
+    1,
+    0,
+    1
+   ],
+   [
+    "ADD",
+    4,
+    4,
+    5,
+    0
+   ],
+   [
+    "MATVEC",
+    5,
+    2,
+    0,
+    2
+   ],
+   [
+    "MATVEC",
+    5,
+    2,
+    0,
+    2
+   ],
+   [
+    "ADD",
+    4,
+    4,
+    5,
+    0
+   ],
+   [
+    "TANH",
+    6,
+    4,
+    0,
+    0
+   ],
+   [
+    "MATVEC",
+    7,
+    6,
+    0,
+    3
+   ]
+  ],
+  "params": 10464,
+  "depth": 8
+ },
+ "headToHead": {
+  "genomeExamB": 2.6497,
+  "handExamB": 2.7067,
+  "handParams": 104259,
+  "genomeParams": 10464,
+  "seconds": 90
+ },
+ "verdict": "the self-invented architecture beat the hand-written brain at equal compute"
+}

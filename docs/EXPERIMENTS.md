@@ -107,6 +107,19 @@ Equal-compute check (`experiments/capacity.mjs`, 180 s each from the same parent
 hidden 96: 12,832 steps, exam A 2.868, exam B 3.002; hidden 128: 9,747 steps, exam A 2.874,
 exam B 2.941. Wider is better on exam B by 0.061 bits per character and level on exam A.
 
+## 2026-12-24: the self-modifying genome (quick run)
+
+A MAP-Elites archive of genomes (brain/vm.js programs) evolved by structural mutation and
+crossover; 60 candidates, each trained from scratch for 4 s and judged on a validation slice of
+training blocks (no exam steers evolution). Head-to-head on exam B, 90 s each from scratch:
+best genome 2.650 bits per character (10,464 parameters, 8 instructions, no loops or memory)
+against the hand-written brain 2.707 (104,259 parameters). 14 archive cells were filled.
+
+Honest reading: a small evolved network learns faster than the larger designed one at this
+tiny budget; self-invented loops and fast memory have not won yet. Next: the full run (400
+candidates, 15-minute head-to-head), and longer evolution with equal-compute comparisons at
+several budgets.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
