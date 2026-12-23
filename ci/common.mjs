@@ -63,7 +63,7 @@ export function splitStage(name, tokens, { warmup = false, key = examSeed(), hol
     const all = [];
     for (let p = n; p < tokens.length; p++) all.push(p);
     const pick = (salt) => { const r = B.rng(hmacInt(key, `${name}:${salt}`)); return Array.from({ length: count }, () => all[Math.floor(r() * all.length)]); };
-    return { train: [[0, tokens.length]], examA: pick('A'), examB: pick('B'), heldChars: 0 };
+    return { train: [[0, tokens.length]], examA: pick('A'), examB: pick('B'), heldA: [], heldB: [], heldChars: 0 };
   }
   // Rank the blocks by a keyed hash and hold out exactly `holdout` of them, so the exam
   // size never depends on luck; alternate the held-out blocks between exams A and B.
@@ -89,7 +89,7 @@ export function splitStage(name, tokens, { warmup = false, key = examSeed(), hol
       return ranges[0][0] + n;
     });
   };
-  return { train, examA: sample(heldA, 'A'), examB: sample(heldB, 'B'), heldChars };
+  return { train, examA: sample(heldA, 'A'), examB: sample(heldB, 'B'), heldA, heldB, heldChars };
 }
 
 // Curriculum stages: data/manifest.json lists text files in learning order.

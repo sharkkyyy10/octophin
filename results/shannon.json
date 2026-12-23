@@ -1,0 +1,16 @@
+{
+ "name": "Shannon scoreboard",
+ "date": "2026-12-23T22:32:33.785Z",
+ "commit": "7153df5",
+ "lesson": "alice",
+ "generation": 7,
+ "examChars": 10004,
+ "creatureBpc": 2.8063,
+ "deflate": 2.8573,
+ "brotli": 2.3671,
+ "beats": {
+  "deflate": true,
+  "brotli": false
+ },
+ "best": "brotli"
+}
