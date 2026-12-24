@@ -120,6 +120,14 @@ tiny budget; self-invented loops and fast memory have not won yet. Next: the ful
 candidates, 15-minute head-to-head), and longer evolution with equal-compute comparisons at
 several budgets.
 
+## 2026-12-24: self-play (quick run)
+
+Goldilocks curriculum against uniform random difficulty, 240 s each with the same brain and
+probes counted as compute, scored on a sealed test (10 tasks per family and length, fixed seed):
+Goldilocks 12.4%, uniform 2.4%; the Goldilocks sealed score rose from 4.8% to 13.8% during
+training while its levels climbed (count to 6, sort to 3). All solved tasks are short; longer
+lengths are 0% for both, the target for loops and memory in the genome.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

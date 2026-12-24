@@ -1,0 +1,240 @@
+{
+ "name": "Self-play (Goldilocks curriculum)",
+ "run": "quick",
+ "date": "2026-12-24T09:03:44.163Z",
+ "commit": "cd5a7dc",
+ "settings": {
+  "seconds": 240,
+  "chunkSteps": 150,
+  "batch": 32,
+  "n": 32,
+  "probe": 12,
+  "seed": 1,
+  "lr": 0.003
+ },
+ "sealedTest": {
+  "add": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8
+  ],
+  "reverse": [
+   2,
+   4,
+   6,
+   8,
+   12
+  ],
+  "sort": [
+   2,
+   4,
+   6,
+   8,
+   12
+  ],
+  "count": [
+   2,
+   4,
+   8,
+   12,
+   16
+  ]
+ },
+ "seconds": 484,
+ "goldilocks": {
+  "final": {
+   "byTask": {
+    "add": {
+     "1": 0.5,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "6": 0,
+     "8": 0
+    },
+    "reverse": {
+     "2": 0.2,
+     "4": 0,
+     "6": 0,
+     "8": 0,
+     "12": 0
+    },
+    "sort": {
+     "2": 0.9,
+     "4": 0,
+     "6": 0,
+     "8": 0,
+     "12": 0
+    },
+    "count": {
+     "2": 0.7,
+     "4": 0.2,
+     "8": 0.1,
+     "12": 0,
+     "16": 0
+    }
+   },
+   "overall": 0.124
+  },
+  "curve": [
+   {
+    "seconds": 33,
+    "sealed": 0.048,
+    "levels": {
+     "add": 1,
+     "reverse": 1,
+     "sort": 1,
+     "count": 3
+    }
+   },
+   {
+    "seconds": 66,
+    "sealed": 0.086,
+    "levels": {
+     "add": 1,
+     "reverse": 1,
+     "sort": 2,
+     "count": 4
+    }
+   },
+   {
+    "seconds": 99,
+    "sealed": 0.114,
+    "levels": {
+     "add": 1,
+     "reverse": 1,
+     "sort": 1,
+     "count": 5
+    }
+   },
+   {
+    "seconds": 131,
+    "sealed": 0.119,
+    "levels": {
+     "add": 1,
+     "reverse": 2,
+     "sort": 2,
+     "count": 5
+    }
+   },
+   {
+    "seconds": 164,
+    "sealed": 0.11,
+    "levels": {
+     "add": 1,
+     "reverse": 1,
+     "sort": 2,
+     "count": 6
+    }
+   },
+   {
+    "seconds": 196,
+    "sealed": 0.105,
+    "levels": {
+     "add": 1,
+     "reverse": 2,
+     "sort": 3,
+     "count": 5
+    }
+   },
+   {
+    "seconds": 227,
+    "sealed": 0.138,
+    "levels": {
+     "add": 1,
+     "reverse": 2,
+     "sort": 2,
+     "count": 6
+    }
+   }
+  ],
+  "chunks": 75
+ },
+ "uniform": {
+  "final": {
+   "byTask": {
+    "add": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "6": 0,
+     "8": 0
+    },
+    "reverse": {
+     "2": 0,
+     "4": 0,
+     "6": 0,
+     "8": 0,
+     "12": 0
+    },
+    "sort": {
+     "2": 0,
+     "4": 0,
+     "6": 0,
+     "8": 0,
+     "12": 0
+    },
+    "count": {
+     "2": 0.4,
+     "4": 0,
+     "8": 0,
+     "12": 0,
+     "16": 0.1
+    }
+   },
+   "overall": 0.024
+  },
+  "curve": [
+   {
+    "seconds": 33,
+    "sealed": 0.062,
+    "levels": null
+   },
+   {
+    "seconds": 65,
+    "sealed": 0,
+    "levels": null
+   },
+   {
+    "seconds": 96,
+    "sealed": 0.024,
+    "levels": null
+   },
+   {
+    "seconds": 126,
+    "sealed": 0.019,
+    "levels": null
+   },
+   {
+    "seconds": 156,
+    "sealed": 0.019,
+    "levels": null
+   },
+   {
+    "seconds": 184,
+    "sealed": 0,
+    "levels": null
+   },
+   {
+    "seconds": 213,
+    "sealed": 0.057,
+    "levels": null
+   },
+   {
+    "seconds": 241,
+    "sealed": 0.024,
+    "levels": null
+   }
+  ],
+  "chunks": 80
+ },
+ "verdict": {
+  "goldilocksBeatsUniform": true,
+  "sealedScoreRises": true
+ },
+ "note": "Exact-match accuracy on the sealed test (10 tasks per family and length, fixed seed). Context window 32 characters; questions longer than that cannot be fully seen."
+}
