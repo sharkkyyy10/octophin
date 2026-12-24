@@ -82,3 +82,16 @@ test('normalising is idempotent: a valid genome comes back unchanged', () => {
     assert.deepEqual(normalise(g), g);
   }
 });
+
+test('greedy decoding reads the prompt, stops at the stop token and is deterministic', async () => {
+  const { decodeGreedy } = await import('../brain/vm.js');
+  const s = createGenomeBrain(seedGenome(16), 4);
+  const tr = new GenomeTrainer(s, { lr: 5e-3 });
+  const t = encode('ab=ba\n'.repeat(60));
+  const r = rng(2);
+  for (let i = 0; i < 150; i++) tr.step(t, Array.from({ length: 8 }, () => 6 * Math.floor(r() * 50)), 6);
+  const out = decodeGreedy(s, encode('\nab='), 8, 0);
+  assert.deepEqual(out, decodeGreedy(s, encode('\nab='), 8, 0));
+  assert.ok(out.length <= 8);
+  assert.equal(String.fromCharCode(...out.map((c) => c + 31)), 'ba', 'a memorised answer should come back');
+});

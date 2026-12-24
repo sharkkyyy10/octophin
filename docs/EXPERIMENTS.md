@@ -128,6 +128,16 @@ Goldilocks 12.4%, uniform 2.4%; the Goldilocks sealed score rose from 4.8% to 13
 training while its levels climbed (count to 6, sort to 3). All solved tasks are short; longer
 lengths are 0% for both, the target for loops and memory in the genome.
 
+## 2026-12-24: length generalisation (quick run)
+
+Genomes evolved on self-play tasks at short lengths (fitness: exact answers on validation tasks
+of practised lengths), then the best genome and the hand-written brain (32-character window)
+trained 180 s each and scored on a sealed test reaching beyond practice. Hand-written brain:
+55% at practised lengths, 0% longer. Genome (4 characters of direct context): 2.5% practised,
+0% longer. The winning genome evolved to use the fast memory to carry the question, but weakly;
+neither model generalises to longer lengths yet. Next: the full run, and genomes with a larger
+direct context so memory and loops are not starting from a blind spot.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

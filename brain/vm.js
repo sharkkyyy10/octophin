@@ -214,6 +214,24 @@ export function scoreAt(brain, tokens, positions, ctx = 8) {
   return loss / Math.max(1, positions.length) / Math.LN2;
 }
 
+// Read a prompt character by character (the fast memory keeps writing all the way), then emit
+// the most likely character until `stop` or maxLen. Memory carries across the whole question, so
+// a genome can answer questions longer than its K-character direct context.
+export function decodeGreedy(brain, promptTokens, maxLen = 32, stop = 0) {
+  const L = layout(brain.genome), sched = schedule(brain.genome.prog), { D } = brain.genome;
+  const M = new Float32Array(D * D), toks = Array.from(promptTokens), out = [];
+  for (let p = 1; p < toks.length; p++) forward(brain, L, toks, p, M, sched);
+  for (let i = 0; i < maxLen; i++) {
+    const { p } = forward(brain, L, toks, toks.length, M, sched);
+    let best = 0;
+    for (let v = 1; v < V; v++) if (p[v] > p[best]) best = v;
+    if (best === stop) break;
+    toks.push(best);
+    out.push(best);
+  }
+  return out;
+}
+
 // A plain starting genome: two context characters mixed, one hidden layer, an output.
 export function seedGenome(D = 32) {
   const { MATVEC, ADD, TANH } = OPS;
