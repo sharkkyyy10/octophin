@@ -114,6 +114,9 @@ crossover; 60 candidates, each trained from scratch for 4 s and judged on a vali
 training blocks (no exam steers evolution). Head-to-head on exam B, 90 s each from scratch:
 best genome 2.650 bits per character (10,464 parameters, 8 instructions, no loops or memory)
 against the hand-written brain 2.707 (104,259 parameters). 14 archive cells were filled.
+Correction (audit, 2026-12-24): "90 s each" is training time only; the genome's 240 s of search
+is not counted, and learning rate, batch, training split and scoring window differ between the
+two, so this is not a matched comparison.
 
 Honest reading: a small evolved network learns faster than the larger designed one at this
 tiny budget; self-invented loops and fast memory have not won yet. Next: the full run (400
@@ -124,9 +127,12 @@ several budgets.
 
 Goldilocks curriculum against uniform random difficulty, 240 s each with the same brain and
 probes counted as compute, scored on a sealed test (10 tasks per family and length, fixed seed):
-Goldilocks 12.4%, uniform 2.4%; the Goldilocks sealed score rose from 4.8% to 13.8% during
-training while its levels climbed (count to 6, sort to 3). All solved tasks are short; longer
-lengths are 0% for both, the target for loops and memory in the genome.
+Goldilocks 12.4%, uniform 2.4%; the Goldilocks sealed score went from 4.8% to a peak of 13.8%
+and ended at 12.4%, while its levels climbed (count to 6, sort to 3). Correction (audit): the
+26 solved tasks include counting at 4 characters (2 of 10) and 8 (1 of 10); every other family
+is 0% beyond its shortest length. The sealed checkpoints also ran inside the time budget (fixed
+since: they no longer count as practice time), and the top levels of counting exceed the
+32-character window.
 
 ## 2026-12-24: length generalisation (quick run)
 
@@ -144,13 +150,38 @@ direct context so memory and loops are not starting from a blind spot.
 3.638 bits per character, 180 s each): gradient descent reached 3.109 on exam B; evolution
 strategies with antithetic seeded nudges reached 3.629 from 2,717 reports. Each report is 12
 bytes (a seed and two scores) against 33,984 for a quantised arm change, 2,832 times less
-bandwidth, but at this scale gradients learn about 60 times more in the same time. Seeds pay
-off only with a very large swarm; the creature keeps gradients.
+bandwidth, but at this scale gradients learn about 60 times more in the same time.
+Correction (audit): this comparison was confounded. The evolution-strategies update ranked the
+score differences (which throws away their sign), its step size did not depend on sigma, and it
+used a batch of 256 against 32 with plain steps against Adam. The update is fixed (all 2N scores
+are ranked together, step lr/(N sigma)) and the run needs repeating before any ratio is quoted.
 
 **Length generalisation with an 8-character genome view** (one changed idea): the genome scored
 0% at every length (hand-written brain 46% at practised lengths), and evolution drifted to a
-4-instruction program. With 6 s of training per candidate, small programs win before larger ones
-can show anything: the bottleneck is training time per candidate, not the view width.
+4-instruction program. One possible reason is that 6 s of training per candidate favours small
+programs, but one run cannot show that: the unchanged hand-written baseline itself moved from
+55% to 46% between runs, so run-to-run noise is large.
+
+## 2026-12-24: weight inheritance, the 100% push, and one mind for many worlds
+
+**Weight inheritance** (`experiments/genome-reason.mjs --inherit`, children start from their
+parent's weights for every block they share): best validation accuracy 16.7%, sealed test 3.7%
+at practised lengths and 0% longer; hand-written brain 47.5% and 0%. Inheritance did not change
+the picture.
+
+**The 100% push** (`experiments/push100.mjs`, 471,684 parameters, 25 minutes on self-play tasks at
+practised lengths, sealed test with a fixed seed): 59.6% exact answers at practised lengths
+(counting 70-100%, reversal 28-100%, sorting 4-78%, addition 0-36%) and 0.8% at longer lengths.
+Accuracy fell steadily with length in every family. 100% was not reached; longer lengths remain
+the wall.
+
+**Generalist against specialists** (`experiments/generalist.mjs`, 240 s each on Alice and the
+self-play tasks): text-only specialist exam B 5.371, generalist (half text, half tasks) 3.941,
+task specialist 15.18; tasks 46% specialist against 14.7% generalist. The language "transfer" in
+`results/generalist.json` is not transfer. A check with the same learning rate showed the
+text-only specialist reaching 3.49 on exam B at 90 s with a training score of 1.98, then getting
+worse: it memorises the training text, and mixing in tasks slows that down. Read as
+regularisation, not as learning from the tasks.
 
 ## Next ideas
 

@@ -25,7 +25,7 @@ export function answer(brain, q, maxLen = 32) {
     const buf = Uint8Array.from(ctx.slice(-n).concat([0]));
     const p = B.forwardInto(brain, L, buf, n, S);
     let best = 0;
-    for (let v = 1; v < cfg.V; v++) if (p[v] > p[best]) best = v;
+    for (let v = 1; v < brain.cfg.V; v++) if (p[v] > p[best]) best = v;
     if (best === 0) break; // newline
     out += B.decode([best]);
     ctx.push(best);
@@ -77,8 +77,9 @@ function run(goldilocks) {
     : () => { const f = FAMILIES[Math.floor(rand() * FAMILIES.length)]; return makeTask(f, 1 + Math.floor(rand() * MAX_LEVEL[f]), rand); };
   const curve = [];
   const t0 = Date.now();
-  let chunks = 0;
-  while ((Date.now() - t0) / 1000 < P.seconds) {
+  let chunks = 0, paused = 0; // time spent on the sealed checkpoints does not count as practice
+  const elapsed = () => (Date.now() - t0 - paused) / 1000;
+  while (elapsed() < P.seconds) {
     practise(tr, next, rand);
     chunks++;
     if (goldilocks) for (const f of FAMILIES) for (let k = 0; k < P.probe / FAMILIES.length; k++) {
@@ -86,8 +87,10 @@ function run(goldilocks) {
       ctl.record(f, level, answer(brain, t.q) === t.a);
     }
     if (chunks % 10 === 0) {
+      const tp = Date.now();
       const s = sealedScore(brain);
-      curve.push({ seconds: Math.round((Date.now() - t0) / 1000), sealed: s.overall, levels: goldilocks ? Object.fromEntries(FAMILIES.map((f) => [f, ctl.level(f)])) : null });
+      paused += Date.now() - tp;
+      curve.push({ seconds: Math.round(elapsed()), sealed: s.overall, levels: goldilocks ? Object.fromEntries(FAMILIES.map((f) => [f, ctl.level(f)])) : null });
       console.log(`[${goldilocks ? 'goldilocks' : 'uniform'}] ${curve.at(-1).seconds}s: sealed ${s.overall}${goldilocks ? ` levels ${JSON.stringify(curve.at(-1).levels)}` : ''}`);
     }
   }
@@ -98,7 +101,7 @@ if (process.argv[1] && process.argv[1].endsWith('selfplay.mjs')) {
   const t0 = Date.now();
   const gold = run(true);
   const uni = run(false);
-  const rises = gold.curve.length >= 2 && gold.curve.at(-1).sealed > gold.curve[0].sealed;
+  const rises = gold.curve.length >= 1 && gold.final.overall > gold.curve[0].sealed;
   const result = {
     name: 'Self-play (Goldilocks curriculum)', run: quick ? 'quick' : 'full', date: new Date().toISOString(), commit: commit(),
     settings: P, sealedTest: SEALED, seconds: Math.round((Date.now() - t0) / 1000),

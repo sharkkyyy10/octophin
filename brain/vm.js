@@ -14,7 +14,7 @@
 //   3 MUL      r[dst] = r[a] * r[b]                 4 TANH     r[dst] = tanh(r[a])
 //   5 SIGMOID  r[dst] = sigmoid(r[a])               6 COPY     r[dst] = r[a]
 //   7 LOOP     repeat the next a instructions b times (nested loops allowed, gas-limited)
-//   8 FASTREAD r[dst] = M r[a]                      9 FASTWRITE M = 0.9 M + 0.1 r[b] r[a]^T
+//   8 FASTREAD r[dst] = M r[a]                      9 FASTWRITE M = 0.9 M + 0.1 tanh(r[b]) tanh(r[a])^T
 // M is a D x D fast-weight memory that the genome rewrites while it reads a text: learning
 // inside thinking. Gradients flow through reads; the memory itself is treated as given (the
 // dependence of earlier writes on the weights is not differentiated: truncated, like fast-weight
@@ -27,10 +27,13 @@ export const GAS = 4000;
 export const MAX_PROG = 64;
 
 export function normalise(g) {
+  g = g && typeof g === 'object' ? g : {};
   const D = Math.max(4, Math.min(128, g.D | 0)), K = Math.max(1, Math.min(8, g.K | 0)), S = Math.max(K + 1, Math.min(16, g.S | 0));
   const blocks = Math.max(1, Math.min(32, g.blocks | 0));
-  const prog = (g.prog || []).slice(0, MAX_PROG).map((ins) => {
-    const [op, dst, a, b, w] = ins.map((x) => Math.abs(x | 0));
+  const raw = Array.isArray(g.prog) ? g.prog : [];
+  const prog = raw.filter((ins) => Array.isArray(ins)).slice(0, MAX_PROG).map((ins) => {
+    // missing or junk fields become 0, so every instruction has five integers
+    const [op, dst, a, b, w] = [0, 1, 2, 3, 4].map((i) => Math.abs(Number(ins[i]) | 0));
     // idempotent: an already valid genome comes back unchanged
     const m = S - K;
     return [1 + ((op - 1) % 9 + 9) % 9, K + ((((dst - K) % m) + m) % m), a % S, b % S, w % blocks];
@@ -53,17 +56,38 @@ export function createGenomeBrain(genome, seed = 1) {
   return { genome: g, params: P };
 }
 
-// Expand loops into a flat list of instruction indices, within the gas limit.
-export function schedule(prog, gas = GAS) {
+// A child genome starting from its parent's trained weights (weight inheritance): embeddings,
+// output layer and every weight block the two share are copied; new blocks keep their fresh
+// initialisation. Learning then accumulates down a lineage instead of restarting per candidate.
+export function inheritParams(childGenome, parentBrain, seed = 1) {
+  const child = createGenomeBrain(childGenome, seed), pg = parentBrain.genome, cg = child.genome;
+  if (pg.D !== cg.D) return child;
+  const Lp = layout(pg), Lc = layout(cg), P = child.params, Q = parentBrain.params, D = cg.D;
+  P.set(Q.subarray(Lp.E, Lp.Wb), Lc.E);
+  const shared = Math.min(pg.blocks, cg.blocks);
+  P.set(Q.subarray(Lp.Wb, Lp.Wb + shared * D * D), Lc.Wb);
+  P.set(Q.subarray(Lp.Bb, Lp.Bb + shared * D), Lc.Bb);
+  P.set(Q.subarray(Lp.Wout, Lp.size), Lc.Wout);
+  return child;
+}
+
+// Expand loops into a flat list of instruction indices, within the gas limit. Every step costs
+// gas, loop headers and empty bodies included (so nested empty loops cannot run unbounded), and
+// the D x D instructions cost in proportion to their size (so wide genomes cannot hog memory).
+export function schedule(prog, gas = GAS, D = 32) {
   const out = [];
+  let spent = 0;
+  const heavy = Math.max(1, Math.ceil((D * D) / 1024));
+  const cost = (op) => (op === OPS.MATVEC || op === OPS.FASTREAD || op === OPS.FASTWRITE ? heavy : 1);
   const run = (start, end) => {
-    for (let i = start; i < end && out.length < gas; i++) {
+    for (let i = start; i < end && spent < gas; i++) {
       const ins = prog[i];
+      spent++; // every instruction visit costs, loops included
       if (ins[0] === OPS.LOOP) {
-        const body = Math.min(ins[2], end - i - 1), reps = 1 + (ins[3] % 4);
-        for (let k = 0; k < reps && out.length < gas; k++) run(i + 1, i + 1 + body);
+        const body = Math.max(0, Math.min(ins[2] | 0, end - i - 1)), reps = 1 + (Math.abs(ins[3] | 0) % 4);
+        for (let k = 0; k < reps && spent < gas; k++) { spent++; run(i + 1, i + 1 + body); }
         i += body;
-      } else out.push(i);
+      } else { spent += cost(ins[0]) - 1; out.push(i); }
     }
   };
   run(0, prog.length);
@@ -77,7 +101,8 @@ function forward(brain, L, tokens, pos, M, sched) {
   const slot = new Array(S).fill(-1);
   const zero = () => new Float32Array(D);
   for (let k = 0; k < K; k++) {
-    const t = pos - 1 - k >= 0 ? tokens[pos - 1 - k] : 1;
+    const raw = pos - 1 - k >= 0 ? tokens[pos - 1 - k] : 1;
+    const t = Number.isInteger(raw) && raw >= 0 && raw < V ? raw : 1; // out-of-range tokens read as a space
     nodes.push({ v: Float32Array.from(P.subarray(L.E + t * D, L.E + (t + 1) * D)), op: 0, tok: t });
     slot[k] = nodes.length - 1;
   }
@@ -152,7 +177,7 @@ export class GenomeTrainer {
   constructor(brain, { lr = 2e-3, clip = 1 } = {}) {
     this.brain = brain; this.lr = lr; this.clip = clip;
     this.L = layout(brain.genome);
-    this.sched = schedule(brain.genome.prog);
+    this.sched = schedule(brain.genome.prog, GAS, brain.genome.D);
     const n = brain.params.length;
     this.G = new Float32Array(n); this.m = new Float32Array(n); this.v = new Float32Array(n); this.t = 0;
   }
@@ -160,7 +185,10 @@ export class GenomeTrainer {
     const { D } = this.brain.genome, G = this.G;
     G.fill(0);
     let loss = 0, count = 0;
-    const scale = 1 / (starts.length * win);
+    let total = 0;
+    for (const s0 of starts) total += Math.max(0, Math.min(win, tokens.length - s0));
+    if (total === 0) return 0;
+    const scale = 1 / total; // the actual number of scored positions
     for (const s0 of starts) {
       const M = new Float32Array(D * D);
       for (let k = 0; k < win; k++) {
@@ -173,6 +201,7 @@ export class GenomeTrainer {
     }
     let norm = 0;
     for (let i = 0; i < G.length; i++) norm += G[i] * G[i];
+    if (!Number.isFinite(norm)) return Number.NaN; // never let a NaN gradient poison the weights
     const k = Math.sqrt(norm) > this.clip ? this.clip / Math.sqrt(norm) : 1;
     this.t++;
     const c1 = 1 - 0.9 ** this.t, c2 = 1 - 0.999 ** this.t, P = this.brain.params;
@@ -188,7 +217,7 @@ export class GenomeTrainer {
 
 // Bits per character over windows of consecutive positions (memory reset per window).
 export function evaluateGenome(brain, tokens, starts, win = 8) {
-  const L = layout(brain.genome), sched = schedule(brain.genome.prog), { D } = brain.genome;
+  const L = layout(brain.genome), sched = schedule(brain.genome.prog, GAS, brain.genome.D), { D } = brain.genome;
   let loss = 0, count = 0;
   for (const s0 of starts) {
     const M = new Float32Array(D * D);
@@ -204,7 +233,7 @@ export function evaluateGenome(brain, tokens, starts, win = 8) {
 // scored on; before each one the genome reads the ctx - 1 preceding characters so its fast
 // memory can work (memory reset per position).
 export function scoreAt(brain, tokens, positions, ctx = 8) {
-  const L = layout(brain.genome), sched = schedule(brain.genome.prog), { D } = brain.genome;
+  const L = layout(brain.genome), sched = schedule(brain.genome.prog, GAS, brain.genome.D), { D } = brain.genome;
   let loss = 0;
   for (const p of positions) {
     const M = new Float32Array(D * D);
@@ -218,7 +247,7 @@ export function scoreAt(brain, tokens, positions, ctx = 8) {
 // the most likely character until `stop` or maxLen. Memory carries across the whole question, so
 // a genome can answer questions longer than its K-character direct context.
 export function decodeGreedy(brain, promptTokens, maxLen = 32, stop = 0) {
-  const L = layout(brain.genome), sched = schedule(brain.genome.prog), { D } = brain.genome;
+  const L = layout(brain.genome), sched = schedule(brain.genome.prog, GAS, brain.genome.D), { D } = brain.genome;
   const M = new Float32Array(D * D), toks = Array.from(promptTokens), out = [];
   for (let p = 1; p < toks.length; p++) forward(brain, L, toks, p, M, sched);
   for (let i = 0; i < maxLen; i++) {
@@ -232,7 +261,7 @@ export function decodeGreedy(brain, promptTokens, maxLen = 32, stop = 0) {
   return out;
 }
 
-// A plain starting genome: two context characters mixed, one hidden layer, an output.
+// A plain starting genome: three context characters mixed, one hidden layer, an output.
 export function seedGenome(D = 32) {
   const { MATVEC, ADD, TANH } = OPS;
   return normalise({ D, K: 4, S: 8, blocks: 4, prog: [[MATVEC, 4, 0, 0, 0], [MATVEC, 5, 1, 0, 1], [ADD, 4, 4, 5, 0], [MATVEC, 5, 2, 0, 2], [ADD, 4, 4, 5, 0], [TANH, 6, 4, 0, 0], [MATVEC, 7, 6, 0, 3]] });

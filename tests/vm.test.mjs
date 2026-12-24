@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rng } from '../brain/brain.js';
-import { OPS, GAS, MAX_PROG, normalise, layout, schedule, createGenomeBrain, GenomeTrainer, evaluateGenome, seedGenome, encode } from '../brain/vm.js';
+import { OPS, GAS, MAX_PROG, normalise, layout, schedule, createGenomeBrain, GenomeTrainer, evaluateGenome, scoreAt, seedGenome, encode } from '../brain/vm.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const text = encode('Alice was beginning to get very tired of sitting by her sister on the bank. '.repeat(40));
@@ -47,7 +47,9 @@ test('the glass: any junk becomes a bounded genome, and every run is gas-limited
     assert.ok(op >= 1 && op <= 9 && dst >= junk.K && dst < junk.S && a < junk.S && b < junk.S && w < junk.blocks);
   }
   const runaway = Array.from({ length: 64 }, (_, i) => (i % 2 ? [OPS.ADD, 1, 1, 1, 0] : [OPS.LOOP, 0, 63, 3, 0]));
-  assert.equal(schedule(runaway).length, GAS);
+  // loop headers cost gas too, so the run is cut off by gas with fewer than GAS emitted steps
+  const cut = schedule(runaway).length;
+  assert.ok(cut <= GAS && cut > GAS / 4, `runaway program cut at ${cut}`);
   const b = createGenomeBrain(junk, 1);
   assert.equal(b.params.length, layout(junk).size);
   assert.ok(Number.isFinite(evaluateGenome(b, text, [5])));
@@ -94,4 +96,47 @@ test('greedy decoding reads the prompt, stops at the stop token and is determini
   assert.deepEqual(out, decodeGreedy(s, encode('\nab='), 8, 0));
   assert.ok(out.length <= 8);
   assert.equal(String.fromCharCode(...out.map((c) => c + 31)), 'ba', 'a memorised answer should come back');
+});
+
+test('weight inheritance copies everything the child shares with its parent', async () => {
+  const { inheritParams } = await import('../brain/vm.js');
+  const parent = createGenomeBrain(seedGenome(8), 3);
+  const same = inheritParams(parent.genome, parent, 9);
+  assert.deepEqual(same.params, parent.params, 'an unchanged genome inherits every weight');
+  const bigger = normalise({ ...parent.genome, blocks: parent.genome.blocks + 2 });
+  const child = inheritParams(bigger, parent, 9);
+  const Lp = layout(parent.genome), Lc = layout(child.genome), D = 8;
+  assert.deepEqual(child.params.subarray(Lc.E, Lc.Wb), parent.params.subarray(Lp.E, Lp.Wb));
+  assert.deepEqual(child.params.subarray(Lc.Wb, Lc.Wb + parent.genome.blocks * D * D), parent.params.subarray(Lp.Wb, Lp.Bb));
+  assert.deepEqual(child.params.subarray(Lc.Wout, Lc.size), parent.params.subarray(Lp.Wout, Lp.size));
+  const fresh = child.params.subarray(Lc.Wb + parent.genome.blocks * D * D, Lc.Bb);
+  assert.ok(fresh.some((v) => v !== 0), 'new blocks keep their fresh initialisation');
+  assert.equal(inheritParams(normalise({ ...parent.genome, D: 16 }), parent, 1).genome.D, 16, 'a different width starts fresh');
+});
+
+test('nested empty loops cannot run past the gas limit', async () => {
+  const { schedule, GAS, OPS } = await import('../brain/vm.js');
+  // 15 nested loops, each with 4 repetitions and a body that is just the next loop
+  const prog = [];
+  for (let i = 0; i < 15; i++) prog.push([OPS.LOOP, 0, 15 - i, 3, 0]);
+  const t0 = Date.now();
+  const out = schedule(prog, GAS, 32);
+  assert.ok(Date.now() - t0 < 1000, 'the schedule must stop quickly');
+  assert.ok(out.length <= GAS);
+});
+
+test('heavy instructions cost more gas when the width grows', async () => {
+  const { schedule, OPS } = await import('../brain/vm.js');
+  const prog = [[OPS.LOOP, 0, 1, 3, 0], [OPS.FASTREAD, 1, 1, 0, 0]];
+  const narrow = schedule(Array.from({ length: 16 }, () => prog).flat(), 4000, 32).length;
+  const wide = schedule(Array.from({ length: 16 }, () => prog).flat(), 4000, 128).length;
+  assert.ok(wide <= narrow, 'a wider genome gets no more heavy steps than a narrow one');
+});
+
+test('junk instructions and junk tokens are made safe', async () => {
+  const g = normalise({ D: 8, K: 2, S: 4, blocks: 1, prog: [[1], 'x', null, [2, 1, 1, 1, 1, 9]] });
+  for (const ins of g.prog) { assert.equal(ins.length, 5); assert.ok(ins.every(Number.isInteger)); }
+  const b = createGenomeBrain(g, 1);
+  const s = scoreAt(b, Uint8Array.from([500, 2, 3, 4, 200, 1]), [2], 3);
+  assert.ok(Number.isFinite(s), 'out-of-range tokens must not produce NaN');
 });

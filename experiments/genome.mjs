@@ -41,7 +41,7 @@ const archive = new Archive();
 const t0 = Date.now();
 for (let c = 0; c < P.candidates; c++) {
   let g;
-  if (c === 0) g = seedGenome(P.D);
+  if (c === 0 || archive.elites().length === 0) g = seedGenome(P.D);
   else {
     const p1 = archive.sample(rand), p2 = archive.sample(rand);
     g = p2 && rand() < 0.3 ? crossover(p1.genome, p2.genome, rand) : mutate(p1.genome, rand);
@@ -49,7 +49,7 @@ for (let c = 0; c < P.candidates; c++) {
   const { brain, steps } = trainGenome(g, P.candidateSeconds, c + 1);
   const fit = round(evaluateGenome(brain, st.tokens, valStarts, 8));
   if (Number.isFinite(fit)) archive.offer(g, fit, { steps, ops: g.prog.length, depth: schedule(g.prog).length });
-  if ((c + 1) % 10 === 0) console.log(`candidate ${c + 1}: best validation ${archive.best().fitness} bits/char across ${archive.elites().length} cells`);
+  if ((c + 1) % 10 === 0 && archive.best()) console.log(`candidate ${c + 1}: best validation ${archive.best().fitness} bits/char across ${archive.elites().length} cells`);
 }
 
 const best = archive.best();

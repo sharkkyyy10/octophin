@@ -1,0 +1,112 @@
+{
+ "name": "The 100% push (self-play tasks at practised lengths)",
+ "date": "2026-12-24T13:55:03.325Z",
+ "commit": "ae4f577",
+ "settings": {
+  "minutes": 25,
+  "H": 192,
+  "A": 4,
+  "n": 32,
+  "batch": 32,
+  "lr": 0.002,
+  "every": 3
+ },
+ "params": 471684,
+ "steps": 15814,
+ "practisedUpTo": {
+  "count": 8,
+  "sort": 6,
+  "reverse": 6,
+  "add": 3
+ },
+ "curve": [
+  {
+   "minutes": 3,
+   "steps": 2068,
+   "practised": 0.18
+  },
+  {
+   "minutes": 6,
+   "steps": 3400,
+   "practised": 0.247
+  },
+  {
+   "minutes": 9,
+   "steps": 5120,
+   "practised": 0.353
+  },
+  {
+   "minutes": 12,
+   "steps": 7287,
+   "practised": 0.443
+  },
+  {
+   "minutes": 15,
+   "steps": 8748,
+   "practised": 0.443
+  },
+  {
+   "minutes": 18,
+   "steps": 10964,
+   "practised": 0.527
+  },
+  {
+   "minutes": 21,
+   "steps": 13528,
+   "practised": 0.527
+  },
+  {
+   "minutes": 24,
+   "steps": 15423,
+   "practised": 0.583
+  }
+ ],
+ "practised": {
+  "overall": 0.596,
+  "byTask": {
+   "count": {
+    "2": 1,
+    "4": 1,
+    "6": 0.84,
+    "8": 0.7
+   },
+   "sort": {
+    "2": 0.78,
+    "3": 0.72,
+    "4": 0.42,
+    "6": 0.04
+   },
+   "reverse": {
+    "2": 1,
+    "3": 0.96,
+    "4": 0.78,
+    "6": 0.28
+   },
+   "add": {
+    "1": 0.36,
+    "2": 0.06,
+    "3": 0
+   }
+  }
+ },
+ "longer": {
+  "overall": 0.008,
+  "byTask": {
+   "count": {
+    "12": 0.05,
+    "16": 0
+   },
+   "sort": {
+    "9": 0
+   },
+   "reverse": {
+    "9": 0
+   },
+   "add": {
+    "4": 0,
+    "5": 0
+   }
+  }
+ },
+ "note": "Exact-match accuracy on the sealed test (fixed seed): 50 tasks per family and length at practised lengths, 20 at longer lengths."
+}

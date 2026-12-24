@@ -46,8 +46,8 @@ let reports = 0, iterations = 0;
   const t0 = Date.now();
   let seedCounter = 1;
   while ((Date.now() - t0) / 1000 < P.seconds) {
-    const [, ps] = s(P.batch);
-    const loss = () => B.evaluate(es, st.tokens, ps);
+    const [tk, ps] = s(P.batch);
+    const loss = () => B.evaluate(es, tk, ps);
     base.set(arm);
     const results = [];
     for (let k = 0; k < P.pop && (Date.now() - t0) / 1000 < P.seconds; k++) {
@@ -62,14 +62,14 @@ let reports = 0, iterations = 0;
     }
     arm.set(base);
     if (results.length < 2) break;
-    // rank-shape the score differences, then rebuild the update from the seeds alone
-    const diffs = results.map((x) => x.minus - x.plus);
-    const order = diffs.map((d, i) => [d, i]).sort((x, y) => x[0] - y[0]);
-    const shaped = new Array(diffs.length);
-    order.forEach(([, i], r) => { shaped[i] = r / (diffs.length - 1) - 0.5; });
+    // rank all 2N scores together (centred ranks, lower loss = higher utility), then rebuild the
+    // update from the seeds alone: grad = sum_i (u(plus_i) - u(minus_i)) eps_i / (N sigma)
+    const all = results.flatMap((x, i) => [[x.plus, i, 1], [x.minus, i, -1]]).sort((p, q) => q[0] - p[0]);
+    const util = results.map(() => 0);
+    all.forEach(([, i, sign], r) => { util[i] += sign * (r / (all.length - 1) - 0.5); });
     grad.fill(0);
-    results.forEach((x, i) => { noise(x.seed, eps); for (let j = 0; j < n; j++) grad[j] += shaped[i] * eps[j]; });
-    for (let j = 0; j < n; j++) arm[j] += (P.lr / (results.length * P.sigma)) * grad[j] * P.sigma;
+    results.forEach((x, i) => { noise(x.seed, eps); for (let j = 0; j < n; j++) grad[j] += util[i] * eps[j]; });
+    for (let j = 0; j < n; j++) arm[j] += (P.lr / (results.length * P.sigma)) * grad[j];
     iterations++;
   }
 }

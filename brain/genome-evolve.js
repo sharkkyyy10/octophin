@@ -10,7 +10,8 @@ export const MUTATIONS = [
     const idx = Math.floor(rand() * prog.length);
     const ins = [...prog[idx]];
     const field = Math.floor(rand() * 5);
-    const val = Math.floor(rand() * 16);
+    // draw each field from its own range, so every op and every weight block is equally likely
+    const val = field === 0 ? 1 + Math.floor(rand() * 9) : field === 4 ? Math.floor(rand() * Math.max(blocks, 16)) : Math.floor(rand() * 16);
     ins[field] = val;
     const newProg = [...prog.slice(0, idx), ins, ...prog.slice(idx + 1)];
     return normalise({ ...g, prog: newProg });
@@ -36,8 +37,8 @@ export const MUTATIONS = [
     if (prog.length >= MAX_PROG) return normalise(g);
     const idx = Math.floor(rand() * prog.length);
     const len = 1 + Math.floor(rand() * 3);
-    const end = idx + len;
-    if (end + len > MAX_PROG) return normalise(g);
+    const end = Math.min(idx + len, prog.length);
+    if (prog.length + (end - idx) > MAX_PROG) return normalise(g);
     const dup = prog.slice(idx, end).map((x) => [...x]);
     const newProg = [...prog.slice(0, end), ...dup, ...prog.slice(end)]; // the run, then its copy
     return normalise({ ...g, prog: newProg });
@@ -54,6 +55,7 @@ export const MUTATIONS = [
   },
   (g, rand) => {
     const { prog, blocks, D, K, S } = normalise(g);
+    if (blocks >= 32) return normalise(g); // at the block cap a new block cannot exist
     const newBlocks = blocks + 1;
     let newProg = prog.map((x) => [...x]);
     let hasMatvec = false;
@@ -64,6 +66,7 @@ export const MUTATIONS = [
       }
     }
     if (!hasMatvec) {
+      if (newProg.length >= MAX_PROG) return normalise(g); // no room to insert without losing the last instruction
       const newIns = [OPS.MATVEC, K, K, 0, blocks];
       const idx = Math.floor(rand() * (newProg.length + 1));
       newProg = [...newProg.slice(0, idx), newIns, ...newProg.slice(idx)];
@@ -132,6 +135,7 @@ export class Archive {
   }
 
   offer(genome, fitness, extra = {}) {
+    if (!Number.isFinite(fitness)) return false; // a NaN would lock the cell forever
     const key = cellOf(genome);
     const entry = this.cells.get(key);
     if (entry === undefined) {
