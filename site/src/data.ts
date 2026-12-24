@@ -27,7 +27,15 @@ export interface Fitness {
   perStage: number[];
 }
 
-export type EventKind = "evolved" | "grew" | "stillborn" | "sleep" | "new-stage" | "paused" | "resumed";
+export type EventKind =
+  | "evolved"
+  | "grew"
+  | "stillborn"
+  | "sleep"
+  | "new-stage"
+  | "paused"
+  | "resumed"
+  | "genome";
 
 export interface LineageEvent {
   gen: number;
@@ -44,6 +52,7 @@ export interface LineageEvent {
   reason: string | null;
   sample: string | null;
   merge: string | null;
+  genomeExamB: number | null;
 }
 
 export interface Gate {
@@ -109,7 +118,16 @@ function parseFitness(v: unknown): Fitness | null {
   return { mean, perStage };
 }
 
-const KINDS: EventKind[] = ["evolved", "grew", "stillborn", "sleep", "new-stage", "paused", "resumed"];
+const KINDS: EventKind[] = [
+  "evolved",
+  "grew",
+  "stillborn",
+  "sleep",
+  "new-stage",
+  "paused",
+  "resumed",
+  "genome",
+];
 
 function mergeSummary(v: unknown): string | null {
   if (!isObj(v)) return null;
@@ -149,6 +167,7 @@ export function parseLineage(raw: unknown): LineageEvent[] {
       reason: str(e.reason, 60),
       sample: str(e.sample, 400),
       merge: mergeSummary(e.browserMerge),
+      genomeExamB: kind === "genome" ? num(e.examB) : null,
     });
   }
   return out;

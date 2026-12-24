@@ -38,6 +38,11 @@ jobs:
         env:
           EXAM_SEED: ${{ secrets.EXAM_SEED }}
         run: node ci/sleep.mjs --seconds 1500
+      - name: Evolve the genome species
+        if: steps.born.outputs.yes == 'true'
+        env:
+          EXAM_SEED: ${{ secrets.EXAM_SEED }}
+        run: node ci/genome-cycle.mjs --seconds 600
       - name: Publish the night
         if: steps.born.outputs.yes == 'true'
         env:

@@ -22,6 +22,8 @@ const lineage = loadLineage();
 const last = [...lineage.events].reverse().find((e) => e.fitness);
 
 fs.copyFileSync(CREATURE_FILE, path.join(out, 'creature.bin'));
+const archiveFile = path.join(WORK, 'genome-archive.json');
+if (fs.existsSync(archiveFile)) fs.copyFileSync(archiveFile, path.join(out, 'genome-archive.json'));
 if (fs.existsSync(LINEAGE_FILE)) fs.copyFileSync(LINEAGE_FILE, path.join(out, 'lineage.json'));
 else fs.writeFileSync(path.join(out, 'lineage.json'), JSON.stringify({ events: [] }));
 const feedOpen = !st.warmup;

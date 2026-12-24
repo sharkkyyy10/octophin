@@ -9,6 +9,7 @@ node ci/package-release.mjs --out release
 assets=(release/creature.bin release/lineage.json release/status.json)
 # GitHub refuses empty assets; lesson.txt is empty while feeding is closed (warm-up, pause).
 if [[ -s release/lesson.txt ]]; then assets+=(release/lesson.txt); fi
+if [[ -s release/genome-archive.json ]]; then assets+=(release/genome-archive.json); fi
 if [[ -f "$W/republish" ]]; then
   tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
   gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"

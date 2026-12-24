@@ -51,6 +51,13 @@ export function describe(e: LineageEvent): LineageRow {
         detail: `after ${e.reason ?? "?"}`,
         sample: null,
       };
+    case "genome":
+      return {
+        kind: e.event,
+        title: `Night after generation ${e.gen}: the genome species evolved`,
+        detail: `${lesson} · best evolved architecture exam B ${bpc(e.genomeExamB)} bits/char`,
+        sample: null,
+      };
     case "new-stage":
       return {
         kind: e.event,

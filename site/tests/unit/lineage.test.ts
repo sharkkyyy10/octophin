@@ -17,6 +17,7 @@ const ev = (o: Partial<LineageEvent>): LineageEvent => ({
   reason: null,
   sample: "The sea",
   merge: null,
+  genomeExamB: null,
   ...o,
 });
 
@@ -36,6 +37,7 @@ describe("lineage rows", () => {
     expect(describeEvent(ev({ event: "sleep", outcome: "woke-kept" })).title).toContain("slept (woke-kept)");
     expect(describeEvent(ev({ event: "paused", reason: "exam-B-jump" })).detail).toContain("exam-B-jump");
     expect(describeEvent(ev({ event: "resumed" })).title).toContain("resumed");
+    expect(describeEvent(ev({ event: "genome", genomeExamB: 2.61 })).detail).toContain("2.610 bits/char");
     const stage = describeEvent(ev({ event: "new-stage", stageName: "origin-of-species" }));
     expect(stage.sample).toBeNull();
     expect(stage.detail).toBe("moved on to origin-of-species");
