@@ -7,7 +7,7 @@
 //
 //   node experiments/genome-reason.mjs --quick
 import * as B from '../brain/brain.js';
-import { createGenomeBrain, GenomeTrainer, decodeGreedy, seedGenome, schedule, OPS } from '../brain/vm.js';
+import { createGenomeBrain, GenomeTrainer, decodeGreedy, seedGenome, schedule, normalise, OPS } from '../brain/vm.js';
 import { mutate, crossover, Archive, cellOf } from '../brain/genome-evolve.js';
 import { makeTask, line } from '../world/selfplay.js';
 import { answer } from './selfplay.mjs';
@@ -15,7 +15,8 @@ import { args, commit, round, writeResult } from './lib.mjs';
 
 const a = args();
 const quick = a.quick === 'true';
-const P = { candidates: quick ? 40 : 300, candidateSeconds: quick ? 6 : 20, finalSeconds: quick ? 180 : 1200, D: 32, win: 24 };
+// --k sets how many characters the genome sees directly (the machine allows up to 8)
+const P = { candidates: quick ? 40 : 300, candidateSeconds: quick ? 6 : 20, finalSeconds: quick ? 180 : 1200, D: 32, win: 24, K: Number(a.k || 4) };
 const TRAIN = { count: 8, sort: 6, reverse: 6, add: 3 }; // longest practised length per family
 const SEALED = { count: [4, 8, 12, 16], sort: [3, 6, 9], reverse: [3, 6, 9], add: [2, 3, 4, 5] };
 const FAM = Object.keys(TRAIN);
@@ -54,7 +55,7 @@ const archive = new Archive();
 const t0 = Date.now();
 for (let c = 0; c < P.candidates; c++) {
   let g;
-  if (c === 0) g = seedGenome(P.D);
+  if (c === 0) g = normalise({ ...seedGenome(P.D), K: P.K, S: Math.max(8, P.K + 4) });
   else { const p1 = archive.sample(rand), p2 = archive.sample(rand); g = p2 && rand() < 0.3 ? crossover(p1.genome, p2.genome, rand) : mutate(p1.genome, rand); }
   const acc = accuracy(solveG, trainGenome(g, P.candidateSeconds, c + 1), valTasks);
   archive.offer(g, round(1 - acc, 4), { accuracy: acc });
@@ -101,4 +102,4 @@ const result = {
   genome: genomeScore, hand: { ...handScore, params: hand.params.length },
   verdict: genomeScore.longerLengths > handScore.longerLengths ? 'the evolved genome generalises to longer lengths better than the hand-written brain' : 'no length-generalisation advantage for the evolved genome yet',
 };
-console.log(`wrote ${writeResult('-genome-reason', result)}: genome practised ${genomeScore.practisedLengths} / longer ${genomeScore.longerLengths}; hand practised ${handScore.practisedLengths} / longer ${handScore.longerLengths}`);
+console.log(`wrote ${writeResult(P.K === 4 ? '-genome-reason' : `-genome-reason-k${P.K}`, result)}: genome practised ${genomeScore.practisedLengths} / longer ${genomeScore.longerLengths}; hand practised ${handScore.practisedLengths} / longer ${handScore.longerLengths}`);

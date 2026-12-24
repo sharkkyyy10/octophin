@@ -1,0 +1,29 @@
+{
+ "name": "Seeds instead of weights (evolution strategies vs gradient descent, one arm)",
+ "date": "2026-12-24T12:34:45.366Z",
+ "commit": "bc1179b",
+ "examKey": "secret",
+ "settings": {
+  "seconds": 180,
+  "pop": 32,
+  "sigma": 0.02,
+  "lr": 0.01,
+  "batch": 256,
+  "arm": 0
+ },
+ "lesson": "alice",
+ "parentExamB": 3.6375,
+ "gradient": {
+  "examB": 3.109,
+  "steps": 29353,
+  "bytesPerContribution": 33984
+ },
+ "evolutionStrategies": {
+  "examB": 3.6287,
+  "iterations": 85,
+  "reports": 2717,
+  "bytesPerContribution": 12
+ },
+ "bandwidthRatio": 2832,
+ "verdict": "gradient descent learned more in the same time; evolution strategies cut bandwidth but learn slower at this swarm size"
+}

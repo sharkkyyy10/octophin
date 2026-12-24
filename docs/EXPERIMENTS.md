@@ -138,6 +138,20 @@ trained 180 s each and scored on a sealed test reaching beyond practice. Hand-wr
 neither model generalises to longer lengths yet. Next: the full run, and genomes with a larger
 direct context so memory and loops are not starting from a blind spot.
 
+## 2026-12-24: seeds instead of weights, and a wider genome view
+
+**Evolution strategies against gradient descent** (`experiments/es.mjs`, one arm, same parent at
+3.638 bits per character, 180 s each): gradient descent reached 3.109 on exam B; evolution
+strategies with antithetic seeded nudges reached 3.629 from 2,717 reports. Each report is 12
+bytes (a seed and two scores) against 33,984 for a quantised arm change, 2,832 times less
+bandwidth, but at this scale gradients learn about 60 times more in the same time. Seeds pay
+off only with a very large swarm; the creature keeps gradients.
+
+**Length generalisation with an 8-character genome view** (one changed idea): the genome scored
+0% at every length (hand-written brain 46% at practised lengths), and evolution drifted to a
+4-instruction program. With 6 s of training per candidate, small programs win before larger ones
+can show anything: the bottleneck is training time per candidate, not the view width.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

@@ -1,0 +1,139 @@
+{
+ "name": "Length generalisation (genomes on self-play tasks)",
+ "run": "quick",
+ "date": "2026-12-24T12:35:29.311Z",
+ "commit": "bc1179b",
+ "settings": {
+  "candidates": 40,
+  "candidateSeconds": 6,
+  "finalSeconds": 180,
+  "D": 32,
+  "win": 24,
+  "K": 8
+ },
+ "practisedUpTo": {
+  "count": 8,
+  "sort": 6,
+  "reverse": 6,
+  "add": 3
+ },
+ "sealedTest": {
+  "count": [
+   4,
+   8,
+   12,
+   16
+  ],
+  "sort": [
+   3,
+   6,
+   9
+  ],
+  "reverse": [
+   3,
+   6,
+   9
+  ],
+  "add": [
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "seconds": 8334,
+ "best": {
+  "cell": "1:0:0",
+  "validationAccuracy": 0.033,
+  "program": [
+   [
+    "MATVEC",
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    "TANH",
+    11,
+    2,
+    4,
+    2
+   ],
+   [
+    "MATVEC",
+    11,
+    6,
+    0,
+    3
+   ],
+   [
+    "TANH",
+    11,
+    1,
+    4,
+    1
+   ]
+  ],
+  "depth": 4,
+  "params": 10464
+ },
+ "genome": {
+  "byTask": {
+   "count": {
+    "4": 0,
+    "8": 0,
+    "12": 0,
+    "16": 0
+   },
+   "sort": {
+    "3": 0,
+    "6": 0,
+    "9": 0
+   },
+   "reverse": {
+    "3": 0,
+    "6": 0,
+    "9": 0
+   },
+   "add": {
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+   }
+  },
+  "practisedLengths": 0,
+  "longerLengths": 0
+ },
+ "hand": {
+  "byTask": {
+   "count": {
+    "4": 1,
+    "8": 0.6,
+    "12": 0,
+    "16": 0
+   },
+   "sort": {
+    "3": 0.7,
+    "6": 0.1,
+    "9": 0
+   },
+   "reverse": {
+    "3": 1,
+    "6": 0.3,
+    "9": 0
+   },
+   "add": {
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0
+   }
+  },
+  "practisedLengths": 0.463,
+  "longerLengths": 0,
+  "params": 178755
+ },
+ "verdict": "no length-generalisation advantage for the evolved genome yet"
+}
