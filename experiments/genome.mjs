@@ -56,6 +56,7 @@ for (let c = 0; c < P.candidates; c++) {
 }
 
 const best = archive.best();
+if (!best) throw new Error('no candidate produced a finite validation score');
 console.log(`training the best genome and the hand-written brain for ${P.finalSeconds} s each`);
 const g = trainGenome(best.genome, P.finalSeconds, 99);
 const genomeExamB = round(scoreAt(g.brain, st.tokens, st.examB, 8));

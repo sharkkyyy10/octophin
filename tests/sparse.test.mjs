@@ -33,9 +33,22 @@ test('only the top-k arms are used, and their gate weights sum to one', () => {
     assert.ok(Math.abs(out.weights.reduce((t, w) => t + w, 0) - 1) < 1e-6);
     // the chosen arms are the two with the highest gate scores
     const z = Array.from({ length: cfg.A }, (_, a) => { let s = b.params[L.bg + a]; for (let c = 0; c < L.C; c++) s += b.params[L.Wg + a * L.C + c] * S.x[c]; return s; });
-    const top = z.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]).slice(0, 2).map((x) => x[1]).sort();
-    assert.deepEqual([...out.arms].sort(), top);
+    const top = z.map((v, i) => [v, i]).sort((x, y) => y[0] - x[0]).slice(0, 2).map((x) => x[1]).sort((x, y) => x - y);
+    assert.deepEqual([...out.arms].sort((x, y) => x - y), top);
+    // the weights are the softmax of the chosen scores, and the gate vector carries exactly them
+    const m = Math.max(...out.arms.map((a) => z[a])), e = out.arms.map((a) => Math.exp(z[a] - m)), se = e.reduce((t, v) => t + v, 0);
+    out.arms.forEach((a, i) => { assert.ok(Math.abs(out.weights[i] - e[i] / se) < 1e-5); assert.ok(Math.abs(S.g[a] - out.weights[i]) < 1e-6); });
+    for (let a = 0; a < cfg.A; a++) if (!out.arms.includes(a)) assert.equal(S.g[a], 0);
   }
+});
+
+test('k is clamped to the arms that exist, and ties go to the lower index', () => {
+  const b = gated(6), L = B.layout(cfg), S = B.makeScratch(cfg);
+  assert.equal(forwardSparse(b, L, text, 10, S, 99).arms.length, cfg.A);
+  assert.equal(forwardSparse(b, L, text, 10, S, 0).arms.length, 1);
+  const flat = B.createBrain(cfg, 1);
+  for (let i = L.Wg; i < L.bg + cfg.A; i++) flat.params[i] = 0; // every gate score equal
+  assert.deepEqual(forwardSparse(flat, L, text, 10, S, 2).arms, [0, 1]);
 });
 
 test('gradients are exact (finite differences) and unchosen arms get none', () => {
@@ -67,6 +80,8 @@ test('gradients are exact (finite differences) and unchosen arms get none', () =
     if (chosen.includes(a)) continue;
     const { start, end } = L.arms[a];
     assert.ok(one.G.subarray(start, end).every((v) => v === 0), `arm ${a} was not chosen but got gradient`);
+    assert.equal(one.G[L.bg + a], 0, `gate bias of unchosen arm ${a}`);
+    assert.ok(one.G.subarray(L.Wg + a * L.C, L.Wg + (a + 1) * L.C).every((v) => v === 0), `gate row of unchosen arm ${a}`);
   }
 });
 

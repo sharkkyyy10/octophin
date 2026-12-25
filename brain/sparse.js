@@ -10,14 +10,22 @@ import { forwardInto, layout, makeScratch, Trainer } from './brain.js';
  * @param {number} k - Number of top arms to use
  * @returns {{ p: Float32Array, arms: number[], weights: Float32Array }}
  */
+// Reusable buffers per scratch object, so the hot path allocates nothing.
+function bufs(S, A, V) {
+  if (!S._sparse || S._sparse.A !== A || S._sparse.V !== V) S._sparse = { A, V, order: new Int32Array(A), logits: new Float64Array(V) };
+  return S._sparse;
+}
+
 export function forwardSparse(b, L, tokens, pos, S, k) {
   const { V, n, d, H, A } = b.cfg, C = L.C, P = b.params;
   const { x, z, g, h, o, p } = S;
+  k = Math.max(1, Math.min(A, k | 0)); // k outside 1..A would read arms that do not exist
+  const buf = bufs(S, A, V);
 
   // 1. Compute context x (same as forwardInto)
   for (let i = 0; i < n; i++) {
     const t = tokens[pos - n + i], src = L.E + t * d, dst = i * d;
-    for (let k = 0; k < d; k++) x[dst + k] = P[src + k];
+    for (let q = 0; q < d; q++) x[dst + q] = P[src + q];
   }
 
   // 2. Compute gate scores z[a] = bg[a] + Wg[a] . x
@@ -29,9 +37,15 @@ export function forwardSparse(b, L, tokens, pos, S, k) {
   }
 
   // 3. Select top-k arms (ties: lower index first)
-  const zArr = Array.from({ length: A }, (_, a) => [z[a], a]);
-  zArr.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  const topK = zArr.slice(0, k).map(t => t[1]);
+  // partial selection: k passes over the arms, highest score first, lower index on ties
+  const order = buf.order;
+  for (let a = 0; a < A; a++) order[a] = a;
+  for (let i = 0; i < k; i++) {
+    let best = i;
+    for (let j = i + 1; j < A; j++) { const zj = z[order[j]], zb = z[order[best]]; if (zj > zb || (zj === zb && order[j] < order[best])) best = j; }
+    const t = order[i]; order[i] = order[best]; order[best] = t;
+  }
+  const topK = Array.from(order.subarray(0, k));
 
   // 4. Compute softmax of z over ONLY those arms
   let maxZ = -Infinity;
@@ -45,6 +59,9 @@ export function forwardSparse(b, L, tokens, pos, S, k) {
     sumExp += e;
   }
   for (let i = 0; i < k; i++) weights[i] /= sumExp;
+  // the full gate vector: chosen arms carry their weights, the rest are exactly zero
+  g.fill(0);
+  for (let i = 0; i < k; i++) g[topK[i]] = weights[i];
 
   // 5. Compute hidden h and logits o ONLY for those arms
   for (let i = 0; i < k; i++) {
@@ -67,7 +84,7 @@ export function forwardSparse(b, L, tokens, pos, S, k) {
   }
 
   // 6. Mix logits with weights: p = softmax(sum_a w_a * o_a)
-  const logits = new Float32Array(V);
+  const logits = buf.logits;
   for (let v = 0; v < V; v++) {
     let s = 0;
     for (let i = 0; i < k; i++) s += weights[i] * o[topK[i] * V + v];
@@ -101,7 +118,7 @@ export function evaluateSparse(b, tokens, positions, k) {
     const out = forwardSparse(b, L, tokens, pos, S, k);
     loss += -Math.log(out.p[tokens[pos]] + 1e-12);
   }
-  return loss / positions.length;
+  return positions.length ? loss / positions.length : 0;
 }
 
 /**

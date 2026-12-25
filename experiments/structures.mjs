@@ -15,8 +15,8 @@ const a = args();
 const P = { minutes: Number(a.minutes || 60), H: Number(a.H || 256), A: Number(a.A || 6), n: Number(a.n || 64), batch: 32, lr: 2e-3, every: 5 };
 const cfg = { ...B.DEFAULT_CFG, n: P.n, H: P.H, A: P.A };
 // practised sizes keep questions inside the context window; the larger sizes test generalisation
-const TRAIN = { calc: 4, bool: 4, bal: 5, tree: 3, json: 2, sum: 3 };
-const PRACTISED = { calc: [1, 2, 4], bool: [1, 2, 4], bal: [2, 3, 5], tree: [1, 3], json: [1, 2], sum: [1, 3] };
+const TRAIN = { calc: 4, bool: 4, bal: 5, tree: 2, json: 2, sum: 3 }; // tree 3 can exceed a 64-character window
+const PRACTISED = { calc: [1, 2, 4], bool: [1, 2, 4], bal: [2, 3, 5], tree: [1, 2], json: [1, 2], sum: [1, 3] };
 const LONGER = { calc: [6], bool: [6], bal: [7, 8], tree: [5], json: [3], sum: [5] };
 
 function batchText(r) {
@@ -35,15 +35,18 @@ function sealed(brain, table, perCell) {
   return { overall: round(ok / n, 3), byTask: by };
 }
 
-// a baseline that always gives the most common answer of each family at each size
+// a baseline that always gives the most common answer of each family at each size; the most
+// common answer is learned from separate draws (seed 777), then scored on the sealed tasks
 function majority(table, perCell) {
+  const learn = B.rng(777), common = {};
+  for (const f of STRUCTURES) for (const size of table[f] || []) {
+    const counts = {};
+    for (let k = 0; k < 400; k++) { const x = makeStructure(f, size, learn).a; counts[x] = (counts[x] || 0) + 1; }
+    common[`${f}:${size}`] = Object.entries(counts).sort((x, y) => y[1] - x[1])[0][0];
+  }
   const r = B.rng(4242);
   let ok = 0, n = 0;
-  for (const f of STRUCTURES) for (const size of table[f] || []) {
-    const ans = Array.from({ length: perCell }, () => makeStructure(f, size, r).a), counts = {};
-    for (const x of ans) counts[x] = (counts[x] || 0) + 1;
-    ok += Math.max(...Object.values(counts)); n += perCell;
-  }
+  for (const f of STRUCTURES) for (const size of table[f] || []) for (let k = 0; k < perCell; k++) { if (makeStructure(f, size, r).a === common[`${f}:${size}`]) ok++; n++; }
   return round(ok / n, 3);
 }
 
