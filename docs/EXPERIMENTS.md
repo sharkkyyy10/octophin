@@ -183,6 +183,20 @@ text-only specialist reaching 3.49 on exam B at 90 s with a training score of 1.
 worse: it memorises the training text, and mixing in tasks slows that down. Read as
 regularisation, not as learning from the tasks.
 
+## 2026-12-25: self-play full run and the corrected evolution strategies
+
+**Self-play, full run** (`results/selfplay-full.json`, 30 minutes each, sealed checkpoints not
+counted as practice): Goldilocks 22.9% of the sealed test against 6.2% for uniform difficulty.
+Goldilocks breakdown: counting 70% / 60% / 60% / 50% at 2 / 4 / 8 / 12 characters, reversal 90%
+and 50% at 2 and 4, sorting 80% at 2, one-digit addition 20%; everything else 0%. The curriculum
+itself climbs to the longer counting lengths, so this shows the curriculum working, not
+generalisation to unseen lengths.
+
+**Evolution strategies, corrected** (`results/es-fixed.json`, 600 s each, all 2N scores ranked,
+step lr/(N sigma)): gradient descent 3.091 on exam B from a parent at 3.638; evolution strategies
+3.641 after 117 iterations (3,743 reports of 12 bytes). Fixing the update did not change the
+conclusion: at this swarm size seeds do not learn in the time gradients need to learn a lot.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
