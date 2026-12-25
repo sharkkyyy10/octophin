@@ -1,0 +1,76 @@
+{
+ "name": "Overfitting check (hand-H8)",
+ "date": "2026-12-25T20:50:45.647Z",
+ "commit": "f2d7de2",
+ "examKey": "secret",
+ "settings": {
+  "which": "hand",
+  "seconds": 900,
+  "every": 90,
+  "H": 8
+ },
+ "params": 11067,
+ "curve": [
+  {
+   "seconds": 90,
+   "steps": 49820,
+   "train": 2.7205,
+   "examA": 2.769
+  },
+  {
+   "seconds": 180,
+   "steps": 100740,
+   "train": 2.6155,
+   "examA": 2.7248
+  },
+  {
+   "seconds": 270,
+   "steps": 152900,
+   "train": 2.5481,
+   "examA": 2.6751
+  },
+  {
+   "seconds": 360,
+   "steps": 206100,
+   "train": 2.5701,
+   "examA": 2.6692
+  },
+  {
+   "seconds": 450,
+   "steps": 259820,
+   "train": 2.571,
+   "examA": 2.6531
+  },
+  {
+   "seconds": 540,
+   "steps": 314640,
+   "train": 2.5318,
+   "examA": 2.6777
+  },
+  {
+   "seconds": 630,
+   "steps": 370360,
+   "train": 2.5425,
+   "examA": 2.6503
+  },
+  {
+   "seconds": 720,
+   "steps": 426840,
+   "train": 2.5197,
+   "examA": 2.6605
+  },
+  {
+   "seconds": 810,
+   "steps": 484140,
+   "train": 2.4984,
+   "examA": 2.6312
+  },
+  {
+   "seconds": 900,
+   "steps": 542140,
+   "train": 2.5185,
+   "examA": 2.6304
+  }
+ ],
+ "note": "Bits per character on a fixed sample of training positions and on exam A; exam B is not read."
+}

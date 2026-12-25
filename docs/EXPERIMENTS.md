@@ -212,9 +212,16 @@ rises to 3.07. The genome shows no gap at all (training 2.492, exam A 2.497 at 9
 still improving. Even against the hand-written brain's best moment, the genome is ahead on exam A
 by about 0.15 bits per character.
 
-Honest reading: on a small lesson a small evolved network generalises better than a large
-designed one. Whether the evolved wiring matters, or only the small size, needs one more control:
-a hand-written brain of about 11,000 parameters trained the same way.
+**Size-matched control** (`results/overfit-hand-H8.json`, the hand-written brain shrunk to 11,067
+parameters, same settings): no overfitting (training 2.519, exam A 2.630 at 900 s) but exam A
+stays about 0.13 bits per character behind the genome (2.497), although the small brain took
+542,140 steps against the genome's 144,500.
+
+Honest reading: on this lesson the evolved wiring itself is worth about 0.13 bits per character
+over a designed network of the same size, and the large designed network loses mainly by
+overfitting. One seed and one lesson only; the two still differ in context length (genome 8
+characters, hand-written 16), learning rate and batch, so repeats with other seeds and lessons
+come next.
 
 ## Next ideas
 
