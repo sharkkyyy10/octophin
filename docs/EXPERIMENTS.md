@@ -197,6 +197,25 @@ step lr/(N sigma)): gradient descent 3.091 on exam B from a parent at 3.638; evo
 3.641 after 117 iterations (3,743 reports of 12 bytes). Fixing the update did not change the
 conclusion: at this swarm size seeds do not learn in the time gradients need to learn a lot.
 
+## 2026-12-25: the evolved genome, full run, and why it wins
+
+**Full run** (`results/genome-full.json`, 400 candidates of 20 s, then 900 s of training each on
+the monotonic clock; an earlier attempt was discarded because a machine suspend cut the
+hand-written brain's training to about a minute): best genome 2.675 bits per character on exam B
+(11,520 parameters, 8 instructions, no loops or memory, 228,977 steps) against the hand-written
+brain 3.416 (104,259 parameters, 67,056 steps). The search (about 133 minutes) is not counted.
+
+**Why** (`experiments/overfit-check.mjs`, both retrained with the same settings, scored every 90 s
+on training text and exam A; exam B not read): the hand-written brain overfits the small Alice
+lesson. Its training score falls from 2.49 to 1.57 while exam A is best at 180 s (2.650) and then
+rises to 3.07. The genome shows no gap at all (training 2.492, exam A 2.497 at 900 s) and is
+still improving. Even against the hand-written brain's best moment, the genome is ahead on exam A
+by about 0.15 bits per character.
+
+Honest reading: on a small lesson a small evolved network generalises better than a large
+designed one. Whether the evolved wiring matters, or only the small size, needs one more control:
+a hand-written brain of about 11,000 parameters trained the same way.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

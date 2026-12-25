@@ -1,0 +1,319 @@
+{
+ "name": "Evolved genome",
+ "run": "full",
+ "date": "2026-12-25T20:16:50.807Z",
+ "commit": "f2d7de2",
+ "examKey": "secret",
+ "settings": {
+  "candidates": 400,
+  "candidateSeconds": 20,
+  "finalSeconds": 900,
+  "D": 32,
+  "seed": 1
+ },
+ "lesson": "alice",
+ "seconds": 9835,
+ "archive": [
+  {
+   "cell": "2:0:0",
+   "validation": 2.8355,
+   "ops": 8,
+   "depth": 8
+  },
+  {
+   "cell": "1:0:0",
+   "validation": 2.847,
+   "ops": 7,
+   "depth": 7
+  },
+  {
+   "cell": "3:1:0",
+   "validation": 2.8705,
+   "ops": 13,
+   "depth": 11
+  },
+  {
+   "cell": "2:1:0",
+   "validation": 2.881,
+   "ops": 10,
+   "depth": 9
+  },
+  {
+   "cell": "3:1:1",
+   "validation": 2.9177,
+   "ops": 13,
+   "depth": 13
+  },
+  {
+   "cell": "3:0:1",
+   "validation": 2.9797,
+   "ops": 12,
+   "depth": 12
+  },
+  {
+   "cell": "3:0:0",
+   "validation": 2.9876,
+   "ops": 15,
+   "depth": 15
+  },
+  {
+   "cell": "4:0:0",
+   "validation": 2.9914,
+   "ops": 18,
+   "depth": 18
+  },
+  {
+   "cell": "4:1:0",
+   "validation": 3.0031,
+   "ops": 16,
+   "depth": 16
+  },
+  {
+   "cell": "2:0:1",
+   "validation": 3.008,
+   "ops": 9,
+   "depth": 9
+  },
+  {
+   "cell": "6:1:1",
+   "validation": 3.0297,
+   "ops": 24,
+   "depth": 22
+  },
+  {
+   "cell": "4:1:1",
+   "validation": 3.0305,
+   "ops": 16,
+   "depth": 15
+  },
+  {
+   "cell": "5:1:1",
+   "validation": 3.042,
+   "ops": 21,
+   "depth": 19
+  },
+  {
+   "cell": "4:0:1",
+   "validation": 3.044,
+   "ops": 19,
+   "depth": 19
+  },
+  {
+   "cell": "2:1:1",
+   "validation": 3.0457,
+   "ops": 10,
+   "depth": 11
+  },
+  {
+   "cell": "5:1:0",
+   "validation": 3.0599,
+   "ops": 21,
+   "depth": 20
+  },
+  {
+   "cell": "5:0:1",
+   "validation": 3.0794,
+   "ops": 20,
+   "depth": 20
+  },
+  {
+   "cell": "7:1:1",
+   "validation": 3.11,
+   "ops": 29,
+   "depth": 27
+  },
+  {
+   "cell": "6:1:0",
+   "validation": 3.117,
+   "ops": 26,
+   "depth": 24
+  },
+  {
+   "cell": "7:1:0",
+   "validation": 3.3141,
+   "ops": 38,
+   "depth": 36
+  },
+  {
+   "cell": "1:1:0",
+   "validation": 3.7157,
+   "ops": 6,
+   "depth": 14
+  },
+  {
+   "cell": "1:1:1",
+   "validation": 3.7208,
+   "ops": 6,
+   "depth": 5
+  },
+  {
+   "cell": "1:0:1",
+   "validation": 3.7337,
+   "ops": 6,
+   "depth": 6
+  },
+  {
+   "cell": "0:0:0",
+   "validation": 3.7627,
+   "ops": 3,
+   "depth": 3
+  },
+  {
+   "cell": "0:1:1",
+   "validation": 4.1411,
+   "ops": 3,
+   "depth": 3
+  },
+  {
+   "cell": "0:0:1",
+   "validation": 4.1576,
+   "ops": 2,
+   "depth": 2
+  },
+  {
+   "cell": "0:1:0",
+   "validation": 4.7174,
+   "ops": 3,
+   "depth": 2
+  }
+ ],
+ "best": {
+  "cell": "2:0:0",
+  "validation": 2.8355,
+  "program": [
+   [
+    "MATVEC",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "MATVEC",
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "MATVEC",
+    5,
+    1,
+    0,
+    1
+   ],
+   [
+    "ADD",
+    4,
+    4,
+    5,
+    0
+   ],
+   [
+    "MATVEC",
+    5,
+    2,
+    0,
+    2
+   ],
+   [
+    "ADD",
+    4,
+    4,
+    5,
+    0
+   ],
+   [
+    "TANH",
+    6,
+    4,
+    0,
+    0
+   ],
+   [
+    "MATVEC",
+    7,
+    6,
+    0,
+    3
+   ]
+  ],
+  "params": 11520,
+  "depth": 8,
+  "genome": {
+   "D": 32,
+   "K": 4,
+   "S": 8,
+   "blocks": 5,
+   "prog": [
+    [
+     1,
+     4,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     4,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     5,
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     4,
+     4,
+     5,
+     0
+    ],
+    [
+     1,
+     5,
+     2,
+     0,
+     2
+    ],
+    [
+     2,
+     4,
+     4,
+     5,
+     0
+    ],
+    [
+     4,
+     6,
+     4,
+     0,
+     0
+    ],
+    [
+     1,
+     7,
+     6,
+     0,
+     3
+    ]
+   ]
+  }
+ },
+ "headToHead": {
+  "genomeExamB": 2.6754,
+  "handExamB": 3.4163,
+  "handParams": 104259,
+  "genomeParams": 11520,
+  "seconds": 900,
+  "genomeSteps": 228977,
+  "handSteps": 67056,
+  "clock": "monotonic"
+ },
+ "verdict": "the evolved genome beat the hand-written brain at equal training time (search not counted)"
+}

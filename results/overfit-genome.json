@@ -1,0 +1,75 @@
+{
+ "name": "Overfitting check (genome)",
+ "date": "2026-12-25T20:33:05.991Z",
+ "commit": "f2d7de2",
+ "examKey": "secret",
+ "settings": {
+  "which": "genome",
+  "seconds": 900,
+  "every": 90
+ },
+ "params": 11520,
+ "curve": [
+  {
+   "seconds": 90,
+   "steps": 14800,
+   "train": 2.6166,
+   "examA": 2.6232
+  },
+  {
+   "seconds": 180,
+   "steps": 26520,
+   "train": 2.6,
+   "examA": 2.5792
+  },
+  {
+   "seconds": 270,
+   "steps": 40400,
+   "train": 2.5319,
+   "examA": 2.5372
+  },
+  {
+   "seconds": 360,
+   "steps": 54260,
+   "train": 2.5456,
+   "examA": 2.5427
+  },
+  {
+   "seconds": 450,
+   "steps": 67560,
+   "train": 2.5259,
+   "examA": 2.5378
+  },
+  {
+   "seconds": 540,
+   "steps": 82200,
+   "train": 2.5161,
+   "examA": 2.5214
+  },
+  {
+   "seconds": 630,
+   "steps": 96320,
+   "train": 2.5698,
+   "examA": 2.5489
+  },
+  {
+   "seconds": 720,
+   "steps": 112000,
+   "train": 2.514,
+   "examA": 2.5247
+  },
+  {
+   "seconds": 810,
+   "steps": 129360,
+   "train": 2.4955,
+   "examA": 2.5022
+  },
+  {
+   "seconds": 900,
+   "steps": 144500,
+   "train": 2.4922,
+   "examA": 2.4965
+  }
+ ],
+ "note": "Bits per character on a fixed sample of training positions and on exam A; exam B is not read."
+}
