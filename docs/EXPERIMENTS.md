@@ -223,6 +223,19 @@ overfitting. One seed and one lesson only; the two still differ in context lengt
 characters, hand-written 16), learning rate and batch, so repeats with other seeds and lessons
 come next.
 
+## 2026-12-25: length generalisation (full run) and the generalist repeat
+
+**Length generalisation, full run** (`results/genome-reason-full.json`, 300 candidates of 20 s,
+then 1200 s each): the best genome solved 3.7% of the sealed test at practised lengths and 0%
+longer; the hand-written brain 72.5% and 1.7% (counting 10% at 12 characters, everything else
+longer 0%). The same run with weight inheritance gave genome 3.7% / 0% and hand-written 68.8% /
+1.7% (best validation 20%); its result file was lost to a bug in the local run script, so only
+the summary line from its log is recorded. On reasoning tasks the evolved genomes are far behind.
+
+**Generalist, second repeat** (`results/generalist-rep2.json`): text specialist 4.966 on exam B,
+generalist 3.990, task specialist tasks 43.3% against generalist 18.7%. Same pattern as the first
+run, and the same reading: mixing in tasks slows memorisation of the small lesson.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
