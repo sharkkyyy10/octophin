@@ -1,0 +1,147 @@
+{
+ "name": "Showing the work (scratchpads for arithmetic and table sums)",
+ "date": "2026-12-25T21:10:30.937Z",
+ "commit": "f3383f8",
+ "settings": {
+  "minutes": 60,
+  "H": 256,
+  "A": 6,
+  "n": 64,
+  "batch": 32,
+  "lr": 0.002
+ },
+ "params": 1730118,
+ "practisedUpTo": {
+  "calc": 4,
+  "sum": 3
+ },
+ "plain": {
+  "steps": 16440,
+  "curve": [
+   {
+    "minutes": 10.1,
+    "steps": 2520,
+    "practised": 0
+   },
+   {
+    "minutes": 20.1,
+    "steps": 5080,
+    "practised": 0.043
+   },
+   {
+    "minutes": 30,
+    "steps": 7680,
+    "practised": 0.014
+   },
+   {
+    "minutes": 40,
+    "steps": 10480,
+    "practised": 0.1
+   },
+   {
+    "minutes": 50.1,
+    "steps": 13400,
+    "practised": 0.029
+   },
+   {
+    "minutes": 60,
+    "steps": 16440,
+    "practised": 0.057
+   }
+  ],
+  "practised": {
+   "overall": 0.05,
+   "byTask": {
+    "calc": {
+     "1": 0.025,
+     "2": 0.05,
+     "3": 0.075,
+     "4": 0
+    },
+    "sum": {
+     "1": 0.075,
+     "2": 0.075,
+     "3": 0.05
+    }
+   }
+  },
+  "longer": {
+   "overall": 0.025,
+   "byTask": {
+    "calc": {
+     "5": 0.03333333333333333,
+     "6": 0
+    },
+    "sum": {
+     "4": 0.06666666666666667,
+     "5": 0
+    }
+   }
+  }
+ },
+ "worked": {
+  "steps": 15240,
+  "curve": [
+   {
+    "minutes": 10.1,
+    "steps": 2560,
+    "practised": 0.1
+   },
+   {
+    "minutes": 20,
+    "steps": 4920,
+    "practised": 0.086
+   },
+   {
+    "minutes": 30.2,
+    "steps": 7440,
+    "practised": 0.071
+   },
+   {
+    "minutes": 40,
+    "steps": 10000,
+    "practised": 0.157
+   },
+   {
+    "minutes": 50.1,
+    "steps": 12480,
+    "practised": 0.1
+   },
+   {
+    "minutes": 60,
+    "steps": 15240,
+    "practised": 0.071
+   }
+  ],
+  "practised": {
+   "overall": 0.043,
+   "byTask": {
+    "calc": {
+     "1": 0.05,
+     "2": 0.05,
+     "3": 0,
+     "4": 0.05
+    },
+    "sum": {
+     "1": 0.025,
+     "2": 0.075,
+     "3": 0.05
+    }
+   }
+  },
+  "longer": {
+   "overall": 0.008,
+   "byTask": {
+    "calc": {
+     "5": 0,
+     "6": 0
+    },
+    "sum": {
+     "4": 0.03333333333333333,
+     "5": 0
+    }
+   }
+  }
+ },
+ "note": "Exact-match accuracy of the final answer on one sealed test (fixed seed). Equal training time on the monotonic clock; the worked creature spends some of its steps on intermediate characters."
+}

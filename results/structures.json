@@ -1,0 +1,332 @@
+{
+  "name": "Structures (symbolic and structured tasks)",
+  "date": "2026-12-25T21:25:20.258Z",
+  "commit": "c276166",
+  "settings": {
+    "minutes": 240,
+    "H": 256,
+    "A": 6,
+    "n": 64,
+    "batch": 32,
+    "lr": 0.002,
+    "every": 5
+  },
+  "params": 1730118,
+  "steps": 64960,
+  "practisedUpTo": {
+    "calc": 4,
+    "bool": 4,
+    "bal": 5,
+    "tree": 3,
+    "json": 2,
+    "sum": 3
+  },
+  "curve": [
+    {
+      "minutes": 5.1,
+      "steps": 1360,
+      "practised": 0.36
+    },
+    {
+      "minutes": 10.1,
+      "steps": 2640,
+      "practised": 0.333
+    },
+    {
+      "minutes": 15,
+      "steps": 3960,
+      "practised": 0.347
+    },
+    {
+      "minutes": 20,
+      "steps": 5280,
+      "practised": 0.387
+    },
+    {
+      "minutes": 25.1,
+      "steps": 6640,
+      "practised": 0.407
+    },
+    {
+      "minutes": 30.1,
+      "steps": 8000,
+      "practised": 0.407
+    },
+    {
+      "minutes": 35,
+      "steps": 9320,
+      "practised": 0.36
+    },
+    {
+      "minutes": 40.1,
+      "steps": 10720,
+      "practised": 0.44
+    },
+    {
+      "minutes": 45,
+      "steps": 12080,
+      "practised": 0.34
+    },
+    {
+      "minutes": 50,
+      "steps": 13480,
+      "practised": 0.413
+    },
+    {
+      "minutes": 55,
+      "steps": 14880,
+      "practised": 0.507
+    },
+    {
+      "minutes": 60.1,
+      "steps": 16280,
+      "practised": 0.473
+    },
+    {
+      "minutes": 65.1,
+      "steps": 17480,
+      "practised": 0.413
+    },
+    {
+      "minutes": 70.3,
+      "steps": 18160,
+      "practised": 0.52
+    },
+    {
+      "minutes": 75.3,
+      "steps": 18840,
+      "practised": 0.467
+    },
+    {
+      "minutes": 80.1,
+      "steps": 19520,
+      "practised": 0.433
+    },
+    {
+      "minutes": 85.3,
+      "steps": 20240,
+      "practised": 0.453
+    },
+    {
+      "minutes": 90.2,
+      "steps": 20920,
+      "practised": 0.5
+    },
+    {
+      "minutes": 95.2,
+      "steps": 21600,
+      "practised": 0.4
+    },
+    {
+      "minutes": 100.1,
+      "steps": 22280,
+      "practised": 0.413
+    },
+    {
+      "minutes": 105.1,
+      "steps": 23280,
+      "practised": 0.44
+    },
+    {
+      "minutes": 110.1,
+      "steps": 24680,
+      "practised": 0.487
+    },
+    {
+      "minutes": 115,
+      "steps": 26080,
+      "practised": 0.547
+    },
+    {
+      "minutes": 120.1,
+      "steps": 27520,
+      "practised": 0.44
+    },
+    {
+      "minutes": 125.1,
+      "steps": 28960,
+      "practised": 0.487
+    },
+    {
+      "minutes": 130.1,
+      "steps": 30400,
+      "practised": 0.48
+    },
+    {
+      "minutes": 135,
+      "steps": 31840,
+      "practised": 0.447
+    },
+    {
+      "minutes": 140.1,
+      "steps": 33360,
+      "practised": 0.54
+    },
+    {
+      "minutes": 145.1,
+      "steps": 34880,
+      "practised": 0.453
+    },
+    {
+      "minutes": 150,
+      "steps": 36360,
+      "practised": 0.507
+    },
+    {
+      "minutes": 155.1,
+      "steps": 37920,
+      "practised": 0.567
+    },
+    {
+      "minutes": 160,
+      "steps": 39440,
+      "practised": 0.473
+    },
+    {
+      "minutes": 165.1,
+      "steps": 41040,
+      "practised": 0.473
+    },
+    {
+      "minutes": 170.1,
+      "steps": 42600,
+      "practised": 0.52
+    },
+    {
+      "minutes": 175.1,
+      "steps": 44040,
+      "practised": 0.527
+    },
+    {
+      "minutes": 180,
+      "steps": 45440,
+      "practised": 0.493
+    },
+    {
+      "minutes": 185.1,
+      "steps": 46800,
+      "practised": 0.52
+    },
+    {
+      "minutes": 190,
+      "steps": 48240,
+      "practised": 0.467
+    },
+    {
+      "minutes": 195.1,
+      "steps": 49840,
+      "practised": 0.447
+    },
+    {
+      "minutes": 200.1,
+      "steps": 51440,
+      "practised": 0.5
+    },
+    {
+      "minutes": 205,
+      "steps": 53000,
+      "practised": 0.507
+    },
+    {
+      "minutes": 210.1,
+      "steps": 54440,
+      "practised": 0.453
+    },
+    {
+      "minutes": 215.1,
+      "steps": 56080,
+      "practised": 0.393
+    },
+    {
+      "minutes": 220.1,
+      "steps": 57760,
+      "practised": 0.54
+    },
+    {
+      "minutes": 225,
+      "steps": 59440,
+      "practised": 0.5
+    },
+    {
+      "minutes": 230,
+      "steps": 61240,
+      "practised": 0.473
+    },
+    {
+      "minutes": 235,
+      "steps": 63080,
+      "practised": 0.493
+    },
+    {
+      "minutes": 240,
+      "steps": 64960,
+      "practised": 0.487
+    }
+  ],
+  "practised": {
+    "overall": 0.48,
+    "byTask": {
+      "calc": {
+        "1": 0.025,
+        "2": 0,
+        "4": 0.05
+      },
+      "bool": {
+        "1": 0.7,
+        "2": 0.825,
+        "4": 0.725
+      },
+      "bal": {
+        "2": 0.775,
+        "3": 0.85,
+        "5": 0.925
+      },
+      "tree": {
+        "1": 0.65,
+        "3": 0.35
+      },
+      "json": {
+        "1": 0.775,
+        "2": 0.5
+      },
+      "sum": {
+        "1": 0,
+        "3": 0.05
+      }
+    }
+  },
+  "longer": {
+    "overall": 0.379,
+    "byTask": {
+      "calc": {
+        "6": 0
+      },
+      "bool": {
+        "6": 0.7
+      },
+      "bal": {
+        "7": 0.65,
+        "8": 0.75
+      },
+      "tree": {
+        "5": 0.4
+      },
+      "json": {
+        "3": 0.1
+      },
+      "sum": {
+        "5": 0.05
+      }
+    }
+  },
+  "baseline": {
+    "practised": 0.345,
+    "longer": 0.386
+  },
+  "note": "Exact-match accuracy on the sealed test (fixed seed). The baseline always answers the most common answer for each family and size, measured on the same sealed tasks. Questions longer than the context window cannot be read whole.",
+  "correctedBaseline": {
+    "practised": 0.32,
+    "longer": 0.35,
+    "note": "Added after the run: the baseline above was measured on the sealed tasks themselves (in-sample); this one learns the most common answers from separate draws (seed 777), as experiments/structures.mjs now does. Tree size 3 questions can exceed the 64-character window in this run."
+  }
+}

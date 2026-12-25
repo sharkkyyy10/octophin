@@ -1,0 +1,467 @@
+{
+ "name": "The 100% push (self-play tasks at practised lengths)",
+ "date": "2026-12-25T21:17:35.537Z",
+ "commit": "c6754a0",
+ "settings": {
+  "minutes": 240,
+  "H": 192,
+  "A": 4,
+  "n": 32,
+  "batch": 32,
+  "lr": 0.002,
+  "every": 3
+ },
+ "params": 471684,
+ "steps": 272039,
+ "practisedUpTo": {
+  "count": 8,
+  "sort": 6,
+  "reverse": 6,
+  "add": 3
+ },
+ "curve": [
+  {
+   "minutes": 3,
+   "steps": 2671,
+   "practised": 0.25
+  },
+  {
+   "minutes": 6,
+   "steps": 5369,
+   "practised": 0.353
+  },
+  {
+   "minutes": 9,
+   "steps": 8254,
+   "practised": 0.467
+  },
+  {
+   "minutes": 12,
+   "steps": 11238,
+   "practised": 0.57
+  },
+  {
+   "minutes": 15,
+   "steps": 14030,
+   "practised": 0.55
+  },
+  {
+   "minutes": 18,
+   "steps": 17054,
+   "practised": 0.64
+  },
+  {
+   "minutes": 21,
+   "steps": 20156,
+   "practised": 0.633
+  },
+  {
+   "minutes": 24,
+   "steps": 23238,
+   "practised": 0.66
+  },
+  {
+   "minutes": 27,
+   "steps": 26407,
+   "practised": 0.677
+  },
+  {
+   "minutes": 30,
+   "steps": 29625,
+   "practised": 0.677
+  },
+  {
+   "minutes": 33,
+   "steps": 32883,
+   "practised": 0.653
+  },
+  {
+   "minutes": 36,
+   "steps": 36200,
+   "practised": 0.69
+  },
+  {
+   "minutes": 39,
+   "steps": 39512,
+   "practised": 0.7
+  },
+  {
+   "minutes": 42,
+   "steps": 42884,
+   "practised": 0.66
+  },
+  {
+   "minutes": 45,
+   "steps": 46259,
+   "practised": 0.71
+  },
+  {
+   "minutes": 48,
+   "steps": 49679,
+   "practised": 0.713
+  },
+  {
+   "minutes": 51,
+   "steps": 53113,
+   "practised": 0.747
+  },
+  {
+   "minutes": 54,
+   "steps": 56610,
+   "practised": 0.733
+  },
+  {
+   "minutes": 57,
+   "steps": 60145,
+   "practised": 0.753
+  },
+  {
+   "minutes": 60,
+   "steps": 63679,
+   "practised": 0.747
+  },
+  {
+   "minutes": 63,
+   "steps": 67231,
+   "practised": 0.763
+  },
+  {
+   "minutes": 66,
+   "steps": 70716,
+   "practised": 0.733
+  },
+  {
+   "minutes": 69,
+   "steps": 74168,
+   "practised": 0.733
+  },
+  {
+   "minutes": 72,
+   "steps": 77012,
+   "practised": 0.777
+  },
+  {
+   "minutes": 75,
+   "steps": 78747,
+   "practised": 0.78
+  },
+  {
+   "minutes": 78,
+   "steps": 80225,
+   "practised": 0.743
+  },
+  {
+   "minutes": 81,
+   "steps": 81978,
+   "practised": 0.777
+  },
+  {
+   "minutes": 84,
+   "steps": 83759,
+   "practised": 0.753
+  },
+  {
+   "minutes": 87,
+   "steps": 85551,
+   "practised": 0.767
+  },
+  {
+   "minutes": 90,
+   "steps": 87242,
+   "practised": 0.75
+  },
+  {
+   "minutes": 93,
+   "steps": 89063,
+   "practised": 0.733
+  },
+  {
+   "minutes": 96,
+   "steps": 90783,
+   "practised": 0.757
+  },
+  {
+   "minutes": 99,
+   "steps": 92581,
+   "practised": 0.747
+  },
+  {
+   "minutes": 102,
+   "steps": 94337,
+   "practised": 0.77
+  },
+  {
+   "minutes": 105,
+   "steps": 96192,
+   "practised": 0.75
+  },
+  {
+   "minutes": 108,
+   "steps": 97948,
+   "practised": 0.783
+  },
+  {
+   "minutes": 111,
+   "steps": 100412,
+   "practised": 0.767
+  },
+  {
+   "minutes": 114,
+   "steps": 103816,
+   "practised": 0.743
+  },
+  {
+   "minutes": 117,
+   "steps": 107421,
+   "practised": 0.76
+  },
+  {
+   "minutes": 120,
+   "steps": 111065,
+   "practised": 0.763
+  },
+  {
+   "minutes": 123,
+   "steps": 114710,
+   "practised": 0.78
+  },
+  {
+   "minutes": 126,
+   "steps": 118389,
+   "practised": 0.77
+  },
+  {
+   "minutes": 129,
+   "steps": 122102,
+   "practised": 0.79
+  },
+  {
+   "minutes": 132,
+   "steps": 125816,
+   "practised": 0.78
+  },
+  {
+   "minutes": 135,
+   "steps": 129529,
+   "practised": 0.777
+  },
+  {
+   "minutes": 138,
+   "steps": 133262,
+   "practised": 0.757
+  },
+  {
+   "minutes": 141,
+   "steps": 137001,
+   "practised": 0.77
+  },
+  {
+   "minutes": 144,
+   "steps": 140831,
+   "practised": 0.783
+  },
+  {
+   "minutes": 147,
+   "steps": 144681,
+   "practised": 0.79
+  },
+  {
+   "minutes": 150,
+   "steps": 148565,
+   "practised": 0.78
+  },
+  {
+   "minutes": 153,
+   "steps": 152471,
+   "practised": 0.793
+  },
+  {
+   "minutes": 156,
+   "steps": 156353,
+   "practised": 0.777
+  },
+  {
+   "minutes": 159,
+   "steps": 160273,
+   "practised": 0.77
+  },
+  {
+   "minutes": 162,
+   "steps": 164225,
+   "practised": 0.797
+  },
+  {
+   "minutes": 165,
+   "steps": 168185,
+   "practised": 0.79
+  },
+  {
+   "minutes": 168,
+   "steps": 172197,
+   "practised": 0.783
+  },
+  {
+   "minutes": 171,
+   "steps": 176207,
+   "practised": 0.76
+  },
+  {
+   "minutes": 174,
+   "steps": 180253,
+   "practised": 0.787
+  },
+  {
+   "minutes": 177,
+   "steps": 184319,
+   "practised": 0.783
+  },
+  {
+   "minutes": 180,
+   "steps": 188389,
+   "practised": 0.78
+  },
+  {
+   "minutes": 183,
+   "steps": 192283,
+   "practised": 0.77
+  },
+  {
+   "minutes": 186,
+   "steps": 196187,
+   "practised": 0.797
+  },
+  {
+   "minutes": 189,
+   "steps": 200165,
+   "practised": 0.767
+  },
+  {
+   "minutes": 192,
+   "steps": 204138,
+   "practised": 0.77
+  },
+  {
+   "minutes": 195,
+   "steps": 208133,
+   "practised": 0.763
+  },
+  {
+   "minutes": 198,
+   "steps": 211819,
+   "practised": 0.78
+  },
+  {
+   "minutes": 201,
+   "steps": 215925,
+   "practised": 0.803
+  },
+  {
+   "minutes": 204,
+   "steps": 220053,
+   "practised": 0.793
+  },
+  {
+   "minutes": 207,
+   "steps": 224175,
+   "practised": 0.8
+  },
+  {
+   "minutes": 210,
+   "steps": 228298,
+   "practised": 0.817
+  },
+  {
+   "minutes": 213,
+   "steps": 232472,
+   "practised": 0.797
+  },
+  {
+   "minutes": 216,
+   "steps": 236273,
+   "practised": 0.79
+  },
+  {
+   "minutes": 219,
+   "steps": 240311,
+   "practised": 0.763
+  },
+  {
+   "minutes": 222,
+   "steps": 244654,
+   "practised": 0.8
+  },
+  {
+   "minutes": 225,
+   "steps": 249089,
+   "practised": 0.79
+  },
+  {
+   "minutes": 228,
+   "steps": 253562,
+   "practised": 0.817
+  },
+  {
+   "minutes": 231.1,
+   "steps": 258057,
+   "practised": 0.817
+  },
+  {
+   "minutes": 234.1,
+   "steps": 262650,
+   "practised": 0.803
+  },
+  {
+   "minutes": 237.1,
+   "steps": 267357,
+   "practised": 0.807
+  }
+ ],
+ "practised": {
+  "overall": 0.807,
+  "byTask": {
+   "count": {
+    "2": 1,
+    "4": 1,
+    "6": 1,
+    "8": 0.94
+   },
+   "sort": {
+    "2": 0.96,
+    "3": 0.96,
+    "4": 0.92,
+    "6": 0.68
+   },
+   "reverse": {
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "6": 0.96
+   },
+   "add": {
+    "1": 0.56,
+    "2": 0.1,
+    "3": 0.02
+   }
+  }
+ },
+ "longer": {
+  "overall": 0.008,
+  "byTask": {
+   "count": {
+    "12": 0.05,
+    "16": 0
+   },
+   "sort": {
+    "9": 0
+   },
+   "reverse": {
+    "9": 0
+   },
+   "add": {
+    "4": 0,
+    "5": 0
+   }
+  }
+ },
+ "note": "Exact-match accuracy on the sealed test (fixed seed): 50 tasks per family and length at practised lengths, 20 at longer lengths."
+}

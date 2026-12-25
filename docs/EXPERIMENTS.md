@@ -236,6 +236,25 @@ the summary line from its log is recorded. On reasoning tasks the evolved genome
 generalist 3.990, task specialist tasks 43.3% against generalist 18.7%. Same pattern as the first
 run, and the same reading: mixing in tasks slows memorisation of the small lesson.
 
+## 2026-12-25: the long 100% push, structures and scratchpads
+
+**The 100% push, 4 hours** (`results/push100-long.json`, 471,684 parameters, 272,039 steps):
+80.7% exact answers at practised lengths (up from 59.6% after 25 minutes). Counting 94-100%,
+reversal 96-100%, sorting 68-96%, addition 56% / 10% / 2% at 1 / 2 / 3 digits. Longer lengths
+0.8%. More training keeps paying at practised lengths; addition and longer lengths do not move.
+
+**Structures** (`results/structures.json`, 1.73M parameters, 240 minutes): 48.0% on practised
+sizes against a 32.0% most-common-answer baseline, 37.9% on larger sizes against 35.0%. It
+learned bracket matching (78-93%), logic (70-83%), one-level JSON lookup (78%) and small folder
+trees (65%), but arithmetic with precedence and table sums stay near 0%, and beyond practised
+sizes it is barely above the baseline. (The run predates two fixes: its own baseline was measured
+in-sample, and its size-3 tree questions can exceed the window; the corrected baseline is stored
+next to the original.)
+
+**Scratchpads** (`results/scratchpad.json`, 60 minutes each, monotonic clock): plain answers 5.0%
+at practised sizes and 2.5% larger; worked answers 4.3% and 0.8%. Neither creature learned
+arithmetic or table sums in an hour, and showing the work did not help at this size and budget.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
