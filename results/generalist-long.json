@@ -1,0 +1,66 @@
+{
+ "name": "One mind, many worlds (generalist vs specialists)",
+ "date": "2026-12-25T20:56:36.222Z",
+ "commit": "c6754a0",
+ "examKey": "secret",
+ "settings": {
+  "seconds": 900,
+  "n": 32,
+  "batch": 32,
+  "lr": 0.003
+ },
+ "lesson": "alice",
+ "practisedUpTo": {
+  "count": 8,
+  "sort": 6,
+  "reverse": 6,
+  "add": 3
+ },
+ "sealedTest": {
+  "count": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "sort": [
+   2,
+   3,
+   4,
+   6
+  ],
+  "reverse": [
+   2,
+   3,
+   4,
+   6
+  ],
+  "add": [
+   1,
+   2,
+   3
+  ]
+ },
+ "seconds": 2702,
+ "textSpecialist": {
+  "examB": 9.2924,
+  "tasks": 0,
+  "steps": 39805
+ },
+ "taskSpecialist": {
+  "examB": 26.6985,
+  "tasks": 0.64,
+  "steps": 44322
+ },
+ "generalist": {
+  "examB": 5.5144,
+  "tasks": 0.3,
+  "textSteps": 20166,
+  "taskSteps": 20406
+ },
+ "transfer": {
+  "language": -1.923,
+  "tasks": 0.469
+ },
+ "note": "Language is bits per character on exam B (lower is better); tasks are exact-match accuracy on the sealed test at practised lengths. Transfer for language compares improvement over an 8 bits-per-character baseline."
+}

@@ -255,6 +255,28 @@ next to the original.)
 at practised sizes and 2.5% larger; worked answers 4.3% and 0.8%. Neither creature learned
 arithmetic or table sums in an hour, and showing the work did not help at this size and budget.
 
+## 2026-12-25: what more parameters do (and do not do) here
+
+**Sparse 10M against dense 1.25M** (`experiments/sparse10m.mjs`, self-play tasks; the run was cut
+short by a machine shutdown, so these are checkpoint scores from its log, 10 sealed tasks per
+family and length): the sparse creature (9,989,136 weights, top 2 of 16 arms) reached 31% / 55% /
+66% / 69% / 73% / 78% at 30 / 60 / 90 / 120 / 150 / 180 minutes (18,260 steps). The dense
+creature of exactly 2 arms (1,249,986 weights) reached 76% at 60 minutes (20,500 steps) before
+the shutdown. At equal steps they are level; at equal time the small dense creature wins.
+
+**Dense 10M** (9,989,136 weights, 16 arms all active, also cut short): 30% after 258 minutes, at
+only 3,968 steps (about 4 s per step on this machine).
+
+**Generalist, 15 minutes** (`results/generalist-long.json`): the text specialist overfits to 9.29
+on exam B, the generalist to 5.51 (it was 3.94 after 4 minutes). **Capacity, 10 minutes**
+(`results/capacity-600.json`): both widths end worse than after 3 minutes (3.245 and 3.217 on exam
+B); the wider creature's 0.028 edge is a difference in how fast it overfits.
+
+Honest reading: on these tasks and lessons, more weights are not what is missing. The small
+lessons are memorised, and the task failures (longer lengths, multi-digit addition, arithmetic
+with precedence) are about algorithms, not capacity. A 100M creature only makes sense with far
+more text than one book, and with training that does not touch every weight on every step.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
