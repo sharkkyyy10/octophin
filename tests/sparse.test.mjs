@@ -95,3 +95,38 @@ test('a sparse creature learns', () => {
   for (let i = 0; i < 80; i++) tr.step(p.slice(0, 32).map(() => t), p.slice(0, 32));
   assert.ok(evaluateSparse(b, t, p, 2) < before - 0.5);
 });
+
+test('lazy Adam leaves unchosen arms exactly unchanged and equals Adam when every arm is chosen', () => {
+  const b = gated(8), L = B.layout(cfg);
+  const before = Float32Array.from(b.params);
+  const lazy = new SparseTrainer(b, { lr: 1e-2, k: 2, lazy: true });
+  lazy.step([text], [pos[0]]);
+  for (let a = 0; a < cfg.A; a++) {
+    const { start, end } = L.arms[a];
+    const same = b.params.subarray(start, end).every((x, i) => x === before[start + i]);
+    if (!lazy.dirty.includes(a)) assert.ok(same, `unchosen arm ${a} moved`);
+    else assert.ok(!same, `chosen arm ${a} did not move`);
+  }
+  assert.equal(lazy.dirty.length, 2, 'exactly the two chosen arms were updated');
+  // with k equal to every arm, lazy Adam is ordinary Adam
+  const b1 = gated(9), b2 = gated(9);
+  const t1 = new SparseTrainer(b1, { lr: 1e-2, k: cfg.A, lazy: true }), t2 = new SparseTrainer(b2, { lr: 1e-2, k: cfg.A });
+  for (let i = 0; i < 5; i++) { t1.step(pos.map(() => text), pos); t2.step(pos.map(() => text), pos); }
+  let worst = 0;
+  for (let i = 0; i < b1.params.length; i++) worst = Math.max(worst, Math.abs(b1.params[i] - b2.params[i]));
+  assert.ok(worst < 1e-6, `lazy and ordinary Adam differ by ${worst}`);
+});
+
+test('a lazy step costs about the same with many more arms', () => {
+  const t = B.encode('the sea is wide and the night is long. '.repeat(30));
+  const p = Array.from({ length: 16 }, (_, i) => 40 + i * 7);
+  const time = (A) => {
+    const b = B.createBrain({ ...B.DEFAULT_CFG, A, H: 32 }, 1), tr = new SparseTrainer(b, { lr: 1e-3, k: 2, lazy: true });
+    tr.step(p.map(() => t), p);
+    const t0 = performance.now();
+    for (let i = 0; i < 10; i++) tr.step(p.map(() => t), p);
+    return performance.now() - t0;
+  };
+  const small = time(4), big = time(64);
+  assert.ok(big < small * 4, `64 arms took ${big.toFixed(0)} ms against ${small.toFixed(0)} ms for 4`);
+});

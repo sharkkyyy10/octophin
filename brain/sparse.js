@@ -126,16 +126,54 @@ export function evaluateSparse(b, tokens, positions, k) {
  * not chosen for an example get no gradient from it; the gate softmax runs over the chosen arms.
  */
 export class SparseTrainer extends Trainer {
+  // opts.lazy: update only the arms chosen in this step (lazy Adam). Embeddings and gate update
+  // every step; an arm's moments and bias correction advance only on steps that chose it, so a
+  // step costs about the same whether the creature has 16 arms or 160.
   constructor(brain, opts = {}) {
     super(brain, opts);
     this.k = opts.k ?? 2;
+    this.lazy = opts.lazy === true;
+    if (this.lazy) {
+      const L = this.L, A = brain.cfg.A;
+      this.shared = this.ranges.filter(([s0]) => !L.arms.some((arm) => arm.start === s0)); // embeddings, gate
+      this.armT = new Int32Array(A);
+      this.dirty = [];
+    }
+  }
+
+  // lazy Adam over the shared ranges and the chosen arms only
+  applyLazy(touched) {
+    const P = this.brain.params, G = this.G, m = this.m, v = this.v, L = this.L;
+    const arms = touched.filter((a) => this.armMask[a] === 1).sort((x, y) => x - y);
+    const ranges = [...this.shared, ...arms.map((a) => [L.arms[a].start, L.arms[a].end])];
+    let norm = 0; // unchosen arms have zero gradient, so this equals the full norm
+    for (const [s0, e0] of ranges) for (let i = s0; i < e0; i++) norm += G[i] * G[i];
+    norm = Math.sqrt(norm);
+    const scale = norm > this.clip ? this.clip / norm : 1;
+    this.t++;
+    const b1 = 0.9, b2 = 0.999, eps = 1e-8, lr = this.lr, wd = this.wd;
+    const update = (s0, e0, t) => {
+      const c1 = 1 - Math.pow(b1, t), c2 = 1 - Math.pow(b2, t);
+      for (let i = s0; i < e0; i++) {
+        const gi = G[i] * scale;
+        m[i] = b1 * m[i] + (1 - b1) * gi;
+        v[i] = b2 * v[i] + (1 - b2) * gi * gi;
+        P[i] -= lr * ((m[i] / c1) / (Math.sqrt(v[i] / c2) + eps) + wd * P[i]);
+      }
+    };
+    for (const [s0, e0] of this.shared) update(s0, e0, this.t);
+    for (const a of arms) { this.armT[a]++; update(L.arms[a].start, L.arms[a].end, this.armT[a]); }
   }
 
   step(batchTok, batchPos, opts = {}) {
     const { teacher = null, alpha = 1 } = opts;
     const b = this.brain, { V, n, d, H } = b.cfg, L = this.L, C = L.C;
     const P = b.params, G = this.G, S = this.S;
-    for (const [s0, e0] of this.ranges) G.fill(0, s0, e0);
+    if (this.lazy) {
+      for (const [s0, e0] of this.shared) G.fill(0, s0, e0);
+      for (const a of this.dirty) G.fill(0, L.arms[a].start, L.arms[a].end); // only arms written last step
+    } else for (const [s0, e0] of this.ranges) G.fill(0, s0, e0);
+    const touched = new Set();
     const B = batchPos.length, inv = 1 / B;
     const needDx = this.trainEmbed, gateGrad = this.trainGate || needDx;
     let TL = null, TS = null;
@@ -160,6 +198,7 @@ export class SparseTrainer extends Trainer {
       const { x, h, o, dh, dx } = S;
       if (needDx) dx.fill(0);
       const K = arms.length, dg = new Float64Array(K);
+      for (const a of arms) touched.add(a);
       for (let i = 0; i < K; i++) {
         const a = arms[i], ga = weights[i], oo = a * V, ho = a * H;
         if (gateGrad) {
@@ -208,7 +247,7 @@ export class SparseTrainer extends Trainer {
         }
       }
     }
-    this.applyAdam();
+    if (this.lazy) { this.dirty = [...touched]; this.applyLazy(this.dirty); } else this.applyAdam();
     return loss / B;
   }
 }
