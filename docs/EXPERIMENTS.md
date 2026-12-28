@@ -277,6 +277,39 @@ lessons are memorised, and the task failures (longer lengths, multi-digit additi
 with precedence) are about algorithms, not capacity. A 100M creature only makes sense with far
 more text than one book, and with training that does not touch every weight on every step.
 
+## 2026-12-28: write the method, not the digits
+
+**Programs against direct answers** (`experiments/programs.mjs`, `results/programs-*.json`; 12
+science families, 1,104,066 weights, 120 minutes each on the monotonic clock, two seeds, sealed
+test of 20 questions per family and size). One creature is trained on the answers, the other on a
+short program that a strict calculator (`world/programs.js`, its own parser, exact division,
+bounded) runs. Both see the same questions; every training line starts from the blank window the
+test uses.
+
+| | direct, seed 1 / 2 | program, seed 1 / 2 |
+|---|---|---|
+| practised sizes 1-4 | 19.4% / 19.3% | **61.1% / 61.6%** |
+| formula families only | 13.4% / 10.8% | **58.9% / 60.8%** |
+| larger sizes 5, 6, 8 | 3.5% / 4.3% | **26.7% / 28.3%** |
+| training steps | 53,280 / 53,640 | 45,640 / 46,480 |
+
+Per family (practised, mean of both seeds, direct then program): force 10 to 98, energy 14 to 97,
+current 34 to 94, velocity 4 to 84, distance 6 to 71, pow 52 to 100, mod 4 to 43, prime 70 to 89,
+gcd 9 to 26; solve stays at 1, atoms 26 to 22, mass 2 to 11. On larger sizes force reaches 75%,
+pow 77%, energy 59%, current 55%.
+
+Honest reading: the creature learns the physics laws once it does not have to do the digits.
+What it still cannot do is copy numbers reliably: gcd only needs two numbers copied into
+`g(a,b)` and gets 26%; solve needs negative numbers copied into brackets and gets 1%; most larger
+failures are garbled long numbers. A window-and-MLP creature has no way to point back at the
+question. Chemistry (atoms, mass) needs a formula parsed, which programs do not make easier.
+
+**Next, variable binding** (`--mode bound`): the calculator binds `$1..$9` to the question's own
+numbers, so the target is the law itself (`force`: `$1*$2`, `solve`: `($3-$2)/$1`). For the ten
+non-chemistry families this reduces each family to one template, so high scores there show the
+creature picks the right law for each kind of question, not that it computes; the chemistry
+families keep numeric programs and remain the honest hard part.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
