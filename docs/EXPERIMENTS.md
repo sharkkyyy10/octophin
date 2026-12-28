@@ -382,6 +382,20 @@ On longer questions it sometimes writes the wrong template (prime 2%, mod 14%, s
 reads the question through fixed character positions, so an unseen length can change what it
 thinks the question is. Chemistry, which needs a formula read, is untouched.
 
+**Neurogenesis, and a second ladder seed** (`results/ladder-ladder-program-*seed2.json`, commit
+e173208, ladder with program answers, 120 minutes, started together). With `--grow 8` the busiest
+arm splits after two probes without a climb; the control never grows.
+
+| sealed, seed 41000 | ladder, seed 2 (control) | ladder + growth, seed 2 |
+|---|---|---|
+| sizes 1 / 4 / 8 | 79 / 49 / 41% | 75 / 56 / 44% |
+| mean reach | 4.42 | 4.33 |
+| arms / weights / steps | 2 / 1.10M / 41,800 | 4 / 2.21M / 38,320 |
+
+The creature grew only twice, late (85 and 115 minutes), and ended level with the control: no
+measurable effect at this budget. The control replicates the ladder result on a second seed (reach
+4.42 against 4.33 on seed 1, 40.8% at size 8 on both).
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
