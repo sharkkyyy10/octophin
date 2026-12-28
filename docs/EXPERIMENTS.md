@@ -327,6 +327,26 @@ so stored size is not useless, but nothing here is limited by it. Combined with 
 result above, the levers that moved scores tonight were how answers are written, not how many
 weights hold them; books are being dropped from the task creatures.
 
+**The ladder: no books, difficulty that follows the creature** (`experiments/ladder.mjs`,
+`results/ladder-*.json`, commit 4f6fdb2, program answers, 1,104,066 weights, 120 minutes each in
+parallel, one seed). Every training line is a generated science task. The ladder creature starts
+each family at size 1 and climbs a size when it gets 80% on a probe with its own seed; the control
+trains on sizes 1-4 throughout. The sealed test (seed 41000) scores sizes 1-8.
+
+| sealed | fixed 1-4 | ladder |
+|---|---|---|
+| sizes 1 / 2 / 3 / 4 | 81 / 65 / 55 / 50% | 79 / 63 / 51 / 53% |
+| sizes 5 / 6 / 7 / 8 | 34 / 25 / 24 / 18% | **47 / 43 / 46 / 41%** |
+| mean reach | 3.58 | **4.33** |
+| steps | 44,040 | 42,120 |
+
+Reach is the largest size a family gets at least half right, with every smaller size too.
+The ladder took velocity, current, force and energy all the way to size 8; gcd, mod, solve,
+atoms and mass stayed at 0-2 in both, the families blocked by copying or by formula parsing.
+Honest reading: at equal time the ladder gives up 2-4 points on the smallest sizes and gains 13-23
+on the largest, where the control simply never practised. One seed; a second ladder seed runs as
+the control of the growth experiment.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
