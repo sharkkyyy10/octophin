@@ -1,0 +1,129 @@
+// programs.js — answer a science task by writing a short program instead of the number. A strict
+// calculator (no eval, its own parser) runs the program; the creature only has to choose the
+// method and copy the right numbers, and the calculator does the digits exactly.
+//
+// Language: whole numbers, + - * / % ^, unary minus, parentheses, g(a,b) for the greatest common
+// divisor and p(n) for "is n prime" (1 or 0). Division must be exact; every value must stay a safe
+// integer; anything else makes the program invalid (null).
+import { MASS } from './science.js';
+
+export const PROGRAM_MAX = 200;   // characters
+const POW_MAX = 64;               // largest exponent
+const PRIME_MAX = 1e12;           // largest number p() will test
+
+const safe = (x) => (Number.isSafeInteger(x) ? x : null);
+const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+function isPrime(n) { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; }
+
+// Runs a program; returns its integer value, or null when the program is not valid.
+export function runProgram(src) {
+  if (typeof src !== 'string' || src.length === 0 || src.length > PROGRAM_MAX || !/^[0-9+\-*/%^(),gp]+$/.test(src)) return null;
+  let i = 0;
+  const fail = () => { throw new Error('invalid'); };
+  const need = (x) => (x === null ? fail() : x);
+  const eat = (c) => { if (src[i] === c) { i++; return true; } return false; };
+  function expr() {
+    let v = term();
+    for (;;) {
+      if (eat('+')) v = need(safe(v + term()));
+      else if (eat('-')) v = need(safe(v - term()));
+      else return v;
+    }
+  }
+  function term() {
+    let v = unary();
+    for (;;) {
+      if (eat('*')) v = need(safe(v * unary()));
+      else if (eat('/')) { const d = unary(); if (d === 0 || v % d !== 0) fail(); v = need(safe(v / d)) + 0; }
+      else if (eat('%')) { const d = unary(); if (d <= 0 || v < 0) fail(); v = v % d; }
+      else return v;
+    }
+  }
+  function unary() { return eat('-') ? need(safe(-unary())) + 0 : power(); }
+  function power() {
+    const b = atom();
+    if (!eat('^')) return b;
+    const e = unary();
+    if (e < 0 || e > POW_MAX) fail();
+    let v = 1;
+    for (let k = 0; k < e; k++) v = need(safe(v * b));
+    return v;
+  }
+  function atom() {
+    if (eat('(')) { const v = expr(); if (!eat(')')) fail(); return v; }
+    if (src[i] === 'g' || src[i] === 'p') {
+      const f = src[i++];
+      if (!eat('(')) fail();
+      const a = expr();
+      if (f === 'g') {
+        if (!eat(',')) fail();
+        const b = expr();
+        if (!eat(')') || a < 0 || b < 0 || (a === 0 && b === 0)) fail();
+        return gcd(a, b);
+      }
+      if (!eat(')') || a > PRIME_MAX) fail();
+      return isPrime(a) ? 1 : 0;
+    }
+    const s = i;
+    while (src[i] >= '0' && src[i] <= '9') i++;
+    if (i === s || i - s > 15) fail();
+    return need(safe(Number(src.slice(s, i))));
+  }
+  try {
+    const v = expr();
+    return i === src.length ? v : null;
+  } catch { return null; }
+}
+
+// The answer a program gives to a task of this family, as the task would write it, or null.
+export function programAnswer(family, src) {
+  const v = runProgram(src);
+  if (v === null) return null;
+  if (family === 'prime') return v === 1 ? 'yes' : v === 0 ? 'no' : null;
+  return String(v);
+}
+
+const neg = (n) => (n < 0 ? `(${n})` : String(n));
+const times = (...fs) => fs.filter((f, k) => k === 0 || f !== 1).join('*');
+
+// atom occurrences of a formula: [{ el, n, k }] where n is the count and k the bracket multiplier
+function occurrences(formula) {
+  const out = [];
+  const re = /\(([^()]*)\)(\d*)|([A-Z][a-z]?)(\d*)/g;
+  let m;
+  while ((m = re.exec(formula))) {
+    if (m[1] !== undefined) {
+      const k = m[2] ? Number(m[2]) : 1;
+      const inner = /([A-Z][a-z]?)(\d*)/g;
+      let a;
+      while ((a = inner.exec(m[1]))) out.push({ el: a[1], n: a[2] ? Number(a[2]) : 1, k });
+    } else out.push({ el: m[3], n: m[4] ? Number(m[4]) : 1, k: 1 });
+  }
+  return out;
+}
+
+// The canonical program for a science question ('family args='), used as the training target.
+export function programFor(q) {
+  const sp = q.indexOf(' ');
+  const family = q.slice(0, sp);
+  const args = q.slice(sp + 1, -1).split(' ');
+  const n = args.map(Number);
+  switch (family) {
+    case 'gcd': return `g(${n[0]},${n[1]})`;
+    case 'mod': return `${n[0]}%${n[1]}`;
+    case 'prime': return `p(${n[0]})`;
+    case 'pow': return `${n[0]}^${n[1]}`;
+    case 'solve': return `(${neg(n[2])}-${neg(n[1])})/${neg(n[0])}`;   // k x + b = c  ->  x = (c - b) / k
+    case 'velocity': return `${n[0]}+${n[1]}*${n[2]}`;                 // v = u + a t
+    case 'distance': return `${n[0]}*${n[2]}+${n[1]}*${n[2]}*${n[2]}/2`; // s = u t + a t^2 / 2
+    case 'current': return `${n[0]}/${n[1]}`;                          // I = V / R
+    case 'force': return `${n[0]}*${n[1]}`;                            // F = m a
+    case 'energy': return `${n[0]}*${n[1]}*${n[1]}/2`;                 // E = m v^2 / 2
+    case 'atoms': {
+      const terms = occurrences(args[1]).filter((o) => o.el === args[0]).map((o) => times(o.n, o.k));
+      return terms.length ? terms.join('+') : '0';
+    }
+    case 'mass': return occurrences(args[0]).map((o) => times(MASS[o.el], o.n, o.k)).join('+');
+    default: throw new Error('unknown science task');
+  }
+}

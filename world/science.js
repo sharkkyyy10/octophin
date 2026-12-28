@@ -56,10 +56,14 @@ const MAKERS = {
   mass: (s, r) => { const f = formula(s, r); return { q: [f], a: Object.entries(countAtoms(f)).reduce((t, [el, k]) => t + MASS[el] * k, 0) }; },
 };
 
-export function makeScience(family, size, rand) {
+export function makeScience(family, size, rand) { return makeAt(family, size, rand, SCIENCE_MAX[family]); }
+// sizes past the practised range (up to 8), for tests of generalisation to longer problems
+export const SCIENCE_LARGEST = 8;
+export function makeScienceLarger(family, size, rand) { return makeAt(family, size, rand, SCIENCE_LARGEST); }
+function makeAt(family, size, rand, max) {
   const make = MAKERS[family];
   if (!make || !SCIENCE.includes(family)) throw new Error('unknown science task');
-  const s = Math.max(1, Math.min(SCIENCE_MAX[family], size | 0));
+  const s = Math.max(1, Math.min(max, size | 0));
   const t = make(s, rand);
   return { q: `${family} ${t.q.join(' ')}=`, a: String(t.a) };
 }
