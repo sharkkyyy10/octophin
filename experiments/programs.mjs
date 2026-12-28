@@ -10,21 +10,23 @@
 // An answer that reaches the length limit without ending does not count.
 // --mode bound trains on the laws with variables ($1*$2: the calculator binds the question's
 // numbers), so the creature states the method without copying digits; the chemistry families
-// (atoms, mass) keep their numeric programs because a formula is not a number.
+// (atoms, mass) keep their numeric programs because a formula is not a number. --mode bindall also
+// binds the counts inside formulas, so chemistry programs name the atomic masses and point at the
+// counts ($k is the k-th number written anywhere in the question).
 //
-//   node experiments/programs.mjs --mode direct|program|bound [--minutes 120] [--H 256] [--A 2] [--n 128] [--seed 1]
+//   node experiments/programs.mjs --mode direct|program|bound|bindall [--minutes 120] [--H 256] [--A 2] [--n 128] [--seed 1]
 //   OCTOPHIN_SAVE=<file prefix> also writes the trained weights (<prefix>.f32 and <prefix>.json)
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
 import { SCIENCE, SCIENCE_MAX, makeScience, makeScienceLarger } from '../world/science.js';
-import { programFor, boundProgramFor, questionNumbers, programAnswer, PROGRAM_MAX } from '../world/programs.js';
+import { programFor, boundProgramFor, bindAllProgramFor, questionNumbers, questionRuns, programAnswer, PROGRAM_MAX } from '../world/programs.js';
 import { answer } from './selfplay.mjs';
 import { args, commit, round, writeResult } from './lib.mjs';
 
 const a = args();
 const P = { mode: a.mode, minutes: Number(a.minutes || 120), H: Number(a.H || 256), A: Number(a.A || 2), n: Number(a.n || 128), seed: Number(a.seed || 1), batch: 32, lr: 1e-3, every: 15 };
-if (!['direct', 'program', 'bound'].includes(P.mode)) throw new Error('--mode must be direct, program or bound');
+if (!['direct', 'program', 'bound', 'bindall'].includes(P.mode)) throw new Error('--mode must be direct, program, bound or bindall');
 for (const k of ['minutes', 'H', 'A', 'n', 'seed']) if (!(P[k] > 0)) throw new Error(`--${k} must be a positive number`);
 const cfg = { ...B.DEFAULT_CFG, n: P.n, H: P.H, A: P.A };
 const PRACTISED = [1, 2, 3, 4];
@@ -32,7 +34,9 @@ const LARGER = [5, 6, 8];
 // families where the calculator has an operator for the whole task, and families where the
 // creature must know a formula, a parse or a table
 const OPERATOR = ['gcd', 'mod', 'prime', 'pow'];
-const target = (t) => (P.mode === 'program' ? programFor(t.q) : P.mode === 'bound' ? boundProgramFor(t.q) : t.a);
+const TARGET = { direct: (t) => t.a, program: (t) => programFor(t.q), bound: (t) => boundProgramFor(t.q), bindall: (t) => bindAllProgramFor(t.q) };
+const target = TARGET[P.mode];
+const bind = (q) => (P.mode === 'bound' ? questionNumbers(q) : P.mode === 'bindall' ? questionRuns(q) : []);
 
 function batchText(r) {
   const lines = Array.from({ length: 32 }, () => {
@@ -59,7 +63,7 @@ function score(brain, seed, sizes, perCell) {
         const t = size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r);
         const max = P.mode === 'direct' ? 24 : PROGRAM_MAX;
         const out = answer(brain, t.q, max);
-        const got = out.length >= max ? null : P.mode === 'direct' ? out : programAnswer(f, out, P.mode === 'bound' ? questionNumbers(t.q) : []);
+        const got = out.length >= max ? null : P.mode === 'direct' ? out : programAnswer(f, out, bind(t.q));
         if (got === t.a) c++;
       }
       byTask[f][size] = round(c / perCell, 3);

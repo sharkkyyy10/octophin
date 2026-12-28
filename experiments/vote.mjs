@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import * as B from '../brain/brain.js';
 import { SCIENCE, SCIENCE_MAX, makeScience, makeScienceLarger } from '../world/science.js';
-import { programAnswer, questionNumbers, PROGRAM_MAX } from '../world/programs.js';
+import { programAnswer, questionNumbers, questionRuns, PROGRAM_MAX } from '../world/programs.js';
 import { variants, majority } from '../world/symmetry.js';
 import { answer } from './selfplay.mjs';
 import { args, commit, round, writeResult } from './lib.mjs';
@@ -23,9 +23,9 @@ const brain = B.createBrain(meta.cfg, 1);
 const raw = fs.readFileSync(`${P.brain}.f32`);
 if (raw.byteLength !== brain.params.byteLength) throw new Error('weights do not match the saved shape');
 brain.params.set(new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4));
-const program = meta.mode === 'program' || meta.mode === 'bound';
+const program = meta.mode !== 'direct';
 const MAX = program ? PROGRAM_MAX : 24;
-const bind = (q) => (meta.mode === 'bound' ? questionNumbers(q) : []);
+const bind = (q) => (meta.mode === 'bound' ? questionNumbers(q) : meta.mode === 'bindall' ? questionRuns(q) : []);
 
 // one sampled answer at the given temperature; null when it reaches the length limit
 export function sampleAnswer(b, q, maxLen, temp, rand) {

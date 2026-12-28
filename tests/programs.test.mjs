@@ -149,3 +149,29 @@ test('variable binding: $k is the question\'s k-th number, and the laws give eve
     if (!['atoms', 'mass'].includes(f)) assert.ok(!/\d{2}/.test(prog.replace(/\$\d/g, '')), `${prog} copies no numbers`);
   }
 });
+
+test('binding every number: chemistry points at the formula counts, and every answer is right', async () => {
+  const { bindAllProgramFor, questionRuns, questionNumbers } = await import('../world/programs.js');
+  assert.deepEqual(questionRuns('mass H2(CO2)3='), [2, 2, 3]);
+  assert.deepEqual(questionRuns('atoms O NaCl='), []);
+  assert.deepEqual(questionRuns('solve -3 -5 7='), [-3, -5, 7]);
+  assert.equal(bindAllProgramFor('mass H2(CO2)3='), '1*$1+12*$3+16*$2*$3');
+  assert.equal(bindAllProgramFor('atoms O H2(CO2)3='), '$2*$3');
+  assert.equal(bindAllProgramFor('atoms O NaCl='), '0');
+  assert.equal(bindAllProgramFor('mass NaCl='), '23+35');
+  assert.equal(bindAllProgramFor('force 3 4='), '$1*$2');
+  assert.throws(() => bindAllProgramFor('mass He='));
+  assert.equal(runProgram('$10+$2', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 12);
+  assert.equal(runProgram('$100', Array(100).fill(1)), null); // at most two digits
+  assert.equal(runProgram('$01', [1]), null);
+  const r = rng(43);
+  let longest = 0;
+  for (const f of SCIENCE) for (let size = 1; size <= SCIENCE_LARGEST; size++) for (let k = 0; k < 60; k++) {
+    const t = size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r);
+    const prog = bindAllProgramFor(t.q);
+    assert.equal(programAnswer(f, prog, questionRuns(t.q)), t.a, `${t.q} -> ${prog}`);
+    if (!['atoms', 'mass'].includes(f)) assert.deepEqual(questionRuns(t.q), questionNumbers(t.q));
+    longest = Math.max(longest, prog.length);
+  }
+  assert.ok(longest <= PROGRAM_MAX, `longest ${longest}`);
+});

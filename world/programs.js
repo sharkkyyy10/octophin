@@ -6,8 +6,9 @@
 // divisor and p(n) for "is n prime" (1 or 0). Division must be exact; every value must stay a safe
 // integer; numbers have no leading zeros; anything else makes the program invalid (null).
 //
-// Variable binding: $1 .. $9 stand for the question's own numbers (the first, second, ... argument),
-// so a program can state the law (force: $1*$2) without copying digits. The calculator binds them.
+// Variable binding: $1 .. $99 stand for the question's own numbers (the first, second, ... one), so
+// a program can state the law (force: $1*$2) without copying digits. The calculator binds them.
+// A reference takes every digit after the $, so $12 is the twelfth number.
 import { MASS } from './science.js';
 
 export const PROGRAM_MAX = 200;   // characters
@@ -73,10 +74,10 @@ export function runProgram(src, bound = []) {
       return isPrime(a) ? 1 : 0;
     }
     if (eat('$')) {
-      const k = src.charCodeAt(i) - 49; // '1' -> 0
-      if (!(k >= 0 && k <= 8)) fail();
-      i++;
-      return need(safe(Array.isArray(bound) ? bound[k] : undefined));
+      const s = i;
+      while (src[i] >= '0' && src[i] <= '9') i++;
+      if (i === s || i - s > 2 || src[s] === '0') fail();
+      return need(safe(Array.isArray(bound) ? bound[Number(src.slice(s, i)) - 1] : undefined));
     }
     const s = i;
     while (src[i] >= '0' && src[i] <= '9') i++;
@@ -121,6 +122,44 @@ function occurrences(formula) {
 export function questionNumbers(q) {
   const sp = q.indexOf(' ');
   return q.slice(sp + 1, -1).split(' ').map((x) => (/^-?\d+$/.test(x) ? Number(x) : NaN));
+}
+
+// Every number written anywhere in the question's arguments, in order, including the counts
+// inside a chemical formula ('mass H2(CO2)3=' gives [2, 2, 3]). For questions whose arguments are
+// all plain numbers this is the same list as questionNumbers.
+export function questionRuns(q) {
+  const sp = q.indexOf(' ');
+  return (q.slice(sp + 1, -1).match(/-?\d+/g) || []).map(Number);
+}
+
+// Like boundProgramFor, but chemistry also points at the formula's counts instead of copying
+// them: the creature writes the atomic masses and the structure, the calculator binds the counts.
+export function bindAllProgramFor(q) {
+  const sp = q.indexOf(' ');
+  const family = q.slice(0, sp), args = q.slice(sp + 1, -1).split(' ');
+  if (family !== 'atoms' && family !== 'mass') return boundProgramFor(q);
+  const formula = args[args.length - 1];
+  let ref = 1;
+  const terms = [];
+  const re = /\(([^()]*)\)(\d*)|([A-Z][a-z]?)(\d*)/g;
+  let m;
+  const term = (el, n, k) => {
+    if (family === 'atoms' && el !== args[0]) return;
+    const parts = family === 'mass' ? [String(MASS[el])] : [];
+    if (n) parts.push(n); if (k) parts.push(k);
+    terms.push(parts.length ? parts.join('*') : '1');
+  };
+  while ((m = re.exec(formula))) {
+    if (m[1] !== undefined) {
+      const inner = [], ire = /([A-Z][a-z]?)(\d*)/g;
+      let x;
+      while ((x = ire.exec(m[1]))) inner.push({ el: x[1], n: x[2] ? `$${ref++}` : '' });
+      const k = m[2] ? `$${ref++}` : '';
+      for (const o of inner) term(o.el, o.n, k);
+    } else term(m[3], m[4] ? `$${ref++}` : '', '');
+  }
+  if (family === 'mass' && (!terms.length || terms.some((t) => t.startsWith('undefined')))) throw new Error('unknown formula');
+  return terms.length ? terms.join('+') : '0';
 }
 
 // The law with variables instead of numbers; formula families keep their numeric program.
