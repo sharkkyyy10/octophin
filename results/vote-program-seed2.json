@@ -1,0 +1,448 @@
+{
+ "name": "Vote at test time (program answers)",
+ "date": "2026-12-28T21:03:28.996Z",
+ "commit": "294c66d",
+ "settings": {
+  "brain": "/home/paul19/personal projects/octophin-runs/programs/brains/program-seed2",
+  "K": 16,
+  "temp": 0.7,
+  "per": 20
+ },
+ "trainedAt": "0c6b483",
+ "trainSteps": 46480,
+ "practised": {
+  "greedy": 0.616,
+  "vote": 0.62,
+  "symmetry": 0.625,
+  "byCell": {
+   "gcd:1": {
+    "greedy": 0.85,
+    "vote": 0.85,
+    "symmetry": 0.85
+   },
+   "gcd:2": {
+    "greedy": 0.25,
+    "vote": 0.3,
+    "symmetry": 0.25
+   },
+   "gcd:3": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "gcd:4": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mod:1": {
+    "greedy": 0.85,
+    "vote": 0.85,
+    "symmetry": 1
+   },
+   "mod:2": {
+    "greedy": 0.55,
+    "vote": 0.55,
+    "symmetry": 0.75
+   },
+   "mod:3": {
+    "greedy": 0.1,
+    "vote": 0.1,
+    "symmetry": 0.05
+   },
+   "mod:4": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "prime:1": {
+    "greedy": 0.95,
+    "vote": 0.95,
+    "symmetry": 0.95
+   },
+   "prime:2": {
+    "greedy": 0.9,
+    "vote": 0.9,
+    "symmetry": 0.9
+   },
+   "prime:3": {
+    "greedy": 0.85,
+    "vote": 1,
+    "symmetry": 0.85
+   },
+   "prime:4": {
+    "greedy": 0.8,
+    "vote": 0.8,
+    "symmetry": 0.8
+   },
+   "pow:1": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "pow:2": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "pow:3": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "pow:4": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "solve:1": {
+    "greedy": 0.05,
+    "vote": 0.05,
+    "symmetry": 0.15
+   },
+   "solve:2": {
+    "greedy": 0,
+    "vote": 0.05,
+    "symmetry": 0
+   },
+   "solve:3": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "solve:4": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "velocity:1": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "velocity:2": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "velocity:3": {
+    "greedy": 0.75,
+    "vote": 0.7,
+    "symmetry": 0.75
+   },
+   "velocity:4": {
+    "greedy": 0.85,
+    "vote": 0.85,
+    "symmetry": 0.85
+   },
+   "distance:1": {
+    "greedy": 0.95,
+    "vote": 0.9,
+    "symmetry": 0.95
+   },
+   "distance:2": {
+    "greedy": 0.8,
+    "vote": 0.8,
+    "symmetry": 0.8
+   },
+   "distance:3": {
+    "greedy": 0.6,
+    "vote": 0.5,
+    "symmetry": 0.6
+   },
+   "distance:4": {
+    "greedy": 0.5,
+    "vote": 0.5,
+    "symmetry": 0.5
+   },
+   "current:1": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "current:2": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "current:3": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "current:4": {
+    "greedy": 0.75,
+    "vote": 0.85,
+    "symmetry": 0.8
+   },
+   "force:1": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "force:2": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "force:3": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "force:4": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "energy:1": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "energy:2": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "energy:3": {
+    "greedy": 1,
+    "vote": 1,
+    "symmetry": 1
+   },
+   "energy:4": {
+    "greedy": 0.95,
+    "vote": 0.95,
+    "symmetry": 0.95
+   },
+   "atoms:1": {
+    "greedy": 0.35,
+    "vote": 0.35,
+    "symmetry": 0.35
+   },
+   "atoms:2": {
+    "greedy": 0.15,
+    "vote": 0.2,
+    "symmetry": 0.15
+   },
+   "atoms:3": {
+    "greedy": 0.2,
+    "vote": 0.2,
+    "symmetry": 0.2
+   },
+   "atoms:4": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mass:1": {
+    "greedy": 0.55,
+    "vote": 0.55,
+    "symmetry": 0.55
+   },
+   "mass:2": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mass:3": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mass:4": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   }
+  }
+ },
+ "larger": {
+  "greedy": 0.283,
+  "vote": 0.3,
+  "symmetry": 0.29,
+  "byCell": {
+   "gcd:5": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "gcd:6": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "gcd:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mod:5": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mod:6": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mod:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "prime:5": {
+    "greedy": 0.05,
+    "vote": 0.2,
+    "symmetry": 0.05
+   },
+   "prime:6": {
+    "greedy": 0,
+    "vote": 0.1,
+    "symmetry": 0
+   },
+   "prime:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "pow:5": {
+    "greedy": 0.85,
+    "vote": 0.85,
+    "symmetry": 0.85
+   },
+   "pow:6": {
+    "greedy": 0.75,
+    "vote": 0.75,
+    "symmetry": 0.75
+   },
+   "pow:8": {
+    "greedy": 0.4,
+    "vote": 0.4,
+    "symmetry": 0.4
+   },
+   "solve:5": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "solve:6": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "solve:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "velocity:5": {
+    "greedy": 0.4,
+    "vote": 0.4,
+    "symmetry": 0.4
+   },
+   "velocity:6": {
+    "greedy": 0.35,
+    "vote": 0.35,
+    "symmetry": 0.4
+   },
+   "velocity:8": {
+    "greedy": 0.35,
+    "vote": 0.35,
+    "symmetry": 0.4
+   },
+   "distance:5": {
+    "greedy": 0.3,
+    "vote": 0.4,
+    "symmetry": 0.3
+   },
+   "distance:6": {
+    "greedy": 0.35,
+    "vote": 0.3,
+    "symmetry": 0.35
+   },
+   "distance:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "current:5": {
+    "greedy": 0.9,
+    "vote": 1,
+    "symmetry": 0.95
+   },
+   "current:6": {
+    "greedy": 0.55,
+    "vote": 0.7,
+    "symmetry": 0.5
+   },
+   "current:8": {
+    "greedy": 0.4,
+    "vote": 0.6,
+    "symmetry": 0.5
+   },
+   "force:5": {
+    "greedy": 0.9,
+    "vote": 0.9,
+    "symmetry": 0.9
+   },
+   "force:6": {
+    "greedy": 0.75,
+    "vote": 0.7,
+    "symmetry": 0.75
+   },
+   "force:8": {
+    "greedy": 0.8,
+    "vote": 0.7,
+    "symmetry": 0.85
+   },
+   "energy:5": {
+    "greedy": 0.7,
+    "vote": 0.75,
+    "symmetry": 0.7
+   },
+   "energy:6": {
+    "greedy": 0.6,
+    "vote": 0.55,
+    "symmetry": 0.6
+   },
+   "energy:8": {
+    "greedy": 0.45,
+    "vote": 0.45,
+    "symmetry": 0.45
+   },
+   "atoms:5": {
+    "greedy": 0.2,
+    "vote": 0.25,
+    "symmetry": 0.25
+   },
+   "atoms:6": {
+    "greedy": 0.1,
+    "vote": 0.05,
+    "symmetry": 0.05
+   },
+   "atoms:8": {
+    "greedy": 0.05,
+    "vote": 0.05,
+    "symmetry": 0.05
+   },
+   "mass:5": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mass:6": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   },
+   "mass:8": {
+    "greedy": 0,
+    "vote": 0,
+    "symmetry": 0
+   }
+  }
+ },
+ "note": "Same sealed seeds as experiments/programs.mjs. Greedy is the single most likely answer; vote is the most common result of K sampled answers. No answer key is used before scoring."
+}

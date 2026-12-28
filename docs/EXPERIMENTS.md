@@ -347,6 +347,24 @@ Honest reading: at equal time the ladder gives up 2-4 points on the smallest siz
 on the largest, where the control simply never practised. One seed; a second ladder seed runs as
 the control of the growth experiment.
 
+**Thinking more at test time** (`experiments/vote.mjs`, `results/vote-*.json`, the four brains
+above, same sealed questions; no answer key before scoring). Greedy reproduces each training
+run's own sealed score exactly. Vote takes the most common result of 16 sampled answers at
+temperature 0.7; symmetry answers the question and up to three rewrites with the same answer
+(`world/symmetry.js`) and takes the majority.
+
+| practised / larger | greedy | vote of 16 | symmetry |
+|---|---|---|---|
+| direct, seed 1 | 19.4 / 3.5% | 20.0 / 3.3% | 19.5 / 3.6% |
+| direct, seed 2 | 19.3 / 4.3% | 18.9 / 4.0% | 19.4 / 4.2% |
+| program, seed 1 | 61.1 / 26.7% | 62.4 / 26.9% | 62.4 / 27.9% |
+| program, seed 2 | 61.6 / 28.3% | 62.0 / 30.0% | 62.5 / 29.0% |
+
+Honest reading: small. Nothing for direct answers; for programs, one to two points, in the same
+direction on both seeds, and most of it on `mod`, where adding the divisor to the number gives the
+creature a second look (49 to 56% and 38 to 45%). Voting cannot fix a creature that is reliably
+wrong; it only helps where its mistakes are scattered.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
