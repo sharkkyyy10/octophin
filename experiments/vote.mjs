@@ -2,13 +2,15 @@
 // experiments/programs.mjs) answers each sealed question K times by sampling; the answers are
 // turned into results (a program's result comes from the calculator) and the most common result is
 // its answer. The greedy single answer is scored on the same questions for comparison. Nothing
-// here sees the right answer before scoring.
+// here sees the right answer before scoring. A third score, symmetry, answers the question and its
+// rewrites with the same answer (world/symmetry.js) greedily and takes the most common result.
 //
 //   node experiments/vote.mjs --brain <prefix> [--K 16] [--temp 0.7] [--per 20]
 import fs from 'node:fs';
 import * as B from '../brain/brain.js';
 import { SCIENCE, SCIENCE_MAX, makeScience, makeScienceLarger } from '../world/science.js';
 import { programAnswer, PROGRAM_MAX } from '../world/programs.js';
+import { variants, majority } from '../world/symmetry.js';
 import { answer } from './selfplay.mjs';
 import { args, commit, round, writeResult } from './lib.mjs';
 
@@ -45,24 +47,27 @@ export function sampleAnswer(b, q, maxLen, temp, rand) {
 const result = (f, out) => (out === null || out.length >= MAX ? null : program ? programAnswer(f, out) : out);
 
 function score(seed, sizes) {
-  const r = B.rng(seed), rs = B.rng(seed + 7);
+  const r = B.rng(seed), rs = B.rng(seed + 7), rv = B.rng(seed + 11);
   const cell = {};
-  let g = 0, v = 0, n = 0;
+  let g = 0, v = 0, y = 0, n = 0;
   for (const f of SCIENCE) for (const size of sizes) {
-    let cg = 0, cv = 0;
+    let cg = 0, cv = 0, cy = 0;
     for (let k = 0; k < P.per; k++) {
       const t = size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r);
-      if (result(f, answer(brain, t.q, MAX)) === t.a) cg++;
+      const first = result(f, answer(brain, t.q, MAX));
+      if (first === t.a) cg++;
+      const vs = variants(t.q, rv);
+      if (majority([first, ...vs.slice(1).map((q) => result(f, answer(brain, q, MAX)))]) === t.a) cy++;
       const counts = new Map();
       for (let j = 0; j < P.K; j++) { const x = result(f, sampleAnswer(brain, t.q, MAX, P.temp, rs)); if (x !== null) counts.set(x, (counts.get(x) || 0) + 1); }
       let best = null, bc = 0;
       for (const [x, c] of counts) if (c > bc) { best = x; bc = c; } // first most common wins ties
       if (best === t.a) cv++;
     }
-    cell[`${f}:${size}`] = { greedy: round(cg / P.per, 3), vote: round(cv / P.per, 3) };
-    g += cg; v += cv; n += P.per;
+    cell[`${f}:${size}`] = { greedy: round(cg / P.per, 3), vote: round(cv / P.per, 3), symmetry: round(cy / P.per, 3) };
+    g += cg; v += cv; y += cy; n += P.per;
   }
-  return { greedy: round(g / n, 3), vote: round(v / n, 3), byCell: cell };
+  return { greedy: round(g / n, 3), vote: round(v / n, 3), symmetry: round(y / n, 3), byCell: cell };
 }
 
 const out = {
@@ -72,4 +77,4 @@ const out = {
   note: 'Same sealed seeds as experiments/programs.mjs. Greedy is the single most likely answer; vote is the most common result of K sampled answers. No answer key is used before scoring.',
 };
 const name = P.brain.split('/').pop();
-console.log(`wrote ${writeResult(`vote-${name}`, out)}: practised greedy ${out.practised.greedy} vote ${out.practised.vote}; larger greedy ${out.larger.greedy} vote ${out.larger.vote}`);
+console.log(`wrote ${writeResult(`vote-${name}`, out)}: practised greedy ${out.practised.greedy} vote ${out.practised.vote} symmetry ${out.practised.symmetry}; larger greedy ${out.larger.greedy} vote ${out.larger.vote} symmetry ${out.larger.symmetry}`);
