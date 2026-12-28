@@ -1,0 +1,291 @@
+{
+ "name": "Scale: one creature, every world (dense2m)",
+ "date": "2026-12-28T21:09:27.201Z",
+ "commit": "19f24c8",
+ "examKey": "secret",
+ "settings": {
+  "name": "dense2m",
+  "minutes": 240,
+  "H": 1024,
+  "A": 2,
+  "k": 0,
+  "n": 64,
+  "batch": 32,
+  "lr": 0.001,
+  "every": 30
+ },
+ "params": 2299586,
+ "steps": 34360,
+ "curve": [
+  {
+   "minutes": 30,
+   "steps": 5220,
+   "selfplay": 0.018,
+   "structures": 0.36,
+   "science": 0.094
+  },
+  {
+   "minutes": 60.1,
+   "steps": 10400,
+   "selfplay": 0.145,
+   "structures": 0.413,
+   "science": 0.1
+  },
+  {
+   "minutes": 90.1,
+   "steps": 15320,
+   "selfplay": 0.145,
+   "structures": 0.427,
+   "science": 0.117
+  },
+  {
+   "minutes": 120,
+   "steps": 20040,
+   "selfplay": 0.2,
+   "structures": 0.36,
+   "science": 0.144
+  },
+  {
+   "minutes": 150.1,
+   "steps": 24020,
+   "selfplay": 0.109,
+   "structures": 0.413,
+   "science": 0.133
+  },
+  {
+   "minutes": 180.1,
+   "steps": 27980,
+   "selfplay": 0.109,
+   "structures": 0.453,
+   "science": 0.156
+  },
+  {
+   "minutes": 210.1,
+   "steps": 31580,
+   "selfplay": 0.164,
+   "structures": 0.307,
+   "science": 0.183
+  },
+  {
+   "minutes": 240,
+   "steps": 34360,
+   "selfplay": 0.145,
+   "structures": 0.427,
+   "science": 0.122
+  }
+ ],
+ "practised": {
+  "selfplay": {
+   "overall": 0.173,
+   "byTask": {
+    "count": {
+     "2": 0.75,
+     "4": 0.35,
+     "6": 0.25
+    },
+    "sort": {
+     "2": 0.2,
+     "3": 0,
+     "4": 0
+    },
+    "reverse": {
+     "2": 0.3,
+     "3": 0,
+     "4": 0
+    },
+    "add": {
+     "1": 0.05,
+     "2": 0
+    }
+   }
+  },
+  "structures": {
+   "overall": 0.397,
+   "byTask": {
+    "calc": {
+     "1": 0.05,
+     "2": 0,
+     "3": 0.05
+    },
+    "bool": {
+     "1": 0.7,
+     "2": 0.7,
+     "3": 0.8
+    },
+    "bal": {
+     "2": 0.8,
+     "3": 0.7,
+     "4": 0.85
+    },
+    "tree": {
+     "1": 0.7,
+     "2": 0.45
+    },
+    "json": {
+     "1": 0.05,
+     "2": 0.05
+    },
+    "sum": {
+     "1": 0,
+     "2": 0.05
+    }
+   }
+  },
+  "science": {
+   "overall": 0.138,
+   "byTask": {
+    "gcd": {
+     "1": 0.1,
+     "2": 0.15,
+     "3": 0
+    },
+    "mod": {
+     "1": 0,
+     "2": 0.05,
+     "3": 0
+    },
+    "prime": {
+     "1": 0.95,
+     "2": 0.75,
+     "3": 0.6
+    },
+    "pow": {
+     "1": 0.45,
+     "2": 0.05,
+     "3": 0.15
+    },
+    "solve": {
+     "1": 0.05,
+     "2": 0,
+     "3": 0
+    },
+    "velocity": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "distance": {
+     "1": 0.05,
+     "2": 0,
+     "3": 0
+    },
+    "current": {
+     "1": 0.45,
+     "2": 0.25,
+     "3": 0.2
+    },
+    "force": {
+     "1": 0,
+     "2": 0.05,
+     "3": 0
+    },
+    "energy": {
+     "1": 0.05,
+     "2": 0,
+     "3": 0
+    },
+    "atoms": {
+     "1": 0.5,
+     "2": 0.1,
+     "3": 0
+    },
+    "mass": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   }
+  }
+ },
+ "larger": {
+  "selfplay": {
+   "overall": 0.01,
+   "byTask": {
+    "count": {
+     "10": 0.05
+    },
+    "sort": {
+     "6": 0
+    },
+    "reverse": {
+     "6": 0
+    },
+    "add": {
+     "3": 0,
+     "4": 0
+    }
+   }
+  },
+  "structures": {
+   "overall": 0.308,
+   "byTask": {
+    "calc": {
+     "5": 0
+    },
+    "bool": {
+     "5": 0.9
+    },
+    "bal": {
+     "6": 0.65
+    },
+    "tree": {
+     "3": 0.3
+    },
+    "json": {
+     "3": 0
+    },
+    "sum": {
+     "4": 0
+    }
+   }
+  },
+  "science": {
+   "overall": 0.029,
+   "byTask": {
+    "gcd": {
+     "4": 0
+    },
+    "mod": {
+     "4": 0
+    },
+    "prime": {
+     "4": 0.1
+    },
+    "pow": {
+     "4": 0.1
+    },
+    "solve": {
+     "4": 0
+    },
+    "velocity": {
+     "4": 0
+    },
+    "distance": {
+     "4": 0
+    },
+    "current": {
+     "4": 0.1
+    },
+    "force": {
+     "4": 0
+    },
+    "energy": {
+     "4": 0
+    },
+    "atoms": {
+     "4": 0.05
+    },
+    "mass": {
+     "4": 0
+    }
+   }
+  }
+ },
+ "examB": {
+  "alice": 3.3476,
+  "pride-and-prejudice": 3.3867,
+  "origin-of-species": 3.4584,
+  "shakespeare": 3.5825
+ },
+ "note": "Half of every batch is book text, half generated tasks. Exact-match accuracy on sealed tasks (fixed seed, 20 per family and size); bits per character on each lesson's exam B, read once at the end."
+}

@@ -310,6 +310,23 @@ non-chemistry families this reduces each family to one template, so high scores 
 creature picks the right law for each kind of question, not that it computes; the chemistry
 families keep numeric programs and remain the honest hard part.
 
+**2M, 10M and 100M on the same diet** (`experiments/scale.mjs`, `results/scale-*.json`, commit
+19f24c8, 240 minutes each in parallel on the monotonic clock, secret exam key, sleep blocked; half
+book text, half generated tasks). All three compute 2 arms per character; only stored size differs.
+
+| sealed, 240 minutes | dense 2.30M | sparse 10.34M (9 arms) | sparse 99.97M (87 arms) |
+|---|---|---|---|
+| steps | 34,360 | 11,760 | 13,540 |
+| self-play / structures / science, practised | 17.3 / 39.7 / 13.8% | 10.5 / 40.7 / 11.0% | 18.2 / 30.3 / 11.8% |
+| exam B (alice, pride, origin, shakespeare) | **3.35 / 3.39 / 3.46 / 3.58** | 3.62 / 3.60 / 3.65 / 3.88 | 3.49 / 3.57 / 3.61 / 3.79 |
+
+Honest reading: at equal time the small dense creature wins on the books and ties on the tasks; it
+takes about three times as many steps (a sparse step pays for gate and arm selection, and the
+lazy optimiser only helps the arms it skips). 100M edges 10M at similar step counts on the books,
+so stored size is not useless, but nothing here is limited by it. Combined with the programs
+result above, the levers that moved scores tonight were how answers are written, not how many
+weights hold them; books are being dropped from the task creatures.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
