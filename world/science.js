@@ -63,7 +63,7 @@ export function makeScienceLarger(family, size, rand) { return makeAt(family, si
 function makeAt(family, size, rand, max) {
   const make = MAKERS[family];
   if (!make || !SCIENCE.includes(family)) throw new Error('unknown science task');
-  const s = Math.max(1, Math.min(max, size | 0));
+  const s = Math.max(1, Math.min(max, Math.floor(Number(size)) || 1));
   const t = make(s, rand);
   return { q: `${family} ${t.q.join(' ')}=`, a: String(t.a) };
 }

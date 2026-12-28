@@ -3,6 +3,7 @@
 // practised sizes and at the larger ones; the calculator must refuse anything that is not a valid,
 // exact, bounded whole-number program.
 import test from 'node:test';
+import { performance } from 'node:perf_hooks';
 import assert from 'node:assert/strict';
 import { rng } from '../brain/brain.js';
 import { SCIENCE, SCIENCE_MAX, SCIENCE_LARGEST, makeScience, makeScienceLarger } from '../world/science.js';
@@ -45,4 +46,83 @@ test('the larger generator really makes larger problems, and the practised one i
   const len = (gen, size) => { const r = rng(5); let s = 0; for (let k = 0; k < 200; k++) s += gen('mass', size, r).q.length; return s; };
   assert.ok(len(makeScienceLarger, 8) > 1.5 * len(makeScience, 4));
   assert.throws(() => makeScienceLarger('alchemy', 5, rng(1)));
+});
+
+test('edge cases: no negative zero, no negative primes, no leading zeros, safe-integer bounds', () => {
+  for (const src of ['0*(-1)', '(-1)*0', '(0*(-1))^1', '(0*(-1))%3', '(0*(-1))-0', '0/(-1)', '-0']) assert.ok(Object.is(runProgram(src), 0), src);
+  for (const src of ['p(-5)', 'p(-1)', '007', '01+2', 'g(-6,4)', '5%(-3)', '0/0', '1++2', '1**2', '2^^3', '+1', 'p()', 'g', 'p',
+    '1g(1,2)', '(1)(2)', '1(2)', 'g(1,2,3)', 'g(,)', '1\n', '9007199254740992', '2^53', '900719925474099*10+2', '-(900719925474099*10+2)']) assert.equal(runProgram(src), null, src);
+  const ok = [['9007199254740991', 9007199254740991], ['2^52-1+2^52', 2 ** 53 - 1], ['0^0', 1], ['(-2)^3', -8], ['1^64', 1], ['g(7,0)', 7],
+    ['g(g(12,18),g(18,24))', 6], ['0%5', 0], ['(-6)/2', -3], ['6/(-2)', -3], ['1*-2', -2], ['p(2)', 1], ['p(0)', 0], ['p(10000000019)', null], ['p(9999999967)', 1],
+    ['10', 10], ['0', 0], ['('.repeat(90) + '1' + ')'.repeat(90), 1], ['-'.repeat(150) + '1', 1]];
+  for (const [src, v] of ok) assert.equal(runProgram(src), v, src);
+  assert.equal(programAnswer('prime', '1'), 'yes');
+  assert.equal(programAnswer('prime', '-1'), null);
+  assert.equal(runProgram('9'.repeat(16)), null); // 9999999999999999 is above the largest safe integer
+  assert.equal(runProgram('1'.repeat(16)), 1111111111111111);
+  assert.equal(runProgram('9'.repeat(PROGRAM_MAX)), null);
+});
+
+test('the slowest program the calculator accepts still runs quickly', () => {
+  const src = Array(13).fill('p(9999999967)').join('+'); // a prime near the largest p() accepts, as often as fits
+  assert.ok(src.length <= PROGRAM_MAX);
+  const t = performance.now();
+  assert.equal(runProgram(src), 13);
+  assert.ok(performance.now() - t < 500, 'calculator too slow');
+});
+
+test('the calculator agrees with exact big-integer arithmetic on random programs', () => {
+  const r = rng(99);
+  const pick = (n) => Math.floor(r() * n);
+  // build random expressions and evaluate them independently with BigInt
+  function make(depth) {
+    if (depth === 0 || r() < 0.3) { const n = BigInt(pick(2000)); return [String(n), n]; }
+    const [as, av] = make(depth - 1), [bs, bv] = make(depth - 1);
+    const op = pick(5);
+    if (av === null || (bv === null && op !== 4)) return [op === 4 ? `(-${as})` : `(${as}+${bs})`, null];
+    switch (op) {
+      case 0: return [`(${as}+${bs})`, av + bv];
+      case 1: return [`(${as}-${bs})`, av - bv];
+      case 2: return [`(${as}*${bs})`, av * bv];
+      case 3: return bv !== 0n && av % bv === 0n ? [`(${as}/${bs})`, av / bv] : [`(${as}/${bs})`, null];
+      default: return [`(-${as})`, -av];
+    }
+  }
+  const MAX = BigInt(Number.MAX_SAFE_INTEGER);
+  let valid = 0;
+  for (let k = 0; k < 3000; k++) {
+    const [src, v] = make(4);
+    if (src.length > PROGRAM_MAX) continue;
+    const got = runProgram(src);
+    // intermediate overflow can make the calculator refuse even if the end value is safe, so a
+    // refusal is allowed when the exact value is in range; a wrong number never is
+    if (v === null || v > MAX || v < -MAX) assert.ok(got === null || BigInt(got) === v, src);
+    else { assert.ok(got === null || BigInt(got) === v, `${src}: ${got} vs ${v}`); if (got !== null) valid++; }
+  }
+  assert.ok(valid > 1500, `only ${valid} random programs were checked`);
+});
+
+test('bad questions are refused, and practised questions with their programs fit a 128-character window', () => {
+  assert.throws(() => programFor('alchemy 1='));
+  assert.throws(() => programFor('force 3 4'));
+  assert.throws(() => programFor('mass He='));
+  assert.throws(() => programFor('mass ='));
+  assert.equal(programFor('atoms O H2='), '0');
+  assert.equal(programFor('mass H2O='), '1*2+16');
+  assert.equal(programFor('mass (OH)2='), '16*2+1*2');
+  assert.equal(programFor('solve -3 -5 7='), '(7-(-5))/(-3)');
+  const r = rng(8);
+  for (const f of SCIENCE) for (let size = 1; size <= SCIENCE_MAX[f]; size++) for (let k = 0; k < 100; k++) {
+    const t = makeScience(f, size, r);
+    assert.ok(t.q.length + programFor(t.q).length + 1 <= 128, `${t.q}${programFor(t.q)}`);
+  }
+});
+
+test('every family can make larger problems', () => {
+  for (const f of SCIENCE) {
+    const r1 = rng(4), r2 = rng(4);
+    let small = 0, big = 0;
+    for (let k = 0; k < 100; k++) { small += makeScience(f, SCIENCE_MAX[f], r1).q.length; big += makeScienceLarger(f, SCIENCE_LARGEST, r2).q.length; }
+    assert.ok(big > small, f);
+  }
 });

@@ -4,16 +4,21 @@
 //
 // Language: whole numbers, + - * / % ^, unary minus, parentheses, g(a,b) for the greatest common
 // divisor and p(n) for "is n prime" (1 or 0). Division must be exact; every value must stay a safe
-// integer; anything else makes the program invalid (null).
+// integer; numbers have no leading zeros; anything else makes the program invalid (null).
 import { MASS } from './science.js';
 
 export const PROGRAM_MAX = 200;   // characters
 const POW_MAX = 64;               // largest exponent
-const PRIME_MAX = 1e12;           // largest number p() will test
+const PRIME_MAX = 1e10;           // largest number p() will test (at most 1e5 trial divisions)
 
-const safe = (x) => (Number.isSafeInteger(x) ? x : null);
+const safe = (x) => (Number.isSafeInteger(x) ? x + 0 : null); // + 0 turns -0 into 0
 const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-function isPrime(n) { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; }
+function isPrime(n) {
+  if (n < 2) return false;
+  if (n % 2 === 0) return n === 2;
+  for (let d = 3; d * d <= n; d += 2) if (n % d === 0) return false;
+  return true;
+}
 
 // Runs a program; returns its integer value, or null when the program is not valid.
 export function runProgram(src) {
@@ -34,12 +39,12 @@ export function runProgram(src) {
     let v = unary();
     for (;;) {
       if (eat('*')) v = need(safe(v * unary()));
-      else if (eat('/')) { const d = unary(); if (d === 0 || v % d !== 0) fail(); v = need(safe(v / d)) + 0; }
-      else if (eat('%')) { const d = unary(); if (d <= 0 || v < 0) fail(); v = v % d; }
+      else if (eat('/')) { const d = unary(); if (d === 0 || v % d !== 0) fail(); v = need(safe(v / d)); }
+      else if (eat('%')) { const d = unary(); if (d <= 0 || v < 0) fail(); v = need(safe(v % d)); }
       else return v;
     }
   }
-  function unary() { return eat('-') ? need(safe(-unary())) + 0 : power(); }
+  function unary() { return eat('-') ? need(safe(-unary())) : power(); }
   function power() {
     const b = atom();
     if (!eat('^')) return b;
@@ -61,17 +66,17 @@ export function runProgram(src) {
         if (!eat(')') || a < 0 || b < 0 || (a === 0 && b === 0)) fail();
         return gcd(a, b);
       }
-      if (!eat(')') || a > PRIME_MAX) fail();
+      if (!eat(')') || a < 0 || a > PRIME_MAX) fail();
       return isPrime(a) ? 1 : 0;
     }
     const s = i;
     while (src[i] >= '0' && src[i] <= '9') i++;
-    if (i === s || i - s > 15) fail();
+    if (i === s || i - s > 16 || (src[s] === '0' && i - s > 1)) fail();
     return need(safe(Number(src.slice(s, i))));
   }
   try {
     const v = expr();
-    return i === src.length ? v : null;
+    return i === src.length ? safe(v) : null;
   } catch { return null; }
 }
 
@@ -86,7 +91,8 @@ export function programAnswer(family, src) {
 const neg = (n) => (n < 0 ? `(${n})` : String(n));
 const times = (...fs) => fs.filter((f, k) => k === 0 || f !== 1).join('*');
 
-// atom occurrences of a formula: [{ el, n, k }] where n is the count and k the bracket multiplier
+// atom occurrences of a formula with at most one level of brackets (all the science world makes):
+// [{ el, n, k }] where n is the count and k the bracket multiplier
 function occurrences(formula) {
   const out = [];
   const re = /\(([^()]*)\)(\d*)|([A-Z][a-z]?)(\d*)/g;
@@ -105,6 +111,7 @@ function occurrences(formula) {
 // The canonical program for a science question ('family args='), used as the training target.
 export function programFor(q) {
   const sp = q.indexOf(' ');
+  if (sp < 1 || !q.endsWith('=')) throw new Error('not a science question');
   const family = q.slice(0, sp);
   const args = q.slice(sp + 1, -1).split(' ');
   const n = args.map(Number);
@@ -123,7 +130,11 @@ export function programFor(q) {
       const terms = occurrences(args[1]).filter((o) => o.el === args[0]).map((o) => times(o.n, o.k));
       return terms.length ? terms.join('+') : '0';
     }
-    case 'mass': return occurrences(args[0]).map((o) => times(MASS[o.el], o.n, o.k)).join('+');
+    case 'mass': {
+      const occ = occurrences(args[0]);
+      if (!occ.length || occ.some((o) => !(o.el in MASS))) throw new Error('unknown formula');
+      return occ.map((o) => times(MASS[o.el], o.n, o.k)).join('+');
+    }
     default: throw new Error('unknown science task');
   }
 }
