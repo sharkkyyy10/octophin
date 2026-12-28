@@ -126,3 +126,26 @@ test('every family can make larger problems', () => {
     assert.ok(big > small, f);
   }
 });
+
+test('variable binding: $k is the question\'s k-th number, and the laws give every answer at every size', async () => {
+  const { boundProgramFor, questionNumbers } = await import('../world/programs.js');
+  assert.equal(runProgram('$1*$2', [3, 4]), 12);
+  assert.equal(runProgram('($3-$2)/$1', [-3, -5, 7]), -4);
+  assert.equal(runProgram('$1+1', []), null);          // nothing bound
+  assert.equal(runProgram('$3', [1, 2]), null);
+  assert.equal(runProgram('$1', [NaN]), null);         // a formula cannot be bound
+  assert.equal(runProgram('$0', [1]), null);
+  assert.equal(runProgram('$', [1]), null);
+  assert.equal(runProgram('$12', [1, 2]), null);       // $1 then a stray digit
+  assert.equal(runProgram('$1', 'abc'), null);
+  assert.equal(runProgram('$1$2', [1, 2]), null);
+  assert.deepEqual(questionNumbers('solve -3 -5 7='), [-3, -5, 7]);
+  assert.ok(questionNumbers('atoms O H2O=').every(Number.isNaN));
+  const r = rng(41);
+  for (const f of SCIENCE) for (let size = 1; size <= SCIENCE_LARGEST; size++) for (let k = 0; k < 40; k++) {
+    const t = size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r);
+    const prog = boundProgramFor(t.q);
+    assert.equal(programAnswer(f, prog, questionNumbers(t.q)), t.a, `${t.q} -> ${prog}`);
+    if (!['atoms', 'mass'].includes(f)) assert.ok(!/\d{2}/.test(prog.replace(/\$\d/g, '')), `${prog} copies no numbers`);
+  }
+});

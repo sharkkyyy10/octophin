@@ -5,6 +5,9 @@
 // Language: whole numbers, + - * / % ^, unary minus, parentheses, g(a,b) for the greatest common
 // divisor and p(n) for "is n prime" (1 or 0). Division must be exact; every value must stay a safe
 // integer; numbers have no leading zeros; anything else makes the program invalid (null).
+//
+// Variable binding: $1 .. $9 stand for the question's own numbers (the first, second, ... argument),
+// so a program can state the law (force: $1*$2) without copying digits. The calculator binds them.
 import { MASS } from './science.js';
 
 export const PROGRAM_MAX = 200;   // characters
@@ -21,8 +24,8 @@ function isPrime(n) {
 }
 
 // Runs a program; returns its integer value, or null when the program is not valid.
-export function runProgram(src) {
-  if (typeof src !== 'string' || src.length === 0 || src.length > PROGRAM_MAX || !/^[0-9+\-*/%^(),gp]+$/.test(src)) return null;
+export function runProgram(src, bound = []) {
+  if (typeof src !== 'string' || src.length === 0 || src.length > PROGRAM_MAX || !/^[0-9+\-*/%^(),gp$]+$/.test(src)) return null;
   let i = 0;
   const fail = () => { throw new Error('invalid'); };
   const need = (x) => (x === null ? fail() : x);
@@ -69,6 +72,12 @@ export function runProgram(src) {
       if (!eat(')') || a < 0 || a > PRIME_MAX) fail();
       return isPrime(a) ? 1 : 0;
     }
+    if (eat('$')) {
+      const k = src.charCodeAt(i) - 49; // '1' -> 0
+      if (!(k >= 0 && k <= 8)) fail();
+      i++;
+      return need(safe(Array.isArray(bound) ? bound[k] : undefined));
+    }
     const s = i;
     while (src[i] >= '0' && src[i] <= '9') i++;
     if (i === s || i - s > 16 || (src[s] === '0' && i - s > 1)) fail();
@@ -81,8 +90,8 @@ export function runProgram(src) {
 }
 
 // The answer a program gives to a task of this family, as the task would write it, or null.
-export function programAnswer(family, src) {
-  const v = runProgram(src);
+export function programAnswer(family, src, bound = []) {
+  const v = runProgram(src, bound);
   if (v === null) return null;
   if (family === 'prime') return v === 1 ? 'yes' : v === 0 ? 'no' : null;
   return String(v);
@@ -106,6 +115,20 @@ function occurrences(formula) {
     } else out.push({ el: m[3], n: m[4] ? Number(m[4]) : 1, k: 1 });
   }
   return out;
+}
+
+// The question's numbers in order (non-numbers such as formulas become NaN and cannot be bound).
+export function questionNumbers(q) {
+  const sp = q.indexOf(' ');
+  return q.slice(sp + 1, -1).split(' ').map((x) => (/^-?\d+$/.test(x) ? Number(x) : NaN));
+}
+
+// The law with variables instead of numbers; formula families keep their numeric program.
+const LAWS = { gcd: 'g($1,$2)', mod: '$1%$2', prime: 'p($1)', pow: '$1^$2', solve: '($3-$2)/$1', velocity: '$1+$2*$3',
+  distance: '$1*$3+$2*$3*$3/2', current: '$1/$2', force: '$1*$2', energy: '$1*$2*$2/2' };
+export function boundProgramFor(q) {
+  const family = q.slice(0, q.indexOf(' '));
+  return LAWS[family] || programFor(q);
 }
 
 // The canonical program for a science question ('family args='), used as the training target.
