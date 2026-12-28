@@ -396,6 +396,14 @@ The creature grew only twice, late (85 and 115 minutes), and ended level with th
 measurable effect at this budget. The control replicates the ladder result on a second seed (reach
 4.42 against 4.33 on seed 1, 40.8% at size 8 on both).
 
+**Binding every number, formula counts included** (`--mode bindall`, `results/programs-bindall*.json`,
+commit 1e0dc4a, two seeds). Chemistry programs name the atomic masses and point at the formula's
+counts (`mass H2(CO2)3`: `1*$1+12*$3+16*$2*$3`). Overall 85.1 / 86.3% practised and 58.2 / 64.3%
+larger, level with bound mode. Chemistry, the target, barely moved: mass 3 to 8% practised
+(25% at size 1, 0% from size 3), atoms 25 to 23%, both near 0 on larger sizes. Honest reading:
+copying was not what blocked chemistry; reading the structure of a formula (which element sits
+in which bracket, and which count belongs to it) through a fixed window is.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
