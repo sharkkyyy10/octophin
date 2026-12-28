@@ -1,0 +1,19 @@
+{
+ "name": "GPU worker against the JavaScript brain",
+ "date": "2026-12-28T23:06:59.403Z",
+ "commit": "948434f",
+ "device": "cuda",
+ "cfg": {
+  "V": 96,
+  "n": 64,
+  "d": 16,
+  "H": 128,
+  "A": 3
+ },
+ "steps": 300,
+ "weightsRelativeDifference": 0.00000105,
+ "maxReportedLossGapNats": 0,
+ "sameAnswersFromGpuWeights": "120/120",
+ "answersAgreeAfter300IndependentSteps": "120/120",
+ "note": "Both sides start from the same weights and take the same 300 batches. Reported loss differs by design (the JS report adds 1e-12 inside the log); gradients are exact on both. Float32 rounding makes the two trajectories drift slowly apart."
+}
