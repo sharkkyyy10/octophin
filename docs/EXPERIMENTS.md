@@ -365,6 +365,23 @@ direction on both seeds, and most of it on `mod`, where adding the divisor to th
 creature a second look (49 to 56% and 38 to 45%). Voting cannot fix a creature that is reliably
 wrong; it only helps where its mistakes are scattered.
 
+**Variable binding** (`--mode bound`, `results/programs-bound*.json`, commit 682b364, same size,
+time and sealed test as the programs runs, two seeds). The creature writes the law with
+references to the question's numbers (`force`: `$1*$2`); chemistry keeps numeric programs.
+
+| sealed | direct | program | bound, seed 1 / 2 |
+|---|---|---|---|
+| practised | 19.4 / 19.3% | 61.1 / 61.6% | **84.9 / 85.7%** |
+| larger | 3.5 / 4.3% | 26.7 / 28.3% | **57.9 / 60.0%** |
+
+Per family (both seeds, practised then larger): pow, distance, force, energy 100 / 100; current
+100 / 97; velocity 98 / 95; gcd 99 / 54; solve 99 / 39; mod 99 / 14; prime 100 / 2; atoms 25 / 6;
+mass 3 / 1. Ten of twelve families now need only the right template, and the creature finds it
+at practised sizes. Honest reading: this is largely by construction, and two things stay hard.
+On longer questions it sometimes writes the wrong template (prime 2%, mod 14%, solve 39%): it
+reads the question through fixed character positions, so an unseen length can change what it
+thinks the question is. Chemistry, which needs a formula read, is untouched.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
