@@ -12,33 +12,57 @@
 // relies on most splits in two (optimiser memory carried over), up to that many arms. Bigger
 // creatures take longer per step, and the budget is training time, so growth is not free.
 //
-//   node experiments/ladder.mjs --curriculum ladder|fixed [--mode program] [--minutes 120] [--seed 1] [--probeEvery 5] [--pass 0.8]
+// --k 2 makes the creature sparse: only the 2 arms the gate trusts most run for each character
+// and only they are updated (lazy optimiser), so a creature with many arms (--A 45 at H 1024 is
+// about 100M weights) costs about as much per step as one with 2. --mode bindall points at every
+// number in the question, formula counts included.
+//
+//   node experiments/ladder.mjs --curriculum ladder|fixed [--mode program] [--minutes 120] [--seed 1] [--probeEvery 5] [--pass 0.8] [--k 2 --A 45 --H 1024] [--name tag]
 //   OCTOPHIN_SAVE=<file prefix> also writes the trained weights
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
 import { growBusiestArm } from '../brain/grow.js';
+import { forwardSparse, SparseTrainer } from '../brain/sparse.js';
 import { SCIENCE, SCIENCE_MAX, SCIENCE_LARGEST, makeScience, makeScienceLarger } from '../world/science.js';
-import { programFor, programAnswer, PROGRAM_MAX } from '../world/programs.js';
-import { answer } from './selfplay.mjs';
+import { programFor, bindAllProgramFor, questionRuns, programAnswer, PROGRAM_MAX } from '../world/programs.js';
+import { answer as answerDense } from './selfplay.mjs';
 import { args, commit, round, writeResult } from './lib.mjs';
 
 const a = args();
 const P = {
   curriculum: a.curriculum, mode: a.mode || 'program', minutes: Number(a.minutes || 120), H: Number(a.H || 256), A: Number(a.A || 2),
-  n: Number(a.n || 128), seed: Number(a.seed || 1), grow: Number(a.grow || 0), batch: 32, lr: 1e-3, probeEvery: Number(a.probeEvery || 5), probePer: 10, pass: a.pass === undefined ? 0.8 : Number(a.pass),
+  n: Number(a.n || 128), seed: Number(a.seed || 1), grow: Number(a.grow || 0), k: Number(a.k || 0), batch: 32, lr: 1e-3, probeEvery: Number(a.probeEvery || 5), probePer: 10, pass: a.pass === undefined ? 0.8 : Number(a.pass),
 };
 if (!['ladder', 'fixed'].includes(P.curriculum)) throw new Error('--curriculum must be ladder or fixed');
-if (!['direct', 'program'].includes(P.mode)) throw new Error('--mode must be direct or program');
+if (!['direct', 'program', 'bindall'].includes(P.mode)) throw new Error('--mode must be direct, program or bindall');
+if (!(Number.isInteger(P.k) && P.k >= 0 && P.k <= P.A)) throw new Error('--k must be a whole number from 0 (dense) to --A');
+if (P.k && P.grow) throw new Error('--grow works with dense creatures only');
 if (!(Number.isInteger(P.grow) && P.grow >= 0)) throw new Error('--grow must be a whole number of arms');
 if (!(P.pass >= 0 && P.pass <= 1)) throw new Error('--pass must be between 0 and 1');
 for (const k of ['minutes', 'H', 'A', 'n', 'seed', 'probeEvery']) if (!(P[k] > 0)) throw new Error(`--${k} must be a positive number`);
 const cfg = { ...B.DEFAULT_CFG, n: P.n, H: P.H, A: P.A };
 const SIZES = Array.from({ length: SCIENCE_LARGEST }, (_, i) => i + 1);
-const MAX = P.mode === 'program' ? PROGRAM_MAX : 24;
+const MAX = P.mode === 'direct' ? 24 : PROGRAM_MAX;
 const task = (f, size, r) => (size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r));
-const target = (t) => (P.mode === 'program' ? programFor(t.q) : t.a);
-const correct = (f, t, out) => out.length < MAX && (P.mode === 'program' ? programAnswer(f, out) : out) === t.a;
+const target = (t) => (P.mode === 'program' ? programFor(t.q) : P.mode === 'bindall' ? bindAllProgramFor(t.q) : t.a);
+const correct = (f, t, out) => out.length < MAX && (P.mode === 'direct' ? out : programAnswer(f, out, P.mode === 'bindall' ? questionRuns(t.q) : [])) === t.a;
+// greedy answer; a sparse creature runs only its top-k arms, as in training
+function answer(b, q, maxLen) {
+  if (!P.k) return answerDense(b, q, maxLen);
+  const n = b.cfg.n, L = B.layout(b.cfg), S = B.makeScratch(b.cfg);
+  const ctx = Array.from(B.encode(`${' '.repeat(n)}\n${q}`));
+  let out = '';
+  for (let i = 0; i < maxLen; i++) {
+    const p = forwardSparse(b, L, Uint8Array.from(ctx.slice(-n).concat([0])), n, S, P.k).p;
+    let best = 0;
+    for (let v = 1; v < b.cfg.V; v++) if (p[v] > p[best]) best = v;
+    if (best === 0) break;
+    out += B.decode([best]);
+    ctx.push(best);
+  }
+  return out;
+}
 
 const rung = Object.fromEntries(SCIENCE.map((f) => [f, P.curriculum === 'ladder' ? 1 : 4]));
 function trainSize(f, r) {
@@ -56,7 +80,7 @@ function batchText(r) {
   return { tokens: B.encode(text), targets };
 }
 
-let brain = B.createBrain(cfg, P.seed), tr = new B.Trainer(brain, { lr: P.lr });
+let brain = B.createBrain(cfg, P.seed), tr = P.k ? new SparseTrainer(brain, { lr: P.lr, k: P.k, lazy: true }) : new B.Trainer(brain, { lr: P.lr });
 const growRand = B.rng(77 + P.seed), growths = [];
 let stalled = 0;
 const r = B.rng(5 + 1000 * (P.seed - 1));
@@ -117,4 +141,4 @@ if (process.env.OCTOPHIN_SAVE) {
   fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.f32`, Buffer.from(brain.params.buffer, brain.params.byteOffset, brain.params.byteLength));
   fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.json`, JSON.stringify({ cfg: brain.cfg, mode: P.mode, commit: result.commit, steps }));
 }
-console.log(`wrote ${writeResult(`ladder-${P.curriculum}-${P.mode}${P.grow ? `-grow${P.grow}` : ''}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${steps} steps, mean reach ${result.sealed.meanReach}, by size ${JSON.stringify(result.sealed.bySize)}`);
+console.log(`wrote ${writeResult(`ladder-${P.curriculum}-${P.mode}${a.name ? `-${a.name}` : ''}${P.grow ? `-grow${P.grow}` : ''}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${steps} steps, mean reach ${result.sealed.meanReach}, by size ${JSON.stringify(result.sealed.bySize)}`);
