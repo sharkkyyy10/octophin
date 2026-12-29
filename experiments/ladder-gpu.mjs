@@ -13,11 +13,13 @@
 //
 //   OCTOPHIN_PY=<python with torch> node experiments/ladder-gpu.mjs [--minutes 240] [--H 1024] [--A 46] [--batch 512] [--name tag]
 //   ... --kind reader [--D 256] [--layers 4] [--heads 4] [--lr 3e-4]
+// --top 12 lets the families that have sizes past 8 (physics, chemistry) climb to 12 in training;
+// the sealed test still scores sizes 1-8, and reader-check --beyond measures 9-16.
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
 import { GpuBrain } from '../brain/gpu.js';
-import { SCIENCE, SCIENCE_MAX, SCIENCE_LARGEST, makeScience, makeScienceLarger } from '../world/science.js';
+import { SCIENCE, SCIENCE_MAX, SCIENCE_LARGEST, BEYOND, SCIENCE_BEYOND, makeScience, makeScienceLarger, makeScienceBeyond } from '../world/science.js';
 import { bindAllProgramFor, questionRuns, programAnswer, PROGRAM_MAX } from '../world/programs.js';
 import { answer } from './selfplay.mjs';
 import { args, commit, round, writeResult } from './lib.mjs';
@@ -27,13 +29,16 @@ const P = {
   minutes: Number(a.minutes || 240), H: Number(a.H || 1024), A: Number(a.A || 46), n: Number(a.n || 128), seed: Number(a.seed || 1),
   kind: a.kind || 'window', D: Number(a.D || 256), layers: Number(a.layers || 4), heads: Number(a.heads || 4),
   batch: Number(a.batch || 512), lines: Number(a.lines || 256), lr: Number(a.lr || (a.kind === 'reader' ? 3e-4 : 1e-3)), probeEvery: Number(a.probeEvery || 5), probePer: 10, pass: 0.8,
+  top: Number(a.top || SCIENCE_LARGEST), // how far the ladder may climb for families with sizes past 8
 };
 if (!['window', 'reader'].includes(P.kind)) throw new Error('--kind must be window or reader');
+if (!(Number.isInteger(P.top) && P.top >= SCIENCE_LARGEST && P.top <= SCIENCE_BEYOND)) throw new Error(`--top must be a whole number from ${SCIENCE_LARGEST} to ${SCIENCE_BEYOND}`);
 if (P.kind === 'reader' && P.D % P.heads !== 0) throw new Error('--D must divide by --heads');
 for (const k of ['minutes', 'H', 'A', 'n', 'seed', 'batch', 'lines', 'lr', 'probeEvery', 'D', 'layers', 'heads']) if (!(P[k] > 0)) throw new Error(`--${k} must be a positive number`);
 const cfg = { ...B.DEFAULT_CFG, n: P.n, H: P.H, A: P.A };
 const SIZES = Array.from({ length: SCIENCE_LARGEST }, (_, i) => i + 1);
-const task = (f, size, r) => (size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r));
+const task = (f, size, r) => (size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : size <= SCIENCE_LARGEST ? makeScienceLarger(f, size, r) : makeScienceBeyond(f, size, r));
+const topOf = (f) => (BEYOND.includes(f) ? P.top : SCIENCE_LARGEST); // the sealed test stays at sizes 1-8
 const correct = (f, t, out) => out.length < PROGRAM_MAX && programAnswer(f, out, questionRuns(t.q)) === t.a;
 const rung = Object.fromEntries(SCIENCE.map((f) => [f, 1]));
 const trainSize = (f, r) => (r() < 0.5 ? rung[f] : 1 + Math.floor(r() * rung[f]));
@@ -76,7 +81,7 @@ while (trainMs / 60000 < P.minutes) {
     const { ok } = await score(gpu, items);
     const at = {};
     for (const f of SCIENCE) { const mine = ok.filter((_, i) => items[i].f === f); at[f] = mine.filter(Boolean).length / mine.length; }
-    for (const f of SCIENCE) if (at[f] >= P.pass && rung[f] < SCIENCE_LARGEST) { rung[f]++; climbs.push({ minutes: round(trainMs / 60000, 1), family: f, to: rung[f] }); }
+    for (const f of SCIENCE) if (at[f] >= P.pass && rung[f] < topOf(f)) { rung[f]++; climbs.push({ minutes: round(trainMs / 60000, 1), family: f, to: rung[f] }); }
     curve.push({ minutes: round(trainMs / 60000, 1), steps, examples: steps * P.batch, probeAtRung: round(SCIENCE.reduce((s, f) => s + at[f], 0) / SCIENCE.length, 3), rungs: { ...rung } });
     console.log(JSON.stringify(curve.at(-1)));
   }
