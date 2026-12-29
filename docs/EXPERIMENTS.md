@@ -404,6 +404,48 @@ larger, level with bound mode. Chemistry, the target, barely moved: mass 3 to 8%
 copying was not what blocked chemistry; reading the structure of a formula (which element sits
 in which bracket, and which count belongs to it) through a fixed window is.
 
+## 2026-12-29: bigger creatures, the graphics card and a reader
+
+**Four sizes on the CPU, four hours each** (`experiments/ladder.mjs --mode bindall`, ladder
+curriculum, no books, `results/ladder-ladder-bindall-*.json`, commit 7f8d436; window 128, 1,024
+hidden units per arm; the four ran together and shared the laptop's cores, so each had less than
+a whole machine).
+
+| sealed, seed 41000 | dense 4.4M (2 arms) | sparse 11M (5 arms, 2 run) | sparse 101M (46 arms, 2 run) |
+|---|---|---|---|
+| steps in 240 min | 19,040 | 13,360 | 6,600 |
+| sizes 1 / 4 / 8 | 89 / 84 / 84% | 91 / 83 / 83% | 78 / 75 / 83% |
+| mean reach | 6.67 | 6.75 | 6.00 |
+| atoms / mass at size 1 | 45 / 40% | 60 / 30% | 30 / 35% |
+
+The window of 128 characters is the big change: at size 8 the 1.1M ladder creature scored 41%,
+these score 83-84%. All three climbed ten families to size 8 and stayed at rung 1-2 on atoms and
+mass; chemistry is near 0 beyond size 2 at every size. Size bought nothing at equal time: the
+101M creature took a third of the 4.4M creature's steps. Its lower mean reach is mostly one
+family: gcd scored 45% at size 1 but 95% at size 8, and reach stops at the first size under half,
+so gcd counts 0. The fourth creature, 1.0B weights (455 arms, 2 run, 6,320 steps), finished its
+sealed test and then failed writing 4 GB of weights in one call; the result was due to be written
+after the weights, so its scores are lost. It reached the same rungs on its probe (ten families at
+8, atoms and mass at 2). Fixed in 02867d6: weights go out 256 MB at a time, and the result is
+written first.
+
+**The graphics card** (`gpu/worker.py`, `brain/gpu.js`, commit 86d524f). The laptop's 8 GB card
+trains the same brain, with the same layout and the same Adam, through PyTorch; JavaScript still
+makes the tasks, scores and decides. Checked against JavaScript (`results/gpu-check.json`): from
+the same weights and the same 300 batches, weights differ by 1e-6 relative and answers agree
+120/120. A 1.1M step takes 1.9 ms on the card against 296 ms in JavaScript; the 101M creature with
+every arm running trains about 7,400 examples a second. 286M weights do not fit with float32 Adam.
+
+**A reader** (commit bd1a6a0): a small transformer, also on the card, where each character can
+look at any earlier one and no position is fixed (ALiBi). In bindall mode the answer is a short
+program over `$k` references whose shape does not grow with the question, so a reader that can
+look anywhere should hold up on long questions by construction; the open question is chemistry. A
+two-hour run (3.2M weights, batch 128, sharing the card with the 101M run) climbed ten families to
+size 8, atoms to rung 5 and mass to rung 6, higher than any window creature, then ran out of card
+memory on the sealed test, which asked for all 960 answers at once; the weights were saved only
+after the test, so the run has no sealed score. Fixed in 227a5bb (answers 128 at a time, weights
+saved before the test); a rerun alone on the card is queued.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the
