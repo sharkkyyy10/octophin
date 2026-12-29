@@ -430,6 +430,15 @@ after the weights, so its scores are lost. It reached the same rungs on its prob
 8, atoms and mass at 2). Fixed in 02867d6: weights go out 256 MB at a time, and the result is
 written first.
 
+**The billion, again, alone on the CPU** (`results/ladder-ladder-bindall-sparse1b.json`, commit
+5d8a89a, 1,000,375,911 weights, 455 arms with 2 running per character, 240 minutes, nothing else on
+the processor). 15,680 steps (6,320 when it shared the cores), and the 4 GB of weights saved in
+pieces. Sealed: 90 / 83 / 83% at sizes 1 / 4 / 8, mean reach 6.75, the same as the 11M creature;
+ten families at reach 8, atoms 60% and mass 40% at size 1 and near 0 beyond. Honest reading: on the
+CPU a billion weights cost the same per step as eleven million (only two arms run), and bought
+nothing either: what moved chemistry was examples (the card) and a reader that can look anywhere,
+not weights.
+
 **The graphics card** (`gpu/worker.py`, `brain/gpu.js`, commit 86d524f). The laptop's 8 GB card
 trains the same brain, with the same layout and the same Adam, through PyTorch; JavaScript still
 makes the tasks, scores and decides. Checked against JavaScript (`results/gpu-check.json`): from
