@@ -481,7 +481,7 @@ climbed to rung 8, mass by 85 minutes and atoms to 6.
 A reader has no JavaScript counterpart, so its cross-check is different
 (`experiments/reader-check.mjs`, `results/reader-check.json`): the saved weights, loaded into a new
 worker, answered 9,600 fresh questions (seeds 41001 and 41002, never used for anything, 50 per family
-and size). 96.8% and 96.9% overall, against 96.7% on the sealed test. Ten families are 100% at every
+and size). 96.8% and 96.9% overall, against 97.1% on the sealed test. Ten families are 100% at every
 size. Chemistry falls with length: atoms 100% at size 1 to 50% at size 8, mass 100% to 66%. The misses
 on long formulas point at the wrong count when an element appears in several places
 (`atoms K K3Ca3S4Ca2Mg3K3=`, wrote `$1+$7`, the answer needs 3+3) or forget one written without a
