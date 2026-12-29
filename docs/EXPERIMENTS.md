@@ -516,6 +516,17 @@ the numbers grow and the template copies them. Chemistry does not: the reader le
 formulas of up to eight groups, not the rule for walking any formula. This is the clearest frontier
 the project has: a rule that must be applied a number of times the creature has never seen.
 
+One cause was checked and ruled out. The reader sees the last 128 characters; at size 12 only 16% of
+mass questions fit with their program in that view (83% at size 8, 0% at size 16), while atoms
+questions always fit. **A reader with a view of 384** (`results/ladder-gpu-reader384.json`,
+`results/reader-check-reader384.json`, commit ee48ce5, everything else identical) is 3.6 times
+slower per step: 33,480 steps and 4.3M examples in 120 minutes, sealed mean reach 7.25, fresh seeds
+90.7 / 90.8%. At the same number of examples the narrow reader stood at the same rungs (atoms 3,
+mass 4, against 3 and 5), so the wider view learns no faster per example. Beyond size 8, with every
+question in view, mass scored 0% at every size from 9 to 16 and atoms 8-22%. Honest reading: the view
+was not the blocker; the readers stop where their training stopped. Next: train chemistry past 8
+and test further out, and give the answer a shape that does not grow with the formula.
+
 
 ## Next ideas
 
