@@ -26,10 +26,10 @@ export class GpuBrain {
   }
 
   // a reader (gpu/worker.py): a small transformer that exists only on the GPU worker
-  static async startReader(cfg, { seed = 1, lr = 3e-4, clip = 1.0, python = process.env.OCTOPHIN_PY } = {}) {
+  static async startReader(cfg, { seed = 1, lr = 3e-4, clip = 1.0, weights, python = process.env.OCTOPHIN_PY } = {}) {
     if (!python) throw new Error('set OCTOPHIN_PY to a Python with PyTorch');
     const g = new GpuBrain({ kind: 'reader', ...cfg }, python);
-    g.info = await g.call({ op: 'init', cfg: g.cfg, seed, lr, clip });
+    g.info = await g.call({ op: 'init', cfg: g.cfg, seed, lr, clip, ...(weights ? { weights: path.resolve(weights) } : {}) });
     return g;
   }
 

@@ -467,6 +467,29 @@ memory on the sealed test, which asked for all 960 answers at once; the weights 
 after the test, so the run has no sealed score. Fixed in 227a5bb (answers 128 at a time, weights
 saved before the test); a rerun alone on the card is queued.
 
+**The reader, alone on the card** (`results/ladder-gpu-reader.json`, commit 227a5bb; 3.2M weights:
+width 256, 4 layers, 4 heads; batch 128, 120 minutes, 121,520 steps, 15.6M examples). Every family
+climbed to rung 8, mass by 85 minutes and atoms to 6.
+
+| sealed, seed 41000 | 101M window, card, 4 h | 3.2M reader, card, 2 h |
+|---|---|---|
+| sizes 1 / 4 / 8 | 99 / 91 / 83% | **100 / 98 / 94%** |
+| mean reach | 7.25 | **8.00** (the top of the scale) |
+| atoms by size 1 / 4 / 8 | 90 / 40 / 0% | 95 / 85 / 55% |
+| mass by size 1 / 4 / 8 | 100 / 55 / 0% | 100 / 95 / 70% |
+
+A reader has no JavaScript counterpart, so its cross-check is different
+(`experiments/reader-check.mjs`, `results/reader-check.json`): the saved weights, loaded into a new
+worker, answered 9,600 fresh questions (seeds 41001 and 41002, never used for anything, 50 per family
+and size). 96.8% and 96.9% overall, against 96.7% on the sealed test. Ten families are 100% at every
+size. Chemistry falls with length: atoms 100% at size 1 to 50% at size 8, mass 100% to 66%. The misses
+on long formulas point at the wrong count when an element appears in several places
+(`atoms K K3Ca3S4Ca2Mg3K3=`, wrote `$1+$7`, the answer needs 3+3) or forget one written without a
+count. Honest reading: with a third as many examples and a thirtieth of the weights, a creature that
+can look at any character beat the window creature everywhere, most on long questions; the ten
+template families are solved on this test, so the next measure needs sizes beyond 8 and families
+where the answer is not a fixed template.
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

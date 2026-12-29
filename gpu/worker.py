@@ -5,7 +5,7 @@
 #
 # Protocol: one JSON object per line on stdin, one reply per line on stdout.
 #   {"op":"init","cfg":{V,n,d,H,A},"weights":"<file of float32>","lr":1e-3,"clip":1.0}
-#   {"op":"init","cfg":{"kind":"reader",V,n,D,layers,heads},"seed":1,"lr":3e-4,"clip":1.0}
+#   {"op":"init","cfg":{"kind":"reader",V,n,D,layers,heads},"seed":1,"lr":3e-4,"clip":1.0,"weights":"<optional saved .pt>"}
 #       a reader: a small transformer whose characters attend to every earlier character in the
 #       window, with a distance penalty per head (ALiBi) instead of absolute positions, so the
 #       same weights read questions of any length. It has no JavaScript counterpart.
@@ -131,6 +131,7 @@ def main():
         try:
             if op == 'init' and msg['cfg'].get('kind') == 'reader':
                 brain = ReaderBrain(msg['cfg'], int(msg.get('seed', 1)), float(msg.get('lr', 3e-4)), float(msg.get('clip', 1.0)), device)
+                if msg.get('weights'): brain.net.load_state_dict(torch.load(msg['weights'], map_location=device, weights_only=True))
                 reply = {'ok': True, 'device': device, 'params': sum(p.numel() for p in brain.net.parameters())}
             elif op == 'init':
                 cfg = msg['cfg']; flat = torch.from_file(msg['weights'], dtype=torch.float32, size=layout(*(cfg[k] for k in 'VndHA'))['size'])

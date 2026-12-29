@@ -1,0 +1,1084 @@
+{
+ "name": "Ladder on the GPU (bindall, no books, reader)",
+ "date": "2026-12-29T05:12:43.485Z",
+ "commit": "227a5bb",
+ "settings": {
+  "minutes": 120,
+  "H": 1024,
+  "A": 46,
+  "n": 128,
+  "seed": 1,
+  "kind": "reader",
+  "D": 256,
+  "layers": 4,
+  "heads": 4,
+  "batch": 128,
+  "lines": 256,
+  "lr": 0.0003,
+  "probeEvery": 5,
+  "probePer": 10,
+  "pass": 0.8
+ },
+ "params": 3208800,
+ "steps": 121520,
+ "examples": 15554560,
+ "finalRungs": {
+  "gcd": 8,
+  "mod": 8,
+  "prime": 8,
+  "pow": 8,
+  "solve": 8,
+  "velocity": 8,
+  "distance": 8,
+  "current": 8,
+  "force": 8,
+  "energy": 8,
+  "atoms": 6,
+  "mass": 8
+ },
+ "climbs": [
+  {
+   "minutes": 5,
+   "family": "gcd",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "mod",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "prime",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "pow",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "solve",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "velocity",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "distance",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "current",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "force",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "energy",
+   "to": 2
+  },
+  {
+   "minutes": 5,
+   "family": "mass",
+   "to": 2
+  },
+  {
+   "minutes": 10,
+   "family": "gcd",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "mod",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "prime",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "pow",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "solve",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "velocity",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "distance",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "current",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "force",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "energy",
+   "to": 3
+  },
+  {
+   "minutes": 10,
+   "family": "atoms",
+   "to": 2
+  },
+  {
+   "minutes": 10,
+   "family": "mass",
+   "to": 3
+  },
+  {
+   "minutes": 15,
+   "family": "gcd",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "mod",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "prime",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "pow",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "solve",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "velocity",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "distance",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "current",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "force",
+   "to": 4
+  },
+  {
+   "minutes": 15,
+   "family": "energy",
+   "to": 4
+  },
+  {
+   "minutes": 20,
+   "family": "gcd",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "mod",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "prime",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "pow",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "solve",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "velocity",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "distance",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "current",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "force",
+   "to": 5
+  },
+  {
+   "minutes": 20,
+   "family": "energy",
+   "to": 5
+  },
+  {
+   "minutes": 25,
+   "family": "gcd",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "mod",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "prime",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "pow",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "solve",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "velocity",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "distance",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "current",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "force",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "energy",
+   "to": 6
+  },
+  {
+   "minutes": 25,
+   "family": "atoms",
+   "to": 3
+  },
+  {
+   "minutes": 25,
+   "family": "mass",
+   "to": 4
+  },
+  {
+   "minutes": 30,
+   "family": "gcd",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "mod",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "prime",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "pow",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "solve",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "velocity",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "distance",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "current",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "force",
+   "to": 7
+  },
+  {
+   "minutes": 30,
+   "family": "energy",
+   "to": 7
+  },
+  {
+   "minutes": 35,
+   "family": "gcd",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "mod",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "prime",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "pow",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "solve",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "velocity",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "distance",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "current",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "force",
+   "to": 8
+  },
+  {
+   "minutes": 35,
+   "family": "energy",
+   "to": 8
+  },
+  {
+   "minutes": 40,
+   "family": "atoms",
+   "to": 4
+  },
+  {
+   "minutes": 50,
+   "family": "atoms",
+   "to": 5
+  },
+  {
+   "minutes": 55,
+   "family": "mass",
+   "to": 5
+  },
+  {
+   "minutes": 65,
+   "family": "mass",
+   "to": 6
+  },
+  {
+   "minutes": 70,
+   "family": "mass",
+   "to": 7
+  },
+  {
+   "minutes": 75,
+   "family": "atoms",
+   "to": 6
+  },
+  {
+   "minutes": 85,
+   "family": "mass",
+   "to": 8
+  }
+ ],
+ "curve": [
+  {
+   "minutes": 5,
+   "steps": 5100,
+   "examples": 652800,
+   "probeAtRung": 0.967,
+   "rungs": {
+    "gcd": 2,
+    "mod": 2,
+    "prime": 2,
+    "pow": 2,
+    "solve": 2,
+    "velocity": 2,
+    "distance": 2,
+    "current": 2,
+    "force": 2,
+    "energy": 2,
+    "atoms": 1,
+    "mass": 2
+   }
+  },
+  {
+   "minutes": 10,
+   "steps": 10160,
+   "examples": 1300480,
+   "probeAtRung": 0.967,
+   "rungs": {
+    "gcd": 3,
+    "mod": 3,
+    "prime": 3,
+    "pow": 3,
+    "solve": 3,
+    "velocity": 3,
+    "distance": 3,
+    "current": 3,
+    "force": 3,
+    "energy": 3,
+    "atoms": 2,
+    "mass": 3
+   }
+  },
+  {
+   "minutes": 15,
+   "steps": 15220,
+   "examples": 1948160,
+   "probeAtRung": 0.908,
+   "rungs": {
+    "gcd": 4,
+    "mod": 4,
+    "prime": 4,
+    "pow": 4,
+    "solve": 4,
+    "velocity": 4,
+    "distance": 4,
+    "current": 4,
+    "force": 4,
+    "energy": 4,
+    "atoms": 2,
+    "mass": 3
+   }
+  },
+  {
+   "minutes": 20,
+   "steps": 20280,
+   "examples": 2595840,
+   "probeAtRung": 0.892,
+   "rungs": {
+    "gcd": 5,
+    "mod": 5,
+    "prime": 5,
+    "pow": 5,
+    "solve": 5,
+    "velocity": 5,
+    "distance": 5,
+    "current": 5,
+    "force": 5,
+    "energy": 5,
+    "atoms": 2,
+    "mass": 3
+   }
+  },
+  {
+   "minutes": 25,
+   "steps": 25340,
+   "examples": 3243520,
+   "probeAtRung": 0.983,
+   "rungs": {
+    "gcd": 6,
+    "mod": 6,
+    "prime": 6,
+    "pow": 6,
+    "solve": 6,
+    "velocity": 6,
+    "distance": 6,
+    "current": 6,
+    "force": 6,
+    "energy": 6,
+    "atoms": 3,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 30,
+   "steps": 30380,
+   "examples": 3888640,
+   "probeAtRung": 0.908,
+   "rungs": {
+    "gcd": 7,
+    "mod": 7,
+    "prime": 7,
+    "pow": 7,
+    "solve": 7,
+    "velocity": 7,
+    "distance": 7,
+    "current": 7,
+    "force": 7,
+    "energy": 7,
+    "atoms": 3,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 35,
+   "steps": 35440,
+   "examples": 4536320,
+   "probeAtRung": 0.942,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 3,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 40,
+   "steps": 40500,
+   "examples": 5184000,
+   "probeAtRung": 0.95,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 4,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 45,
+   "steps": 45560,
+   "examples": 5831680,
+   "probeAtRung": 0.95,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 4,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 50,
+   "steps": 50620,
+   "examples": 6479360,
+   "probeAtRung": 0.975,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 5,
+    "mass": 4
+   }
+  },
+  {
+   "minutes": 55,
+   "steps": 55700,
+   "examples": 7129600,
+   "probeAtRung": 0.95,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 5,
+    "mass": 5
+   }
+  },
+  {
+   "minutes": 60,
+   "steps": 60760,
+   "examples": 7777280,
+   "probeAtRung": 0.908,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 5,
+    "mass": 5
+   }
+  },
+  {
+   "minutes": 65,
+   "steps": 65820,
+   "examples": 8424960,
+   "probeAtRung": 0.975,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 5,
+    "mass": 6
+   }
+  },
+  {
+   "minutes": 70,
+   "steps": 70880,
+   "examples": 9072640,
+   "probeAtRung": 0.967,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 5,
+    "mass": 7
+   }
+  },
+  {
+   "minutes": 75,
+   "steps": 75940,
+   "examples": 9720320,
+   "probeAtRung": 0.958,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 7
+   }
+  },
+  {
+   "minutes": 80,
+   "steps": 81000,
+   "examples": 10368000,
+   "probeAtRung": 0.933,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 7
+   }
+  },
+  {
+   "minutes": 85,
+   "steps": 86060,
+   "examples": 11015680,
+   "probeAtRung": 0.958,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 90,
+   "steps": 91120,
+   "examples": 11663360,
+   "probeAtRung": 0.933,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 95,
+   "steps": 96200,
+   "examples": 12313600,
+   "probeAtRung": 0.892,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 100,
+   "steps": 101260,
+   "examples": 12961280,
+   "probeAtRung": 0.942,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 105,
+   "steps": 106320,
+   "examples": 13608960,
+   "probeAtRung": 0.925,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 110,
+   "steps": 111380,
+   "examples": 14256640,
+   "probeAtRung": 0.95,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 115,
+   "steps": 116440,
+   "examples": 14904320,
+   "probeAtRung": 0.925,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  },
+  {
+   "minutes": 120,
+   "steps": 121520,
+   "examples": 15554560,
+   "probeAtRung": 0.942,
+   "rungs": {
+    "gcd": 8,
+    "mod": 8,
+    "prime": 8,
+    "pow": 8,
+    "solve": 8,
+    "velocity": 8,
+    "distance": 8,
+    "current": 8,
+    "force": 8,
+    "energy": 8,
+    "atoms": 6,
+    "mass": 8
+   }
+  }
+ ],
+ "sealed": {
+  "bySize": {
+   "1": 0.996,
+   "2": 0.996,
+   "3": 0.971,
+   "4": 0.983,
+   "5": 0.971,
+   "6": 0.958,
+   "7": 0.954,
+   "8": 0.938
+  },
+  "reach": {
+   "gcd": 8,
+   "mod": 8,
+   "prime": 8,
+   "pow": 8,
+   "solve": 8,
+   "velocity": 8,
+   "distance": 8,
+   "current": 8,
+   "force": 8,
+   "energy": 8,
+   "atoms": 8,
+   "mass": 8
+  },
+  "meanReach": 8,
+  "byTask": {
+   "gcd": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "mod": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "prime": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "pow": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "solve": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "velocity": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "distance": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "current": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "force": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "energy": {
+    "1": 1,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 1
+   },
+   "atoms": {
+    "1": 0.95,
+    "2": 0.95,
+    "3": 0.7,
+    "4": 0.85,
+    "5": 0.75,
+    "6": 0.5,
+    "7": 0.6,
+    "8": 0.55
+   },
+   "mass": {
+    "1": 1,
+    "2": 1,
+    "3": 0.95,
+    "4": 0.95,
+    "5": 0.9,
+    "6": 1,
+    "7": 0.85,
+    "8": 0.7
+   }
+  }
+ },
+ "jsMatchesGpu": "not applicable (a reader has no JavaScript counterpart)",
+ "note": "Same tasks, probe rule and sealed test (seed 41000) as experiments/ladder.mjs; all arms run (no sparse gate). jsMatchesGpu re-answers every 28th sealed question with the JavaScript brain from the saved weights."
+}
