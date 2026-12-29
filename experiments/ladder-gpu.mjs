@@ -7,7 +7,12 @@
 // At the end the weights are saved and the JavaScript brain re-answers part of the sealed test
 // with them: those answers must equal the GPU's, so the score is the JavaScript creature's too.
 //
+// --kind reader trains a small transformer instead (gpu/worker.py: attention over the whole window
+// with a distance penalty, no absolute positions); it has no JavaScript counterpart, so the final
+// JavaScript re-check does not apply to it.
+//
 //   OCTOPHIN_PY=<python with torch> node experiments/ladder-gpu.mjs [--minutes 240] [--H 1024] [--A 46] [--batch 512] [--name tag]
+//   ... --kind reader [--D 256] [--layers 4] [--heads 4] [--lr 3e-4]
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
@@ -20,9 +25,12 @@ import { args, commit, round, writeResult } from './lib.mjs';
 const a = args();
 const P = {
   minutes: Number(a.minutes || 240), H: Number(a.H || 1024), A: Number(a.A || 46), n: Number(a.n || 128), seed: Number(a.seed || 1),
-  batch: Number(a.batch || 512), lines: Number(a.lines || 256), lr: Number(a.lr || 1e-3), probeEvery: Number(a.probeEvery || 5), probePer: 10, pass: 0.8,
+  kind: a.kind || 'window', D: Number(a.D || 256), layers: Number(a.layers || 4), heads: Number(a.heads || 4),
+  batch: Number(a.batch || 512), lines: Number(a.lines || 256), lr: Number(a.lr || (a.kind === 'reader' ? 3e-4 : 1e-3)), probeEvery: Number(a.probeEvery || 5), probePer: 10, pass: 0.8,
 };
-for (const k of ['minutes', 'H', 'A', 'n', 'seed', 'batch', 'lines', 'lr', 'probeEvery']) if (!(P[k] > 0)) throw new Error(`--${k} must be a positive number`);
+if (!['window', 'reader'].includes(P.kind)) throw new Error('--kind must be window or reader');
+if (P.kind === 'reader' && P.D % P.heads !== 0) throw new Error('--D must divide by --heads');
+for (const k of ['minutes', 'H', 'A', 'n', 'seed', 'batch', 'lines', 'lr', 'probeEvery', 'D', 'layers', 'heads']) if (!(P[k] > 0)) throw new Error(`--${k} must be a positive number`);
 const cfg = { ...B.DEFAULT_CFG, n: P.n, H: P.H, A: P.A };
 const SIZES = Array.from({ length: SCIENCE_LARGEST }, (_, i) => i + 1);
 const task = (f, size, r) => (size <= SCIENCE_MAX[f] ? makeScience(f, size, r) : makeScienceLarger(f, size, r));
@@ -45,8 +53,11 @@ async function score(gpu, items) { // items: [{ f, t }] -> fraction correct, and
   return { ok: items.map((x, i) => correct(x.f, x.t, outs[i])), outs };
 }
 
-const js = B.createBrain(cfg, P.seed);
-const gpu = await GpuBrain.start(js, { lr: P.lr });
+const reader = P.kind === 'reader';
+const js = reader ? null : B.createBrain(cfg, P.seed);
+const gpu = reader
+  ? await GpuBrain.startReader({ V: cfg.V, n: P.n, D: P.D, layers: P.layers, heads: P.heads }, { seed: P.seed, lr: P.lr })
+  : await GpuBrain.start(js, { lr: P.lr });
 const r = B.rng(5 + 1000 * (P.seed - 1)), probeRand = B.rng(2020 + P.seed);
 const climbs = [], curve = [];
 let steps = 0, trainMs = 0, next = batchText(r);
@@ -81,19 +92,22 @@ const reach = Object.fromEntries(SCIENCE.map((f) => { let s = 0; while (s < SCIE
 
 // the JavaScript brain, given the GPU's weights, must answer exactly as the GPU did
 const save = process.env.OCTOPHIN_SAVE || `${fs.mkdtempSync('/tmp/octo-ladder-gpu-')}/w`;
-await gpu.save(`${save}.f32`);
-fs.writeFileSync(`${save}.json`, JSON.stringify({ cfg, mode: 'bindall', commit: commit(), steps }));
+await gpu.save(`${save}${reader ? '.pt' : '.f32'}`);
+fs.writeFileSync(`${save}.json`, JSON.stringify({ cfg: reader ? { kind: 'reader', V: cfg.V, n: P.n, D: P.D, layers: P.layers, heads: P.heads } : cfg, mode: 'bindall', commit: commit(), steps }));
 await gpu.stop();
-const raw = fs.readFileSync(`${save}.f32`);
-js.params.set(new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4));
-const check = items.filter((_, i) => i % 28 === 0).map((x) => items.indexOf(x));
-const matches = check.filter((i) => answer(js, items[i].t.q, PROGRAM_MAX) === outs[i]).length;
+let jsMatches = 'not applicable (a reader has no JavaScript counterpart)';
+if (!reader) {
+  const raw = fs.readFileSync(`${save}.f32`);
+  js.params.set(new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4));
+  const check = items.filter((_, i) => i % 28 === 0).map((x) => items.indexOf(x));
+  jsMatches = `${check.filter((i) => answer(js, items[i].t.q, PROGRAM_MAX) === outs[i]).length}/${check.length}`;
+}
 
 const result = {
   name: `Ladder on the GPU (bindall, no books${a.name ? `, ${a.name}` : ''})`, date: new Date().toISOString(), commit: commit(),
-  settings: P, params: js.params.length, steps, examples: steps * P.batch, finalRungs: rung, climbs, curve,
+  settings: P, params: gpu.info.params, steps, examples: steps * P.batch, finalRungs: rung, climbs, curve,
   sealed: { bySize: Object.fromEntries(Object.entries(bySize).map(([s, v]) => [s, round(v, 3)])), reach, meanReach: round(SCIENCE.reduce((s, f) => s + reach[f], 0) / SCIENCE.length, 2), byTask },
-  jsMatchesGpu: `${matches}/${check.length}`,
+  jsMatchesGpu: jsMatches,
   note: 'Same tasks, probe rule and sealed test (seed 41000) as experiments/ladder.mjs; all arms run (no sparse gate). jsMatchesGpu re-answers every 28th sealed question with the JavaScript brain from the saved weights.',
 };
 console.log(`wrote ${writeResult(`ladder-gpu${a.name ? `-${a.name}` : ''}`, result)}: ${result.params} weights, ${steps} steps, mean reach ${result.sealed.meanReach}, by size ${JSON.stringify(result.sealed.bySize)}, JS matches GPU ${result.jsMatchesGpu}`);

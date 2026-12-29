@@ -5,6 +5,10 @@
 #
 # Protocol: one JSON object per line on stdin, one reply per line on stdout.
 #   {"op":"init","cfg":{V,n,d,H,A},"weights":"<file of float32>","lr":1e-3,"clip":1.0}
+#   {"op":"init","cfg":{"kind":"reader",V,n,D,layers,heads},"seed":1,"lr":3e-4,"clip":1.0}
+#       a reader: a small transformer whose characters attend to every earlier character in the
+#       window, with a distance penalty per head (ALiBi) instead of absolute positions, so the
+#       same weights read questions of any length. It has no JavaScript counterpart.
 #   {"op":"train","windows":"<base64 bytes, B*n>","targets":"<base64 bytes, B>"}  -> {"loss":x}
 #   {"op":"answer","prompts":[[ids...],...],"max":200}  -> {"outs":[[ids...],...]}  (greedy, 0 ends)
 #   {"op":"save","path":"<file>"}  -> {"ok":true}
@@ -72,13 +76,63 @@ class Brain:
             live = still
         return outs
 
+class Reader(torch.nn.Module):
+    def __init__(self, cfg):
+        super().__init__()
+        V, D, Lr, Hd = cfg['V'], cfg['D'], cfg['layers'], cfg['heads']
+        self.cfg = cfg; self.heads = Hd
+        self.emb = torch.nn.Embedding(V, D)
+        self.blocks = torch.nn.ModuleList()
+        for _ in range(Lr):
+            self.blocks.append(torch.nn.ModuleDict({
+                'ln1': torch.nn.LayerNorm(D), 'qkv': torch.nn.Linear(D, 3 * D), 'out': torch.nn.Linear(D, D),
+                'ln2': torch.nn.LayerNorm(D), 'up': torch.nn.Linear(D, 4 * D), 'down': torch.nn.Linear(4 * D, D)}))
+        self.lnf = torch.nn.LayerNorm(D); self.head = torch.nn.Linear(D, V)
+        slopes = torch.tensor([2 ** (-8 * (h + 1) / Hd) for h in range(Hd)])
+        n = cfg['n']; dist = torch.arange(n)[None, :] - torch.arange(n)[:, None]  # key minus query
+        bias = slopes[:, None, None] * dist[None].clamp(max=0).float()          # nearer keys cost less
+        bias = bias.masked_fill(dist[None] > 0, float('-inf'))                    # no looking ahead
+        self.register_buffer('bias', bias, persistent=False)
+
+    def forward(self, windows):  # [B, n] -> logits for the character after each window [B, V]
+        B, n = windows.shape; x = self.emb(windows); Hd = self.heads; D = x.shape[-1]
+        for b in self.blocks:
+            q, k, v = b['qkv'](b['ln1'](x)).view(B, n, 3, Hd, D // Hd).permute(2, 0, 3, 1, 4)
+            a = torch.nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=self.bias[:, :n, :n])
+            x = x + b['out'](a.transpose(1, 2).reshape(B, n, D))
+            x = x + b['down'](torch.nn.functional.gelu(b['up'](b['ln2'](x))))
+        return self.head(self.lnf(x[:, -1]))
+
+class ReaderBrain:
+    def __init__(self, cfg, seed, lr, clip, device):
+        torch.manual_seed(seed)
+        self.cfg = cfg; self.device = device; self.clip = clip
+        self.net = Reader(cfg).to(device)
+        self.opt = torch.optim.Adam(self.net.parameters(), lr=lr, betas=(0.9, 0.999), eps=1e-8)
+        self.P = torch.nn.utils.parameters_to_vector(self.net.parameters())
+
+    def logits(self, windows): return self.net(windows)
+
+    def train(self, windows, targets):
+        loss = torch.nn.functional.cross_entropy(self.net(windows), targets)
+        self.opt.zero_grad(set_to_none=True); loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.net.parameters(), self.clip); self.opt.step()
+        return loss.item()
+
+    answer = Brain.answer
+
+    def save(self, path): torch.save(self.net.state_dict(), path)
+
 def main():
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     brain = None
     for line in sys.stdin:
         msg = json.loads(line); op = msg.get('op')
         try:
-            if op == 'init':
+            if op == 'init' and msg['cfg'].get('kind') == 'reader':
+                brain = ReaderBrain(msg['cfg'], int(msg.get('seed', 1)), float(msg.get('lr', 3e-4)), float(msg.get('clip', 1.0)), device)
+                reply = {'ok': True, 'device': device, 'params': sum(p.numel() for p in brain.net.parameters())}
+            elif op == 'init':
                 cfg = msg['cfg']; flat = torch.from_file(msg['weights'], dtype=torch.float32, size=layout(*(cfg[k] for k in 'VndHA'))['size'])
                 brain = Brain(cfg, flat, float(msg.get('lr', 1e-3)), float(msg.get('clip', 1.0)), device)
                 reply = {'ok': True, 'device': device, 'params': brain.P.numel()}
@@ -90,7 +144,9 @@ def main():
             elif op == 'answer':
                 reply = {'outs': brain.answer(msg['prompts'], int(msg.get('max', 200)))}
             elif op == 'save':
-                brain.P.detach().cpu().numpy().tofile(msg['path']); reply = {'ok': True}
+                if isinstance(brain, ReaderBrain): brain.save(msg['path'])
+                else: brain.P.detach().cpu().numpy().tofile(msg['path'])
+                reply = {'ok': True}
             elif op == 'quit':
                 break
             else:
