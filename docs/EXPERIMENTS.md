@@ -490,6 +490,24 @@ can look at any character beat the window creature everywhere, most on long ques
 template families are solved on this test, so the next measure needs sizes beyond 8 and families
 where the answer is not a fixed template.
 
+**Beyond the sealed sizes** (`reader-check.mjs --beyond`, seed 51000, sizes 9-16, which no creature
+trains or is probed at; `world/science.js` gains `makeScienceBeyond` for the seven families whose
+numbers stay exact there, the sealed generator is unchanged). Same saved reader, 50 per family and
+size:
+
+| size | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| velocity, distance, current, force, energy | 100% | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| atoms | 48% | 38% | 26% | 26% | 10% | 12% | 14% | 14% |
+| mass | 36% | 12% | 4% | 0% | 0% | 0% | 0% | 0% |
+
+The ceiling (the share whose own reference program fits the 200-character calculator) is 98-100% in
+every cell, so the drop is the reader's. Honest reading: physics carries to any length because only
+the numbers grow and the template copies them. Chemistry does not: the reader learned to walk
+formulas of up to eight groups, not the rule for walking any formula. This is the clearest frontier
+the project has: a rule that must be applied a number of times the creature has never seen.
+
+
 ## Next ideas
 
 - Phase 2: the episodic store helps when training is short and hurts when it is long; let the

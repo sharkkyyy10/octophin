@@ -60,6 +60,14 @@ export function makeScience(family, size, rand) { return makeAt(family, size, ra
 // sizes past the practised range (up to 8), for tests of generalisation to longer problems
 export const SCIENCE_LARGEST = 8;
 export function makeScienceLarger(family, size, rand) { return makeAt(family, size, rand, SCIENCE_LARGEST); }
+// sizes past the sealed test (9-16), only for families whose numbers stay small enough to be
+// exact; no training or decision uses these, they measure how far a creature carries a rule
+export const BEYOND = ['velocity', 'distance', 'current', 'force', 'energy', 'atoms', 'mass'];
+export const SCIENCE_BEYOND = 16;
+export function makeScienceBeyond(family, size, rand) {
+  if (!BEYOND.includes(family)) throw new Error('no beyond sizes for this family');
+  return makeAt(family, size, rand, SCIENCE_BEYOND);
+}
 function makeAt(family, size, rand, max) {
   const make = MAKERS[family];
   if (!make || !SCIENCE.includes(family)) throw new Error('unknown science task');

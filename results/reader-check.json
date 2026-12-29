@@ -1,7 +1,7 @@
 {
  "name": "Saved reader on fresh questions",
- "date": "2026-12-29T05:16:28.731Z",
- "commit": "68c7b6a",
+ "date": "2026-12-29T05:20:39.977Z",
+ "commit": "eaf7970",
  "weights": {
   "cfg": {
    "kind": "reader",
@@ -293,6 +293,246 @@
    }
   }
  },
+ "beyond": {
+  "velocity": {
+   "9": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 1,
+    "ceiling": 1
+   }
+  },
+  "distance": {
+   "9": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 1,
+    "ceiling": 1
+   }
+  },
+  "current": {
+   "9": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 1,
+    "ceiling": 1
+   }
+  },
+  "force": {
+   "9": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 1,
+    "ceiling": 1
+   }
+  },
+  "energy": {
+   "9": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 1,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 1,
+    "ceiling": 1
+   }
+  },
+  "atoms": {
+   "9": {
+    "right": 0.48,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 0.38,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 0.26,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 0.26,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 0.1,
+    "ceiling": 1
+   },
+   "14": {
+    "right": 0.12,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 0.14,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 0.14,
+    "ceiling": 1
+   }
+  },
+  "mass": {
+   "9": {
+    "right": 0.36,
+    "ceiling": 1
+   },
+   "10": {
+    "right": 0.12,
+    "ceiling": 1
+   },
+   "11": {
+    "right": 0.04,
+    "ceiling": 1
+   },
+   "12": {
+    "right": 0,
+    "ceiling": 1
+   },
+   "13": {
+    "right": 0,
+    "ceiling": 0.98
+   },
+   "14": {
+    "right": 0,
+    "ceiling": 1
+   },
+   "15": {
+    "right": 0,
+    "ceiling": 1
+   },
+   "16": {
+    "right": 0,
+    "ceiling": 1
+   }
+  }
+ },
  "wrongSamples": [
   {
    "q": "atoms Na N3K2Na2H4NaS4=",
@@ -355,5 +595,5 @@
    "wrote": "$2"
   }
  ],
- "note": "Seeds never used in training, probing or the sealed test. Weights loaded from disk into a new worker; greedy answers, scored by the strict calculator."
+ "note": "Seeds never used in training, probing or the sealed test; beyond (seed 51000) uses sizes 9-16, never trained or probed, with ceiling the share whose reference program fits the calculator. Weights loaded from disk into a new worker; greedy answers, scored by the strict calculator."
 }
