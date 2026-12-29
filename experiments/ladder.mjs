@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
+import { writeFloats } from '../brain/save.js';
 import { growBusiestArm } from '../brain/grow.js';
 import { forwardSparse, SparseTrainer } from '../brain/sparse.js';
 import { SCIENCE, SCIENCE_MAX, SCIENCE_LARGEST, makeScience, makeScienceLarger } from '../world/science.js';
@@ -137,8 +138,9 @@ const result = {
   sealed: { bySize: Object.fromEntries(Object.entries(bySize).map(([s, v]) => [s, round(v, 3)])), reach, meanReach: round(SCIENCE.reduce((s, f) => s + reach[f], 0) / SCIENCE.length, 2), byTask },
   note: 'No book text: every training line is a generated science task. The probe (its own seed) moves the ladder; the sealed test (seed 41000) scores sizes 1-8 and was not used for any decision. Reach is the largest size with at least half right at it and every smaller size.',
 };
+// the result first, so a failure while saving weights never loses the sealed scores
+console.log(`wrote ${writeResult(`ladder-${P.curriculum}-${P.mode}${a.name ? `-${a.name}` : ''}${P.grow ? `-grow${P.grow}` : ''}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${steps} steps, mean reach ${result.sealed.meanReach}, by size ${JSON.stringify(result.sealed.bySize)}`);
 if (process.env.OCTOPHIN_SAVE) {
-  fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.f32`, Buffer.from(brain.params.buffer, brain.params.byteOffset, brain.params.byteLength));
+  writeFloats(`${process.env.OCTOPHIN_SAVE}.f32`, brain.params);
   fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.json`, JSON.stringify({ cfg: brain.cfg, mode: P.mode, commit: result.commit, steps }));
 }
-console.log(`wrote ${writeResult(`ladder-${P.curriculum}-${P.mode}${a.name ? `-${a.name}` : ''}${P.grow ? `-grow${P.grow}` : ''}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${steps} steps, mean reach ${result.sealed.meanReach}, by size ${JSON.stringify(result.sealed.bySize)}`);

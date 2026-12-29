@@ -8,6 +8,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import * as B from './brain.js';
+import { writeFloats } from './save.js';
 
 const ANSWER_CHUNK = 128;
 
@@ -19,7 +20,7 @@ export class GpuBrain {
     if (!python) throw new Error('set OCTOPHIN_PY to a Python with PyTorch');
     const g = new GpuBrain(brain.cfg, python);
     const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'octo-gpu-')), 'w.f32');
-    fs.writeFileSync(tmp, Buffer.from(brain.params.buffer, brain.params.byteOffset, brain.params.byteLength));
+    writeFloats(tmp, brain.params);
     try { g.info = await g.call({ op: 'init', cfg: brain.cfg, weights: tmp, lr, clip }); } finally { fs.rmSync(path.dirname(tmp), { recursive: true, force: true }); }
     return g;
   }

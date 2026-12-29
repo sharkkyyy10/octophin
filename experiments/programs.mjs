@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import * as B from '../brain/brain.js';
+import { writeFloats } from '../brain/save.js';
 import { SCIENCE, SCIENCE_MAX, makeScience, makeScienceLarger } from '../world/science.js';
 import { programFor, boundProgramFor, bindAllProgramFor, questionNumbers, questionRuns, programAnswer, PROGRAM_MAX } from '../world/programs.js';
 import { answer } from './selfplay.mjs';
@@ -99,8 +100,9 @@ const result = {
   settings: P, params: brain.params.length, steps, curve, practised, larger,
   note: 'Exact-match accuracy on the sealed science test (seeds 31337 practised, 31338 larger). In program mode the creature writes a program and a strict calculator runs it; operator families are those where the calculator has an operator for the whole task (gcd, mod, prime, pow).',
 };
+// the result first, so a failure while saving weights never loses the sealed scores
+console.log(`wrote ${writeResult(`programs-${P.mode}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${brain.params.length} parameters, ${steps} steps, practised ${practised.overall} (formula ${practised.formulaFamilies}), larger ${larger.overall} (formula ${larger.formulaFamilies})`);
 if (process.env.OCTOPHIN_SAVE) {
-  fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.f32`, Buffer.from(brain.params.buffer, brain.params.byteOffset, brain.params.byteLength));
+  writeFloats(`${process.env.OCTOPHIN_SAVE}.f32`, brain.params);
   fs.writeFileSync(`${process.env.OCTOPHIN_SAVE}.json`, JSON.stringify({ cfg, mode: P.mode, commit: result.commit, steps }));
 }
-console.log(`wrote ${writeResult(`programs-${P.mode}${P.seed > 1 ? `-seed${P.seed}` : ''}`, result)}: ${brain.params.length} parameters, ${steps} steps, practised ${practised.overall} (formula ${practised.formulaFamilies}), larger ${larger.overall} (formula ${larger.formulaFamilies})`);
