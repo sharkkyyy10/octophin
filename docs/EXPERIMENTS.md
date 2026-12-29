@@ -437,6 +437,26 @@ the same weights and the same 300 batches, weights differ by 1e-6 relative and a
 120/120. A 1.1M step takes 1.9 ms on the card against 296 ms in JavaScript; the 101M creature with
 every arm running trains about 7,400 examples a second. 286M weights do not fit with float32 Adam.
 
+**101M on the card, four hours** (`experiments/ladder-gpu.mjs`, `results/ladder-gpu-101m.json`,
+commit 86d524f; the same 101M creature as the CPU run above, 46 arms, but every arm runs, batch
+512; from 01:10 to 03:09 it shared the card with the reader run below, so it got fewer steps than
+it would alone). 88,720 steps, 45.4M examples, against 211k examples for the same creature on the
+CPU.
+
+| sealed, seed 41000 | 101M, CPU | 101M, card |
+|---|---|---|
+| sizes 1 / 4 / 8 | 78 / 75 / 83% | **99 / 91 / 83%** |
+| mean reach | 6.00 | **7.25** |
+| atoms by size 1-4 | 30 / 15 / 10 / 0% | 90 / 85 / 35 / 40% |
+| mass by size 1-5 | 35 / 0 / 0 / 0 / 0% | 100 / 85 / 80 / 55 / 60% |
+
+The JavaScript brain, given the card's weights, answered every 28th sealed question the same way
+(69/69), so these are the creature's own scores. Chemistry, flat in every earlier run, gives way
+to volume: mass reaches size 5 and atoms size 2 on the sealed test (rungs 5 and 3 on the probe).
+Both still fall to 0-25% from size 6, where formulas get long. Honest reading: reading a formula is
+learnable through the window; it needed about two hundred times more examples than the CPU could
+give in the same time.
+
 **A reader** (commit bd1a6a0): a small transformer, also on the card, where each character can
 look at any earlier one and no position is fixed (ALiBi). In bindall mode the answer is a short
 program over `$k` references whose shape does not grow with the question, so a reader that can
