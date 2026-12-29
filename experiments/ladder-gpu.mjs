@@ -82,6 +82,11 @@ while (trainMs / 60000 < P.minutes) {
   }
 }
 
+// save the weights before the sealed test, so a failure there never loses the training
+const save = process.env.OCTOPHIN_SAVE || `${fs.mkdtempSync('/tmp/octo-ladder-gpu-')}/w`;
+await gpu.save(`${save}${reader ? '.pt' : '.f32'}`);
+fs.writeFileSync(`${save}.json`, JSON.stringify({ cfg: reader ? { kind: 'reader', V: cfg.V, n: P.n, D: P.D, layers: P.layers, heads: P.heads } : cfg, mode: 'bindall', commit: commit(), steps }));
+
 // sealed test: every family at every size 1-8, 20 questions each (seed 41000, as in ladder.mjs)
 const sr = B.rng(41000), items = [];
 for (const f of SCIENCE) for (const size of SIZES) for (let k = 0; k < 20; k++) items.push({ f, size, t: task(f, size, sr) });
@@ -91,9 +96,6 @@ for (const f of SCIENCE) { byTask[f] = {}; for (const size of SIZES) { const idx
 const reach = Object.fromEntries(SCIENCE.map((f) => { let s = 0; while (s < SCIENCE_LARGEST && byTask[f][s + 1] >= 0.5) s++; return [f, s]; }));
 
 // the JavaScript brain, given the GPU's weights, must answer exactly as the GPU did
-const save = process.env.OCTOPHIN_SAVE || `${fs.mkdtempSync('/tmp/octo-ladder-gpu-')}/w`;
-await gpu.save(`${save}${reader ? '.pt' : '.f32'}`);
-fs.writeFileSync(`${save}.json`, JSON.stringify({ cfg: reader ? { kind: 'reader', V: cfg.V, n: P.n, D: P.D, layers: P.layers, heads: P.heads } : cfg, mode: 'bindall', commit: commit(), steps }));
 await gpu.stop();
 let jsMatches = 'not applicable (a reader has no JavaScript counterpart)';
 if (!reader) {

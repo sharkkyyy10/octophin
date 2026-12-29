@@ -9,6 +9,8 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import * as B from './brain.js';
 
+const ANSWER_CHUNK = 128;
+
 const WORKER = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'gpu', 'worker.py');
 
 export class GpuBrain {
@@ -58,7 +60,12 @@ export class GpuBrain {
   async answers(questions, maxLen) {
     const n = this.cfg.n;
     const prompts = questions.map((q) => Array.from(B.encode(`${' '.repeat(n)}\n${q}`)));
-    const { outs } = await this.call({ op: 'answer', prompts, max: maxLen });
+    const outs = [];
+    // in chunks, so a long test never asks the card for more memory than a probe does
+    for (let i = 0; i < prompts.length; i += ANSWER_CHUNK) {
+      const res = await this.call({ op: 'answer', prompts: prompts.slice(i, i + ANSWER_CHUNK), max: maxLen });
+      outs.push(...res.outs);
+    }
     return outs.map((ids) => B.decode(ids));
   }
 
