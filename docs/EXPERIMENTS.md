@@ -418,8 +418,9 @@ a whole machine).
 | mean reach | 6.67 | 6.75 | 6.00 |
 | atoms / mass at size 1 | 45 / 40% | 60 / 30% | 30 / 35% |
 
-The window of 128 characters is the big change: at size 8 the 1.1M ladder creature scored 41%,
-these score 83-84%. All three climbed ten families to size 8 and stayed at rung 1-2 on atoms and
+At size 8 the 1.1M ladder creature scored 41%, these score 83-84%; two things changed at once
+(a window of 128 characters, and bindall answers in place of plain programs), so the gain cannot
+be split between them from these runs. All three climbed ten families to size 8 and stayed at rung 1-2 on atoms and
 mass; chemistry is near 0 beyond size 2 at every size. Size bought nothing at equal time: the
 101M creature took a third of the 4.4M creature's steps. Its lower mean reach is mostly one
 family: gcd scored 45% at size 1 but 95% at size 8, and reach stops at the first size under half,
